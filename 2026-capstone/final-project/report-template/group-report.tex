@@ -1,0 +1,338 @@
+%!TEX program = xelatex
+% 完整编译：xelatex -> biber -> xelatex -> xelatex
+\documentclass[lang=cn,11pt,a4paper]{elegantpaper}
+
+\title{这里填写项目名称 \\ \Large 小组报告}
+\author{第 X 组 \quad 成员一（学号）\quad 成员二（学号）\quad 成员三（学号）}
+\date{\zhtoday}
+
+\usepackage{array}
+\usepackage{tabularx}
+\renewcommand{\arraystretch}{1.2}
+% 带圈数字等符号用中文字体显示
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+
+% 图片占位框，替换为 \includegraphics
+\newcommand{\placeholder}[2][4cm]{\fbox{\parbox[c][#1][c]{0.85\linewidth}{\centering\small #2}}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文为顶点课程期末大作业的小组报告，介绍本组在 DGX Spark 上构建本地 Coding Agent 服务的设计、实现与评测结果。摘要按以下思路撰写：面向什么任务，搭建了怎样的系统，采用了哪些关键技术与优化，最终取得了什么效果。可以附上项目仓库或演示视频的链接。
+
+摘要中需要写明以下内容：
+\begin{enumerate}
+  \item 部署平台、模型与精度，例如 DGX Spark、Qwen3.8-27B、FP8；
+  \item 所选主任务及完成情况；
+  \item Harness 的核心设计；
+  \item 核心优化手段；
+  \item 关键指标，至少包括统一评测成功率和一项优化前后的对比。
+\end{enumerate}
+
+\textcolor{red}{注意：小组报告重点阐述整个项目，要有完整性；个人报告简要介绍项目整体，重点介绍个人负责的部分，尤其要体现这部分如何支撑整个项目的成果。}
+
+\keywords{智能体，Coding Agent，推理服务，DGX Spark}
+\end{abstract}
+
+\section{项目背景与目标}
+
+介绍项目的背景、要解决的问题与目标，以及所选主任务的意义。需要层次清晰，重点突出，图文并茂。引用文献的写法如 \cite{kwon2023efficient}。
+
+\section{系统设计}
+
+\subsection{总体架构}
+
+介绍推理服务、Harness 与 Trace 的整体关系，以及一个模块从命令行下发到验收通过的数据流，不需要展开实现细节。
+
+\begin{figure}[htbp]
+  \centering
+  \placeholder{在此放置系统架构图}
+  \caption{系统总体架构}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{推理服务}
+
+介绍模型、精度与量化方案，推理引擎的版本与关键启动参数，以及服务侧的优化设计。
+
+\subsection{Harness}
+
+介绍 Agent 循环、工具与沙箱、上下文管理、失败恢复与结果自检的设计。说明 Harness 参考了哪些开源项目，参考了哪些部分。
+
+\subsection{Trace}
+
+介绍 Agent 层与服务层记录的字段和存储格式，以及两层记录的关联方式。
+
+\section{主任务实现}
+
+\subsection{模块拆分与验收设计}
+
+介绍所选主任务的模块划分，以及每个模块的验收项、验收脚本与测试数据。
+
+\begin{table}[htbp]
+  \centering
+  \caption{模块与验收项}
+  \label{tab:modules}
+  \begin{tabularx}{\linewidth}{lXl}
+    \toprule
+    模块 & 验收项 & 验收脚本 \\
+    \midrule
+    模块一 & 填写验收项 & \texttt{tasks/...} \\
+    模块二 & 填写验收项 & \texttt{tasks/...} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{开发过程}
+
+按模块介绍 Harness 的开发过程，包括计划、关键步骤、遇到的错误与修复方式，以及人工干预的情况，用表~\ref{tab:dev} 汇总每个模块的开发数据。
+
+\begin{table}[htbp]
+  \centering
+  \caption{各模块开发数据}
+  \label{tab:dev}
+  \begin{tabular}{lccccccc}
+    \toprule
+    模块 & 验收 & 模型请求 & 工具调用 & token & 耗时（min） & 修复轮数 & 人工干预 \\
+    \midrule
+    模块一 & 通过 & & & & & & \\
+    模块二 & 通过 & & & & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{成果展示}
+
+展示主任务的最终效果。前端任务给出关键页面截图，MIPS 任务给出仿真比对结果。
+
+\begin{figure}[htbp]
+  \centering
+  \placeholder{在此放置成果截图或仿真比对结果}
+  \caption{主任务成果}
+  \label{fig:result}
+\end{figure}
+
+\section{实验与评测}
+
+\subsection{实验环境}
+
+介绍硬件与软件环境，包括操作系统、CUDA 与推理引擎版本、模型路径、服务启动命令与 Harness 的主要依赖。
+
+\subsection{统一评测}
+
+给出 10 道固定题目的运行结果，合计一行填写通过数与各项的平均值。同一次运行中的服务层指标列在表~\ref{tab:eval-serving} 中。
+
+\begin{table}[htbp]
+  \centering
+  \caption{统一评测结果}
+  \label{tab:eval}
+  \begin{tabular}{llcccc}
+    \toprule
+    评测 & 题目编号 & 是否通过 & 步数 & token & 耗时（s） \\
+    \midrule
+    OdysseyBench & 3-1/neo/0 & & & & \\
+     & 3-66/neo/8 & & & & \\
+     & 2-23/neo/9 & & & & \\
+     & 3-97/neo/3 & & & & \\
+     & 2-24/neo/4 & & & & \\
+    \midrule
+    AppWorld & 21abae1\_1 & & & & \\
+     & afc4005\_1 & & & & \\
+     & 29a7b7e\_1 & & & & \\
+     & d194965\_1 & & & & \\
+     & 3aa1a22\_1 & & & & \\
+    \midrule
+    合计 & & \quad / 10 & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{统一评测运行中的服务层指标}
+  \label{tab:eval-serving}
+  \begin{tabular}{cccccc}
+    \toprule
+    TTFT P50 & TTFT P95 & TPOT P50 & TPOT P95 & 吞吐（tokens/s） & 前缀缓存命中率 \\
+    \midrule
+     & & & & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{优化前后对比}
+
+介绍每项优化的内容与测试方法，给出优化前后的对比结果，并分析变化的原因。Baseline 与优化后只改变被比较的一项。
+
+\begin{table}[htbp]
+  \centering
+  \caption{优化前后对比}
+  \label{tab:opt}
+  \begin{tabularx}{\linewidth}{llccX}
+    \toprule
+    层级 & 指标 & Baseline & 优化后 & 统计口径 \\
+    \midrule
+    \multirow{4}{*}{服务层} & TTFT / TPOT & & & 按请求记录，报告 P50 / P95 \\
+     & 吞吐（tokens/s） & & & 注明并发数与上下文长度 \\
+     & 前缀缓存命中率 & & & 由推理服务指标接口导出 \\
+     & 峰值内存 & & & 注明模型精度与量化方案 \\
+    \midrule
+    \multirow{5}{*}{Agent 层} & 评测成功率 & & & 10 道固定题目，以官方判定为准 \\
+     & 模块完成率 & & & 以本组制定的验收项为准 \\
+     & 每模块 token & & & 按模块汇总 API 返回的用量 \\
+     & 每模块耗时 & & & 含模型请求与工具执行时间 \\
+     & 人工干预次数 & & & 模块任务说明之外的人工输入 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Trace 分析}
+
+选取有代表性的 Trace 进行分析，建议包括一次顺利完成的模块和一次失败后修复的过程。沿着输入、计划、工具调用与返回、修复、验收结果的顺序说明，注明 Trace 文件位置与请求 ID。
+
+\section{目标达成情况对照表}
+
+对照任务清单逐项说明完成情况，并给出对应的证据位置。
+
+\begin{table}[htbp]
+  \centering
+  \caption{目标达成情况}
+  \label{tab:goal}
+  \begin{tabularx}{\linewidth}{llXX}
+    \toprule
+    任务 & 类型 & 完成情况 & 证据（文件或章节） \\
+    \midrule
+    ① Serving & 必做 & & \\
+    ② Harness & 必做 & & \\
+    ③ Trace & 必做 & & \\
+    ④ 主任务 & 必做 & & \\
+    ⑤ 统一评测 & 必做 & & \\
+    ⑥ 能力扩展 & 选做 & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{项目进展与分工}
+
+\subsection{项目进展路线图}
+
+介绍从开始到期末各阶段的目标与产出，体现阶段性里程碑与过程控制。可以使用表格，也可以使用甘特图或时间线图。
+
+\begin{table}[htbp]
+  \centering
+  \caption{项目进展}
+  \label{tab:roadmap}
+  \begin{tabularx}{\linewidth}{llXX}
+    \toprule
+    阶段 & 时间 & 目标 & 产出 \\
+    \midrule
+    阶段一 & 第 X 周 & & \\
+    阶段二 & 第 X 周 & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{小组分工}
+
+介绍小组分工，体现各成员如何支撑项目实施，明确各成员的参与度与贡献度。分工需要与个人报告中的内容一致，课程组将结合分工与贡献度评定个人成绩。
+
+\begin{table}[htbp]
+  \centering
+  \caption{小组分工}
+  \label{tab:division}
+  \begin{tabularx}{\linewidth}{llXXc}
+    \toprule
+    成员 & 学号 & 负责内容 & 主要产出 & 贡献度 \\
+    \midrule
+    成员一 & & & & \\
+    成员二 & & & & \\
+    成员三 & & & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{相关讨论}
+
+通过以下几个方面进行讨论，形式比较自由。
+
+\subsection{工作的贡献与创新性}
+
+明确指出本项目工作的贡献与创新之处。
+
+\subsection{主要难点与挑战}
+
+指出工作中的难点与挑战，以及应对方式。
+
+\subsection{经验与教训}
+
+讨论经历过的深刻教训，以及宝贵经验。
+
+\subsection{相关课程支撑目标情况}
+
+讨论为了完成顶点课程目标，用到了本科阶段所学的哪些课程、哪些技术栈。客观评价本课程的目标设计是否很好地体现了“顶点课程”的核心需求：本科阶段后期一门用于检验所学课程知识体系与技术能力栈水平的综合性课程。
+
+\subsection{课程建议与意见}
+
+简要讨论对本课程的意见与建议，为课程组今后提升与迭代课程质量提供有效参考。非常欢迎大家提出客观真实且具备可行性的意见建议，即使是尖锐的批评和犀利的建议，我们也非常欢迎，并且承诺不会因此影响成绩。
+
+\section{总结与展望}
+
+对项目进行总结，包括创新性、局限性与收获，以及未来可以继续探索的方向。
+
+\nocite{*}
+\printbibliography[heading=bibintoc, title=\ebibname]
+
+\appendix
+\addappheadtotoc
+
+\section{代码来源说明}
+
+列出 Harness 参考或复用的开源项目。说明主任务产物由 Harness 调用本地推理服务生成，并列出全部人工干预。使用了选做的云端顾问时，说明调用次数与用途。
+
+\begin{table}[htbp]
+  \centering
+  \caption{参考与复用的开源代码}
+  \label{tab:source}
+  \begin{tabularx}{\linewidth}{lXXX}
+    \toprule
+    项目 & 链接 & 使用的部分 & 本组的改动 \\
+    \midrule
+     & & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{人工干预清单}
+  \label{tab:human}
+  \begin{tabularx}{\linewidth}{llXXl}
+    \toprule
+    时间 & 模块 & 内容 & 原因 & 对应提交 \\
+    \midrule
+     & & & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{提交材料索引}
+
+\begin{table}[htbp]
+  \centering
+  \caption{提交材料}
+  \label{tab:files}
+  \begin{tabularx}{\linewidth}{lX}
+    \toprule
+    材料 & 位置 \\
+    \midrule
+    代码仓库 & \\
+    Trace 与评测结果 & \\
+    开发日志 & \\
+    Demo 视频 & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

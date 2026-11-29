@@ -1,0 +1,80 @@
+%!TEX program = xelatex
+% 完整编译：xelatex -> biber -> xelatex -> xelatex
+\documentclass[lang=cn,11pt,a4paper]{elegantpaper}
+
+\title{这里填写个人报告题目 \\ \Large 个人报告}
+\author{姓名（学号）\quad 第 X 组}
+\date{\zhtoday}
+
+\usepackage{array}
+\usepackage{tabularx}
+\renewcommand{\arraystretch}{1.2}
+% 带圈数字等符号用中文字体显示
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+
+% 图片占位框，替换为 \includegraphics
+\newcommand{\placeholder}[2][4cm]{\fbox{\parbox[c][#1][c]{0.85\linewidth}{\centering\small #2}}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文为顶点课程期末大作业的个人报告，介绍本人在小组项目中负责的工作与成果。摘要写明本人负责的部分、采用的方法与取得的结果，以及这部分工作对小组成果的支撑。
+
+\textcolor{red}{注意：小组报告重点阐述整个项目，要有完整性；个人报告简要介绍项目整体，重点介绍个人负责的部分，尤其要体现这部分如何支撑整个项目的成果。}
+
+\keywords{智能体，Coding Agent，推理服务，DGX Spark}
+\end{abstract}
+
+\section{项目概况与个人分工}
+
+用一段话简要介绍小组项目的整体情况，包括所选主任务、系统组成与主要结果，然后说明本人负责的部分。分工需要与小组报告一致。
+
+\section{技术路线}
+
+围绕本人负责的部分，介绍设计思路、技术选型与相关工作。例如负责推理服务时，介绍模型精度、推理引擎配置与优化方案的选择依据；负责 Harness 时，介绍 Agent 循环、工具与上下文管理的设计；负责主任务时，介绍模块拆分与验收脚本的设计；负责统一评测时，介绍 Harness 与评测环境的接入方式。
+
+\section{实现过程}
+
+详细介绍本人负责部分的实现过程，包括设计思路、关键代码或算法、遇到的问题与解决方法。引用 Trace、开发日志或提交记录作为依据。
+
+\section{成果展示}
+
+展示本人负责部分的成果，并与小组的整体成果区分开。例如小组整体的效果是统一评测成功率提升，本人的贡献是上下文管理，使每模块 token 减少了多少。
+
+\begin{figure}[htbp]
+  \centering
+  \placeholder{在此放置个人负责部分的结果图表}
+  \caption{个人负责部分的结果}
+  \label{fig:result}
+\end{figure}
+
+\section{个人总结}
+
+总结本人完成的工作如何支撑小组的整体目标与任务，体现个人的参与度与贡献度。也可以分享在项目实践中的收获与经验。
+
+\nocite{*}
+\printbibliography[heading=bibintoc, title=\ebibname]
+
+\appendix
+\addappheadtotoc
+
+\section{个人提交记录}
+
+列出本人在代码仓库中的代表性提交，以及负责编写的主要文件。
+
+\begin{table}[htbp]
+  \centering
+  \caption{代表性提交}
+  \label{tab:commits}
+  \begin{tabularx}{\linewidth}{llX}
+    \toprule
+    提交号 & 日期 & 说明 \\
+    \midrule
+     & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

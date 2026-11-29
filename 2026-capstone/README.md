@@ -32,6 +32,6 @@
 
 - [第十二周第 2 次课：上下文与缓存优化](week12-2-context-optimization/README.md)：Agent 上下文的开销、缓存复用、上下文压缩与工具结果摘要，以及计算与缓存两个方向的优化对比作业。
 
-- [期末大作业说明](final-project/README.md)：在 DGX Spark 上本地部署推理服务与 Harness，提供 Coding Agent 服务，包括主任务、统一评测与提交要求。
+- [期末大作业说明](final-project/README.md)：在 DGX Spark 上本地部署推理服务与 Harness，提供 Coding Agent 服务，包括主任务、统一评测、开发记录与提交要求，以及小组报告与个人报告模板。
 
 [返回课程首页](../README.md)
