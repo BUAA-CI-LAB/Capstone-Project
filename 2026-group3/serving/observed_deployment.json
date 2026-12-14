@@ -1,0 +1,35 @@
+{
+  "source": "2026-12-14由组员在聊天中粘贴的服务器输出，助手未直接连接DGX Spark",
+  "host": "spark-b1a6",
+  "python": "3.12.3",
+  "vllm": "0.31.0",
+  "torch": "2.13.0",
+  "transformers": "5.17.0",
+  "gpu": "NVIDIA GB10",
+  "driver": "580.178.04",
+  "driver_reported_cuda_compatibility": "13.0",
+  "base_url": "http://127.0.0.1:8103/v1",
+  "served_model_name": "group3-desktop-fp8",
+  "model_snapshot": "/srv/spark/models/hub/models--Qwen--Qwen3.8-27B-FP8/snapshots/017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+  "model_type_from_config": "qwen3_5",
+  "architectures_from_config": ["Qwen3_5ForConditionalGeneration"],
+  "quant_method_from_config": "fp8",
+  "indexed_shards": 66,
+  "missing_shards": [],
+  "max_model_len_from_models_endpoint": 16384,
+  "basic_chat": {
+    "request_id": "chatcmpl-8b6e317a808780fc",
+    "content": "本地模型服务连接成功。",
+    "finish_reason": "stop",
+    "prompt_tokens": 23,
+    "completion_tokens": 7,
+    "total_tokens": 30,
+    "reasoning_tokens": 0,
+    "system_fingerprint": "vllm-0.31.0-6003c032"
+  },
+  "pending": [
+    "实际完整启动日志及启动命令回传",
+    "服务器上客户端和原生工具调用复测",
+    "流式TTFT、TPOT测量与正式服务指标采集"
+  ]
+}
