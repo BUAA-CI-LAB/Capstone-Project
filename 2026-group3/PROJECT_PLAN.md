@@ -13,7 +13,7 @@
 
 ```bash
 hostname
-ps -eo user,pid,args | grep '[v]llm'
+ps -u "$USER" -o pid,args | grep '[v]llm'
 find /srv/spark/models -maxdepth 2 -type d -iname '*27b*'
 nvidia-smi
 ```
