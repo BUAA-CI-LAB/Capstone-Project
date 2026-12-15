@@ -1,0 +1,47 @@
+[
+  {
+    "id": "3-1/neo/0",
+    "dir": "3-1_neo_0",
+    "intent": "Please create a summary report of the activities in the Excel file and send it to Alice.",
+    "user": "Alice",
+    "date": "2020-05-01",
+    "weekday": "Friday",
+    "time": "10:00 AM"
+  },
+  {
+    "id": "3-66/neo/8",
+    "dir": "3-66_neo_8",
+    "intent": "Summarize Bob's car sales as a seller from the trading records and notify Alice with the summary document.",
+    "user": "Bob",
+    "date": "2020-05-01",
+    "weekday": "Friday",
+    "time": "10:00 AM"
+  },
+  {
+    "id": "2-23/neo/9",
+    "dir": "2-23_neo_9",
+    "intent": "Compile a summary table of the invoices and their totals from both PDF files using an Excel spreadsheet.",
+    "user": "Alice",
+    "date": "2020-05-01",
+    "weekday": "Friday",
+    "time": "10:00 AM"
+  },
+  {
+    "id": "3-97/neo/3",
+    "dir": "3-97_neo_3",
+    "intent": "Extract and summarize Bob's calendar events and their durations for the day into a report.",
+    "user": "Bob",
+    "date": "2020-05-01",
+    "weekday": "Friday",
+    "time": "10:00 AM"
+  },
+  {
+    "id": "2-24/neo/4",
+    "dir": "2-24_neo_4",
+    "intent": "Calculate the median score and update the Excel file accordingly.",
+    "user": "Alice",
+    "date": "2020-05-01",
+    "weekday": "Friday",
+    "time": "10:00 AM"
+  }
+]

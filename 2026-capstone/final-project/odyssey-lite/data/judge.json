@@ -1,0 +1,166 @@
+{
+  "3-1/neo/0": [
+    {
+      "function": "evaluate_file_exist",
+      "args": {
+        "file": "data/project_summary.docx"
+      }
+    },
+    {
+      "function": "evaluate_contain",
+      "args": {
+        "doc_type": "docx",
+        "file": "data/project_summary.docx",
+        "keywords": [
+          "12",
+          "activities",
+          "Activity 7",
+          "Activity 12",
+          "high",
+          "priority"
+        ]
+      }
+    },
+    {
+      "function": "evaluate_contain",
+      "args": {
+        "doc_type": "email",
+        "username": "Alice",
+        "keywords": [
+          "summary",
+          "Activity 7",
+          "Activity 12",
+          "high",
+          "priority"
+        ]
+      }
+    }
+  ],
+  "3-66/neo/8": [
+    {
+      "function": "evaluate_file_exist",
+      "args": {
+        "file": "data/bob_car_sales_summary.docx"
+      }
+    },
+    {
+      "function": "evaluate_contain",
+      "args": {
+        "doc_type": "docx",
+        "file": "data/bob_car_sales_summary.docx",
+        "keywords": [
+          "Bob",
+          "total",
+          "Toyota",
+          "Camry"
+        ]
+      }
+    },
+    {
+      "function": "evaluate_contain",
+      "args": {
+        "doc_type": "email",
+        "username": "Alice",
+        "keywords": [
+          "Bob",
+          "Car",
+          "Sales",
+          "Summary"
+        ]
+      }
+    }
+  ],
+  "2-23/neo/9": [
+    {
+      "function": "evaluate_excel_cell_value",
+      "args": {
+        "file": "data/invoice_summary.xlsx",
+        "matches": [
+          {
+            "row": 2,
+            "col": 1,
+            "value": "100"
+          },
+          {
+            "row": 2,
+            "col": 2,
+            "value": "Liane Cormier"
+          },
+          {
+            "row": 2,
+            "col": 3,
+            "value": "104.98"
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "value": "100"
+          },
+          {
+            "row": 3,
+            "col": 2,
+            "value": "Mollie Grau"
+          },
+          {
+            "row": 3,
+            "col": 3,
+            "value": "1389.99"
+          }
+        ]
+      }
+    }
+  ],
+  "3-97/neo/3": [
+    {
+      "function": "evaluate_file_exist",
+      "args": {
+        "file": "data/bob_20240501_summary.docx"
+      }
+    },
+    {
+      "function": "evaluate_contain",
+      "args": {
+        "doc_type": "docx",
+        "file": "data/bob_20240501_summary.docx",
+        "keywords": [
+          "class",
+          "nap",
+          "lunch",
+          "dinner",
+          "sleeping"
+        ]
+      }
+    },
+    {
+      "function": "evaluate_contain",
+      "args": {
+        "doc_type": "docx",
+        "file": "data/bob_20240501_summary.docx",
+        "keywords": [
+          "duration",
+          "summary"
+        ]
+      }
+    }
+  ],
+  "2-24/neo/4": [
+    {
+      "function": "evaluate_excel_cell_value",
+      "args": {
+        "file": "data/score.xlsx",
+        "matches": [
+          {
+            "row": 5,
+            "col": 1,
+            "value": "Median"
+          },
+          {
+            "row": 5,
+            "col": 2,
+            "value": "81"
+          }
+        ]
+      }
+    }
+  ]
+}
