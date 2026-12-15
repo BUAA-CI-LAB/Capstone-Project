@@ -1,0 +1,198 @@
+"""First bounded coding loop for D01-smoke. No product code is supplied here."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+from .client import ModelClient
+from .trace import Trace
+from .coding_tools import CodingTools, TOOLS, REPO
+
+SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实工具开发并修复。
+你只可修改工具所指的工作区product。需求和验收只读，不得绕过或伪造验收。
+工具参数必须严格符合schema。write_file写完整文件，不要Markdown围栏。
+尽量每次一个工具、小文件；HTML/CSS/JS适当拆分，避免输出截断。
+代码按可读行书写，不要压缩成一个超长行，以便read_file按行检查。
+修改后必须调用run_check，根据真实错误修复；程序以验收结果而非自述判断完成。
+历史可能因上下文预算移除，完整原文仍留Trace；文件清单与最近验收状态由程序提供。
+不要使用外网、后端、构建依赖、Python产物或修改测试。'''
+
+
+def git(*args, check=True):
+    return subprocess.run(['git', *args], cwd=REPO, capture_output=True, text=True,
+                          encoding='utf-8', errors='replace', timeout=30, check=check)
+
+
+def commit(message):
+    # An explicitly labelled local automation identity, not a member's real email.
+    git('-c', 'user.name=group3-harness', '-c', 'user.email=group3-harness@localhost', 'commit', '-m', message)
+    return git('rev-parse', 'HEAD').stdout.strip()
+
+
+def prepare_git():
+    if git('diff', '--cached', '--quiet', check=False).returncode != 0:
+        raise ValueError('Git暂存区已有改动，先检查处理后再运行，避免混入本次提交')
+    if git('status', '--porcelain', '--', 'product').stdout.strip():
+        raise ValueError('product有未提交内容；先保留并处理，不覆盖用户改动')
+    git('add', '--', 'harness', 'tasks', 'docs', 'tests', 'dev-log', 'README.md', '.gitignore',
+        'requirements-browser.txt', 'serving/observed_deployment.json')
+    if git('diff', '--cached', '--quiet', check=False).returncode == 1:
+        return commit('chore: record harness and acceptance before D01 smoke')
+    return git('rev-parse', 'HEAD').stdout.strip()
+
+
+def request_messages(task, plan, tools, rounds, trace):
+    progress = {'files': list(tools.hashes()), 'latest_check': tools.last_check,
+                'latest_check_still_valid': tools.accepted()}
+    # Include a compact error rather than the browser traceback in live context;
+    # the complete result stays in the immutable check artifact.
+    if progress['latest_check']:
+        progress['latest_check'] = {k: v for k, v in progress['latest_check'].items()
+                                    if k in ('passed', 'checks', 'error', 'exit_code')}
+    prefix = [{'role': 'system', 'content': SYSTEM},
+              {'role': 'user', 'content': task + '\n初始计划：\n' + plan},
+              {'role': 'user', 'content': '程序当前状态：' + json.dumps(progress, ensure_ascii=False)}]
+    kept = list(rounds)
+    def payload_size(messages):
+        return len(json.dumps({'messages': messages, 'tools': TOOLS}, ensure_ascii=False).encode('utf-8'))
+    while kept and payload_size(prefix + [m for r in kept for m in r]) > 10000:
+        kept.pop(0)
+    messages = prefix + [m for r in kept for m in r]
+    if payload_size(messages) > 10000:
+        raise ValueError('任务和状态本身超出上下文预算，需人工缩短任务或分析过长报错')
+    trace.event('context', kept_rounds=len(kept), omitted_rounds=len(rounds) - len(kept),
+                utf8_bytes=payload_size(messages), note='保守字节预算，不是实测token计数；完整请求另存')
+    return messages
+
+
+def run(args, trace):
+    started = time.monotonic()
+    def remaining():
+        seconds = args.max_seconds - (time.monotonic() - started)
+        if seconds <= 0:
+            raise TimeoutError('run_time_budget_exhausted')
+        return seconds
+    client = ModelClient(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
+    result = {'task': 'D01-smoke', 'run_id': trace.run_id, 'status': 'error', 'acceptance_passed': False,
+              'needs_manual_review': True}
+    tools = None
+    count = 0
+    try:
+        source_commit = prepare_git()
+        trace.event('run_started', module='D01-smoke', code_commit=source_commit,
+                    limits={'max_seconds': args.max_seconds, 'max_calls': args.max_calls,
+                            'max_tools': args.max_tools, 'max_tokens_per_generation': 4096})
+        task = (REPO / 'tasks/D01-smoke.md').read_text(encoding='utf-8')
+        trace.save_json('manifest.json', {'model': args.model, 'base_url': args.base_url,
+                        'task': task, 'source_commit': source_commit, 'mode': 'planning-coding-loop',
+                        'note': '初次开发验证，非性能对比；上下文保留最近完整工具轮和当前状态'})
+        for name in ('harness', 'tasks', 'docs'):
+            shutil.copytree(REPO / name, trace.root / 'source' / name,
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        base = REPO / 'product'
+        base.mkdir(exist_ok=True)
+        tools = CodingTools(trace.root / 'workspace' / 'product', trace)
+        base_hashes = CodingTools(base, trace).hashes()
+        shutil.copytree(base, tools.root, dirs_exist_ok=True)
+        client.snapshot_metrics('before')
+        client.timeout = min(180, remaining())
+        print('正在生成开发计划……', flush=True)
+        response = client.chat([{'role': 'system', 'content': '请用中文给出不超过5步的简短编码与验收计划。只规划，不输出代码。'},
+                                {'role': 'user', 'content': task}], max_tokens=512)
+        choice = response['choices'][0]
+        plan = choice['message'].get('content')
+        if choice.get('finish_reason') != 'stop' or not isinstance(plan, str) or not plan.strip():
+            raise ValueError('规划未正常完成，查看llm-001.response.body')
+        trace.event('plan', content=plan)
+        rounds = []
+        while client.calls < args.max_calls:
+            remaining()
+            if tools.accepted():
+                break
+            client.timeout = min(180, remaining())
+            messages = request_messages(task, plan, tools, rounds, trace)
+            response = client.chat(messages, tools=TOOLS, tool_choice='auto', max_tokens=4096)
+            choice = response['choices'][0]
+            message = choice['message']
+            if choice.get('finish_reason') == 'length':
+                trace.event('truncated_generation', step=client.calls)
+                rounds.append([{'role': 'user', 'content': '上次模型输出被截断，未执行其中工具。请拆成更小文件，单次少量代码。'}])
+                continue
+            calls = message.get('tool_calls') or []
+            if not calls:
+                rounds.append([{'role': 'assistant', 'content': message.get('content') or ''},
+                               {'role': 'user', 'content': '尚未通过程序验收。请调用工具实际开发并运行run_check，自述完成不能替代验收。'}])
+                continue
+            group = [{'role': 'assistant', 'content': message.get('content'), 'tool_calls': calls}]
+            for call in calls:
+                if count >= args.max_tools:
+                    raise TimeoutError('tool_call_budget_exhausted')
+                count += 1
+                name = call.get('function', {}).get('name', '')
+                raw = call.get('function', {}).get('arguments', '')
+                try:
+                    arguments = json.loads(raw)
+                except (ValueError, TypeError) as exc:
+                    observation = {'error': '工具参数不是有效JSON：' + str(exc)}
+                    trace.event('tool', name=name, raw_arguments=raw, status='error', result=observation, files_changed=[])
+                else:
+                    observation = tools.call(name, arguments, timeout=min(60, remaining()))
+                print(f'模型请求{client.calls}，工具{count}：{name}；{str(observation)[:180]}', flush=True)
+                group.append({'role': 'tool', 'tool_call_id': call['id'],
+                              'content': json.dumps(observation, ensure_ascii=False)})
+            rounds.append(group)
+        remaining()
+        if not tools.accepted():
+            result['status'] = 'budget_exhausted'
+            result['stop_reason'] = '未在调用预算内通过浏览器验收'
+        else:
+            result['acceptance_passed'] = True
+            if CodingTools(base, trace).hashes() != base_hashes:
+                raise ValueError('运行期间正式product被外部修改，保留工作区结果，取消覆盖')
+            shutil.copytree(tools.root, base, dirs_exist_ok=True)
+            result['status'] = 'passed_uncommitted'
+            git('add', '--', 'product')
+            if git('diff', '--cached', '--quiet', check=False).returncode == 1:
+                result['product_commit'] = commit('feat: D01 smoke generated by local harness ' + trace.run_id)
+            else:
+                result['product_commit'] = git('rev-parse', 'HEAD').stdout.strip()
+            result['status'] = 'passed'
+            trace.event('module_commit', commit=result['product_commit'], product_hashes=tools.hashes())
+    except KeyboardInterrupt:
+        result['stop_reason'] = 'user_interrupted'
+    except Exception as exc:
+        if not result['acceptance_passed']:
+            result['status'] = 'budget_exhausted' if isinstance(exc, TimeoutError) else 'error'
+        result['stop_reason'] = f'{type(exc).__name__}: {exc}'
+    finally:
+        client.snapshot_metrics('after')
+        result.update(llm_calls=client.calls, tool_calls=count, total_tokens=client.total_tokens(),
+                      latency_s=time.monotonic() - started, check_runs=tools.checks if tools else 0,
+                      workspace=str(tools.root) if tools else None, ttft_s=None, tpot_s=None,
+                      note='仅D01-smoke，不代表完整D01；非流式，不是性能基准。')
+        trace.event('run_finished', status=result['status'], stop_reason=result.get('stop_reason'))
+        trace.summary(result)
+        print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+    return 0 if result['status'] == 'passed' else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
+    parser.add_argument('--model', default='group3-desktop-fp8')
+    parser.add_argument('--max-calls', type=int, default=16)
+    parser.add_argument('--max-tools', type=int, default=30)
+    parser.add_argument('--max-seconds', type=float, default=900)
+    parser.add_argument('--output', type=Path, default=REPO / 'traces' / 'd01-smoke')
+    args = parser.parse_args()
+    if args.max_calls < 2 or args.max_tools < 1 or args.max_seconds <= 0:
+        parser.error('预算参数无效')
+    trace = Trace(args.output)
+    print('Trace:', trace.root, flush=True)
+    return run(args, trace)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

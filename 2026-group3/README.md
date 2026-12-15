@@ -7,7 +7,10 @@
 2026-12-14：完成项目目录、模块需求、接口约定和验收清单的初版准备。
 根据组员回传，Spark模型列表和一次普通聊天已通过；观察记录见serving/observed_deployment.json。
 本地新增最小模型客户端、Trace、只读list_files工具和两轮协议小测，8项离线测试通过。
-该客户端尚未在Spark复测；完整Harness、浏览器自动验收、桌面产物和统一评测尚未实现。
+组员已回传Spark工具协议小测通过：2次模型请求、1次真实只读目录调用，回答与空目录结果一致。
+2026-12-15：组员确认Playwright 1.66.0与Chromium 160.0.8195.19可启动。
+本地新增D01-smoke编码循环、受限文件工具和浏览器验收，尚待Spark执行首次开发。
+完整D01、其他桌面模块、通用Shell、完整操作系统级隔离、流式性能测量及统一评测尚未完成。
 需求中的验收条目是待实现的检查标准，不表示已经通过。
 
 ## 项目要完成什么
@@ -74,6 +77,42 @@ python -m harness.smoke --base-url http://127.0.0.1:8103/v1 --model group3-deskt
 浏览器打开页面、操作一个窗口并返回检查结果；若失败，Agent读取真实报错继续修复。
 然后完成D01全部验收，再推进D02、D03、D04。
 不要求为了演示而制造失败；成功、失败和预算终止都如实记录。
+
+## 第四步：首次D01窗口开发
+
+本次更新包只更新代码与需求，不含.git、product产物、旧Trace或服务日志。
+服务器更新使用unzip -o（覆盖准备程序），不要用-n跳过旧程序；保留服务器已有Git仓库。
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+python -m harness.run_d01
+```
+
+本轮验收说明见tasks/D01-smoke.md。先调用模型生成计划，然后由模型自主选择文件工具和run_check。
+固定验收会打开本地index.html、点击启动记事本占位窗口、真实拖动、关闭和重开，并记录截图。
+这不等于D01全部功能完成，也没有验证后续文件持久化或应用功能。
+
+每轮工作区为traces/d01-smoke/<run_id>/workspace/product。正式product中的未提交内容会阻止运行，
+以免覆盖其他人工作。失败或预算耗尽时保留工作区，不发布到正式product，也不覆盖旧Trace。
+测试通过且代码未在测试后修改，才复制到正式product，并由Harness生成Git提交。
+Git提交使用明确的本地自动化身份group3-harness <group3-harness@localhost>，不代表成员邮箱，
+不修改全局Git配置。运行前自动将本轮准备程序和验收记录为准备提交，来源仍是人工辅助开发。
+
+默认最多16次模型调用（包含规划）、30次工具调用、900秒循环预算。
+每次网络请求最多180秒，每次浏览器验收最多60秒；阶段之间检查剩余预算，
+最终指标采集另有最多10秒等待。单次HTTP读取超时不是严格的整个进程硬时限。
+输入按保守UTF-8字节预算裁剪最近完整工具轮，保留任务、计划、文件清单和最新检查状态。
+原始完整请求和响应始终保存在Trace中，不能把裁剪后的上下文当作全部原始过程。
+
+每次check-XXX目录包含result.json、截图、browser-trace.zip；父目录保存命令stdout/stderr。
+浏览器验收由固定命令执行，不向模型提供任意Shell；超时清理本次创建的验收进程组。
+路径限制、独立工作区与固定命令属于当前约束，尚不能宣称具备完整OS沙箱隔离。
+
+成功预期status=passed、acceptance_passed=true，以及product_commit。
+这只是有限小测通过，仍需人工查看截图和实际产物；如果passed_uncommitted，保留产物并排查Git。
+如果error或budget_exhausted，先回传summary、最后工具错误和check结果，不盲目反复重跑。
 
 ## 资料依据
 

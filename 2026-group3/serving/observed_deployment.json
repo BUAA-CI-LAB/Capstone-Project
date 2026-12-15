@@ -27,9 +27,22 @@
     "reasoning_tokens": 0,
     "system_fingerprint": "vllm-0.31.0-6003c032"
   },
+  "tool_protocol_smoke": {
+    "source": "用户粘贴的summary，完整原始Trace尚未回传本机",
+    "run_id": "20261214T132857479776Z-eff8a3d0",
+    "remote_trace_dir": "/home/group3/final-project-desktop/traces/smoke/20261214T132857479776Z-eff8a3d0",
+    "status": "protocol_pass",
+    "llm_calls": 2,
+    "tool_calls": 1,
+    "total_tokens": 521,
+    "latency_s": 6.6503516680095345,
+    "ttft_s": null,
+    "tpot_s": null,
+    "summary_review": "回答子项数量为0，与tool_result的空entries一致；不是完整Trace审核或主任务验收"
+  },
   "pending": [
     "实际完整启动日志及启动命令回传",
-    "服务器上客户端和原生工具调用复测",
+    "完整工具小测原始Trace回传及自主工具选择验证",
     "流式TTFT、TPOT测量与正式服务指标采集"
   ]
 }

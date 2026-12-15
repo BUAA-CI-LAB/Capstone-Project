@@ -1,0 +1,157 @@
+"""Limited file capabilities and a fixed acceptance command, not arbitrary Shell."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def run_acceptance(command, timeout):
+    """Timeout kills only the acceptance subprocess group we just created."""
+    process = subprocess.Popen(command, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               start_new_session=(os.name == 'posix'))
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        try:
+            if os.name == 'posix':
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except ProcessLookupError:
+            pass
+        stdout, stderr = process.communicate()
+        exc.stdout, exc.stderr = stdout, stderr
+        raise
+    return subprocess.CompletedProcess(command, process.returncode,
+                                       stdout.decode('utf-8', errors='replace'),
+                                       stderr.decode('utf-8', errors='replace'))
+
+
+def schema(name, description, props):
+    return {'type': 'function', 'function': {'name': name, 'description': description,
+        'parameters': {'type': 'object', 'properties': props, 'required': list(props), 'additionalProperties': False}}}
+
+
+TOOLS = [
+    schema('list_files', '列出当前产物文件。', {}),
+    schema('read_file', '按1起始行号读取产物文件，最多80行；超长内容会截断。', {'path': {'type': 'string'}, 'start_line': {'type': 'integer', 'minimum': 1}}),
+    schema('write_file', '用完整UTF-8内容创建或替换一个产物文件，路径相对product；不要Markdown围栏。', {'path': {'type': 'string'}, 'content': {'type': 'string'}}),
+    schema('run_check', '运行只读D01-smoke浏览器验收，返回真实结果和截图路径。失败后修复再测。', {}),
+]
+
+
+class CodingTools:
+    def __init__(self, root, trace):
+        self.root, self.trace = Path(root).resolve(), trace
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.checks = 0
+        self.last_check = None
+        self.last_check_hashes = None
+
+    def path(self, name):
+        if not isinstance(name, str) or not name or '\\' in name:
+            raise ValueError('使用product内的正斜杠相对路径')
+        relative = Path(name)
+        if relative.is_absolute() or any(p in ('..', '.') or p.startswith('.') for p in relative.parts):
+            raise ValueError('禁止绝对路径、上级目录和隐藏路径')
+        target = (self.root / relative).resolve()
+        if not target.is_relative_to(self.root) or target == self.root:
+            raise ValueError('路径超出产物目录')
+        probe = self.root
+        for part in relative.parts:
+            probe = probe / part
+            if probe.is_symlink():
+                raise ValueError('不允许通过符号链接访问文件')
+        return target
+
+    def hashes(self):
+        result = {}
+        for file in sorted(self.root.rglob('*')):
+            if file.is_symlink():
+                raise ValueError('产物含符号链接')
+            if file.is_file():
+                result[file.relative_to(self.root).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+        return result
+
+    def accepted(self):
+        return bool(self.last_check and self.last_check.get('passed') is True
+                    and self.hashes() == self.last_check_hashes)
+
+    def execute(self, name, args, timeout=60):
+        specs = {t['function']['name']: t['function']['parameters']['properties'] for t in TOOLS}
+        if name not in specs or not isinstance(args, dict) or set(args) != set(specs[name]):
+            raise ValueError('未知工具或参数字段不符')
+        if name == 'list_files':
+            return {'files': list(self.hashes())}
+        if name == 'read_file':
+            if type(args['start_line']) is not int or args['start_line'] < 1:
+                raise ValueError('start_line必须是正整数')
+            text = self.path(args['path']).read_text(encoding='utf-8')
+            lines = text.splitlines()
+            start = args['start_line'] - 1
+            chunk = '\n'.join(lines[start:start + 80])
+            return {'path': args['path'], 'start_line': start + 1, 'total_lines': len(lines),
+                    'content': chunk[:4000], 'truncated': len(chunk) > 4000 or start + 80 < len(lines)}
+        if name == 'write_file':
+            target = self.path(args['path'])
+            if target.suffix.lower() not in ('.html', '.css', '.js', '.json', '.txt'):
+                raise ValueError('此阶段只允许html/css/js/json/txt')
+            content = args['content']
+            if not isinstance(content, str) or len(content.encode('utf-8')) > 200000:
+                raise ValueError('content必须是小于200KB的字符串')
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temp = None
+            try:
+                with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+                    temp = Path(stream.name)
+                    stream.write(content.encode('utf-8'))
+                os.replace(temp, target)
+            finally:
+                if temp is not None and temp.exists():
+                    temp.unlink()
+            return {'path': args['path'], 'bytes': target.stat().st_size,
+                    'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}
+        self.checks += 1
+        self.last_check = None
+        self.last_check_hashes = None
+        output = self.trace.root / f'check-{self.checks:03d}'
+        try:
+            done = run_acceptance([sys.executable, '-m', 'harness.check_d01', '--product', str(self.root),
+                                   '--output', str(output)], timeout=timeout)
+            (self.trace.root / f'check-{self.checks:03d}.stdout.txt').write_text(done.stdout, encoding='utf-8')
+            (self.trace.root / f'check-{self.checks:03d}.stderr.txt').write_text(done.stderr, encoding='utf-8')
+            result_file = output / 'result.json'
+            result = json.loads(result_file.read_text(encoding='utf-8')) if result_file.is_file() else {'passed': False, 'error': done.stderr[-3000:]}
+            result['exit_code'] = done.returncode
+            result['passed'] = result.get('passed') is True and done.returncode == 0
+        except subprocess.TimeoutExpired as exc:
+            for suffix, data in [('stdout', exc.stdout), ('stderr', exc.stderr)]:
+                self.trace.save_bytes(f'check-{self.checks:03d}.{suffix}.partial', data or b'')
+            result = {'passed': False, 'error': 'browser_check_timeout', 'exit_code': None}
+        self.last_check = result
+        self.last_check_hashes = self.hashes()
+        return {'passed': result['passed'], 'checks': result.get('checks', []), 'error': result.get('error'),
+                'exit_code': result['exit_code'], 'artifacts': str(output)}
+
+    def call(self, name, args, timeout):
+        start = time.monotonic()
+        before = self.hashes()
+        self.trace.event('tool_start', name=name, arguments=args)
+        try:
+            result = self.execute(name, args, timeout)
+            status = 'ok'
+        except (ValueError, OSError, TypeError) as exc:
+            result, status = {'error': f'{type(exc).__name__}: {exc}'}, 'error'
+        after = self.hashes()
+        changed = [name for name in after if before.get(name) != after[name]]
+        self.trace.event('tool', name=name, arguments=args, result=result, status=status,
+                         duration_s=time.monotonic() - start, files_changed=changed,
+                         exit_code=result.get('exit_code'))
+        return result
