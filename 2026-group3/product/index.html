@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>桌面</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="desktop" data-testid="desktop">
+    <button id="app-launcher" data-testid="app-launcher" data-app-id="notes">
+      记事本
+    </button>
+
+    <div id="app-window" data-testid="app-window" data-app-id="notes" class="hidden">
+      <div id="window-titlebar" data-testid="window-titlebar">
+        <span class="title-text">记事本</span>
+        <button id="window-close" data-testid="window-close" title="关闭">&times;</button>
+      </div>
+      <div class="window-body">
+        <p>记事本内容区域（占位）</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

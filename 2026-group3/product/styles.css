@@ -1,0 +1,95 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+#desktop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+}
+
+#app-launcher {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+#app-launcher:hover {
+  background: #f0f0f0;
+}
+
+#app-window {
+  position: absolute;
+  left: 150px;
+  top: 120px;
+  width: 480px;
+  height: 300px;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+#app-window.hidden {
+  display: none;
+}
+
+#window-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #4a90d9;
+  color: #fff;
+  cursor: move;
+  user-select: none;
+  border-radius: 6px 6px 0 0;
+}
+
+.title-text {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#window-close {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+#window-close:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.window-body {
+  flex: 1;
+  padding: 12px;
+  font-size: 13px;
+  color: #333;
+  overflow: auto;
+}
