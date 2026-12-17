@@ -47,10 +47,15 @@ class BootstrapTests(unittest.TestCase):
 
     @patch('harness.client.urlopen')
     def test_timeout_is_retained(self, opening):
+        self.client.timeout = 600
         opening.side_effect = URLError(TimeoutError('timed out'))
         with self.assertRaises(ModelError):
             self.client.chat([])
         self.assertEqual(self.trace.events[-1]['status'], 'timeout')
+        self.assertEqual(opening.call_args.kwargs['timeout'], 600)
+        request_event = next(e for e in self.trace.events if e['kind'] == 'llm_request')
+        self.assertEqual(request_event['timeout_s'], 600)
+        self.assertEqual(opening.call_count, 1)
 
     @patch('harness.client.urlopen')
     def test_invalid_json_response_is_retained(self, opening):

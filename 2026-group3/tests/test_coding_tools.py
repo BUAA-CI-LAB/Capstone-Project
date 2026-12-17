@@ -70,6 +70,7 @@ class CodingToolsTests(unittest.TestCase):
         for folder in ('harness', 'tasks', 'docs'):
             (repo / folder).mkdir(parents=True)
         (repo / 'tasks/D01-smoke.md').write_text('test task', encoding='utf-8')
+        requests = []
 
         class FakeClient:
             def __init__(self, *args, **kwargs): self.calls = 0
@@ -77,11 +78,13 @@ class CodingToolsTests(unittest.TestCase):
             def total_tokens(self): return 30 * self.calls
             def chat(self, *args, **kwargs):
                 self.calls += 1
+                requests.append((self.timeout, kwargs['max_tokens']))
                 return {'choices': [{'finish_reason': 'stop', 'message': {'role': 'assistant',
                         'content': 'plan' if self.calls == 1 else 'Everything passed'}}]}
 
         args = SimpleNamespace(base_url='http://localhost:8103/v1', model='fake',
-                               max_seconds=10, max_calls=2, max_tools=3)
+                               max_seconds=1000, max_calls=2, max_tools=3,
+                               request_timeout=600, max_output_tokens=1536)
         with patch.object(run_d01, 'REPO', repo), patch.object(run_d01, 'prepare_git', return_value='fixture-commit'), \
              patch.object(run_d01, 'ModelClient', FakeClient), redirect_stdout(io.StringIO()):
             code = run_d01.run(args, self.trace)
@@ -90,6 +93,39 @@ class CodingToolsTests(unittest.TestCase):
         self.assertFalse(summary['acceptance_passed'])
         self.assertEqual(summary['status'], 'budget_exhausted')
         self.assertEqual(list((repo / 'product').iterdir()), [])
+        self.assertEqual(requests, [(600, 256), (600, 1536)])
+
+    def test_request_wait_is_bounded_by_remaining_run_budget(self):
+        import io
+        from contextlib import redirect_stdout
+        from types import SimpleNamespace
+        from harness import run_d01
+        from harness.client import ModelError
+        repo = self.parent / 'bounded-repo'
+        for folder in ('harness', 'tasks', 'docs'):
+            (repo / folder).mkdir(parents=True)
+        (repo / 'tasks/D01-smoke.md').write_text('test task', encoding='utf-8')
+        observed = []
+
+        class FakeClient:
+            def __init__(self, *args): self.calls = 0
+            def snapshot_metrics(self, phase): pass
+            def total_tokens(self): return None
+            def chat(self, *args, **kwargs):
+                self.calls += 1
+                observed.append(self.timeout)
+                raise ModelError('timed out')
+
+        args = SimpleNamespace(base_url='http://localhost:8103/v1', model='fake',
+                               max_seconds=10, max_calls=2, max_tools=3,
+                               request_timeout=600, max_output_tokens=1536)
+        with patch.object(run_d01, 'REPO', repo), patch.object(run_d01, 'prepare_git', return_value='fixture'), \
+             patch.object(run_d01, 'ModelClient', FakeClient), redirect_stdout(io.StringIO()):
+            code = run_d01.run(args, self.trace)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(observed), 1)
+        self.assertGreater(observed[0], 0)
+        self.assertLessEqual(observed[0], 10)
 
     def test_acceptance_subprocess_exit_and_output(self):
         import sys

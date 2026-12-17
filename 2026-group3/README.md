@@ -100,8 +100,9 @@ python -m harness.run_d01
 Git提交使用明确的本地自动化身份group3-harness <group3-harness@localhost>，不代表成员邮箱，
 不修改全局Git配置。运行前自动将本轮准备程序和验收记录为准备提交，来源仍是人工辅助开发。
 
-默认最多16次模型调用（包含规划）、30次工具调用、900秒循环预算。
-每次网络请求最多180秒，每次浏览器验收最多60秒；阶段之间检查剩余预算，
+默认最多16次模型调用（包含规划）、30次工具调用、2400秒循环预算。
+模型请求默认等待600秒（`--request-timeout`），编码输出上限1536 token（`--max-output-tokens`），
+规划输出上限256 token。每次请求等待同时受剩余循环预算约束；每次浏览器验收最多60秒，阶段之间检查剩余预算，
 最终指标采集另有最多10秒等待。单次HTTP读取超时不是严格的整个进程硬时限。
 输入按保守UTF-8字节预算裁剪最近完整工具轮，保留任务、计划、文件清单和最新检查状态。
 原始完整请求和响应始终保存在Trace中，不能把裁剪后的上下文当作全部原始过程。
@@ -113,6 +114,36 @@ Git提交使用明确的本地自动化身份group3-harness <group3-harness@loca
 成功预期status=passed、acceptance_passed=true，以及product_commit。
 这只是有限小测通过，仍需人工查看截图和实际产物；如果passed_uncommitted，保留产物并排查Git。
 如果error或budget_exhausted，先回传summary、最后工具错误和check结果，不盲目反复重跑。
+
+## 2026-12-17：慢速生成下的超时修复
+
+已收到12月15日D01-smoke的原始Trace和服务日志。前两次请求耗时99.42秒和98.14秒，
+第三次在180.01秒超时；同期服务仍持续生成约3.2～3.3 token/s，结束后指标接口也正常响应。
+这是本次客户端等待上限不足的直接证据；尚未验证生成慢是否由共享负载、eager或其他因素导致。
+旧Trace只生成了index.html，引用的styles.css和app.js尚未写出，浏览器检查次数为0。
+完整分析和本次改动见dev-log/2026-12-17-d01-timeout.md。
+
+更新包在远程家目录解压（保留原.git、Trace、服务日志和product）：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step05.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+curl --fail --silent --show-error --max-time 15 http://127.0.0.1:8103/v1/models
+```
+
+离线测试通过且接口正常后，只启动一次验证：
+
+```bash
+python -m harness.run_d01 --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400
+```
+
+不需要重启模型服务。上限只是等待预算，不保证任务在此时间内成功；40分钟循环预算不是耗时预测。
+本次仍非流式，完整响应返回后才执行工具；输出截断时不执行不完整工具调用。
+新Trace记录每次请求的等待上限和输出上限，保留所有失败；不自动重试超时请求。
+新运行从正式product创建独立工作区，不会自动接着旧失败工作区续写。旧失败工作区原样保留。
 
 ## 资料依据
 

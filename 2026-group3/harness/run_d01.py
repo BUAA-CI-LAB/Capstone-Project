@@ -14,6 +14,7 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 你只可修改工具所指的工作区product。需求和验收只读，不得绕过或伪造验收。
 工具参数必须严格符合schema。write_file写完整文件，不要Markdown围栏。
 尽量每次一个工具、小文件；HTML/CSS/JS适当拆分，避免输出截断。
+每次只写一个文件，优先完成最小可用功能，单文件尽量不超过80行。
 代码按可读行书写，不要压缩成一个超长行，以便read_file按行检查。
 修改后必须调用run_check，根据真实错误修复；程序以验收结果而非自述判断完成。
 历史可能因上下文预算移除，完整原文仍留Trace；文件清单与最近验收状态由程序提供。
@@ -83,10 +84,13 @@ def run(args, trace):
         source_commit = prepare_git()
         trace.event('run_started', module='D01-smoke', code_commit=source_commit,
                     limits={'max_seconds': args.max_seconds, 'max_calls': args.max_calls,
-                            'max_tools': args.max_tools, 'max_tokens_per_generation': 4096})
+                            'max_tools': args.max_tools, 'max_tokens_per_generation': args.max_output_tokens,
+                            'request_timeout_s': args.request_timeout, 'planner_max_tokens': 256})
         task = (REPO / 'tasks/D01-smoke.md').read_text(encoding='utf-8')
         trace.save_json('manifest.json', {'model': args.model, 'base_url': args.base_url,
                         'task': task, 'source_commit': source_commit, 'mode': 'planning-coding-loop',
+                        'limits': {'request_timeout_s': args.request_timeout,
+                                   'max_output_tokens': args.max_output_tokens, 'max_seconds': args.max_seconds},
                         'note': '初次开发验证，非性能对比；上下文保留最近完整工具轮和当前状态'})
         for name in ('harness', 'tasks', 'docs'):
             shutil.copytree(REPO / name, trace.root / 'source' / name,
@@ -97,10 +101,10 @@ def run(args, trace):
         base_hashes = CodingTools(base, trace).hashes()
         shutil.copytree(base, tools.root, dirs_exist_ok=True)
         client.snapshot_metrics('before')
-        client.timeout = min(180, remaining())
+        client.timeout = min(args.request_timeout, remaining())
         print('正在生成开发计划……', flush=True)
-        response = client.chat([{'role': 'system', 'content': '请用中文给出不超过5步的简短编码与验收计划。只规划，不输出代码。'},
-                                {'role': 'user', 'content': task}], max_tokens=512)
+        response = client.chat([{'role': 'system', 'content': '请用中文给出不超过4步、总计不超过120字的简短编码与验收计划。不要复述需求，只规划，不输出代码。'},
+                                {'role': 'user', 'content': task}], max_tokens=256)
         choice = response['choices'][0]
         plan = choice['message'].get('content')
         if choice.get('finish_reason') != 'stop' or not isinstance(plan, str) or not plan.strip():
@@ -111,14 +115,16 @@ def run(args, trace):
             remaining()
             if tools.accepted():
                 break
-            client.timeout = min(180, remaining())
+            client.timeout = min(args.request_timeout, remaining())
             messages = request_messages(task, plan, tools, rounds, trace)
-            response = client.chat(messages, tools=TOOLS, tool_choice='auto', max_tokens=4096)
+            print(f'正在请求模型{client.calls + 1}，本次等待上限{client.timeout:.0f}秒，'
+                  f'输出上限{args.max_output_tokens} token……', flush=True)
+            response = client.chat(messages, tools=TOOLS, tool_choice='auto', max_tokens=args.max_output_tokens)
             choice = response['choices'][0]
             message = choice['message']
             if choice.get('finish_reason') == 'length':
                 trace.event('truncated_generation', step=client.calls)
-                rounds.append([{'role': 'user', 'content': '上次模型输出被截断，未执行其中工具。请拆成更小文件，单次少量代码。'}])
+                rounds.append([{'role': 'user', 'content': '上次模型输出被截断，未执行其中工具。请每轮只写一个更小的文件，优先最小功能，不要长篇解释。'}])
                 continue
             calls = message.get('tool_calls') or []
             if not calls:
@@ -184,10 +190,15 @@ def main():
     parser.add_argument('--model', default='group3-desktop-fp8')
     parser.add_argument('--max-calls', type=int, default=16)
     parser.add_argument('--max-tools', type=int, default=30)
-    parser.add_argument('--max-seconds', type=float, default=900)
+    parser.add_argument('--max-seconds', type=float, default=2400)
+    parser.add_argument('--request-timeout', type=float, default=600,
+                        help='每次模型HTTP请求等待上限（秒），同时受剩余任务预算限制')
+    parser.add_argument('--max-output-tokens', type=int, default=1536,
+                        help='编码轮单次输出token上限；截断的工具调用不会执行')
     parser.add_argument('--output', type=Path, default=REPO / 'traces' / 'd01-smoke')
     args = parser.parse_args()
-    if args.max_calls < 2 or args.max_tools < 1 or args.max_seconds <= 0:
+    if (args.max_calls < 2 or args.max_tools < 1 or args.max_seconds <= 0
+            or args.request_timeout <= 0 or args.max_output_tokens < 1):
         parser.error('预算参数无效')
     trace = Trace(args.output)
     print('Trace:', trace.root, flush=True)

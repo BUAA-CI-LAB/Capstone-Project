@@ -39,7 +39,7 @@ class ModelClient:
             payload['tool_choice'] = tool_choice
         request_file = self.trace.save_json(f'llm-{step:03d}.request.json', payload)
         self.trace.event('llm_request', step=step, endpoint=self.base_url + '/chat/completions',
-                         request_file=request_file)
+                         request_file=request_file, timeout_s=self.timeout, max_output_tokens=max_tokens)
         request = Request(self.base_url + '/chat/completions',
                           data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
                           headers={'Content-Type': 'application/json',
