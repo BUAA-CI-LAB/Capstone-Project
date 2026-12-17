@@ -25,6 +25,41 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 CONTEXT_BYTES = 14000
 
 
+class CheckpointPolicy:
+    def __init__(self):
+        self.pending_write = False
+        self.read_rounds = 0
+
+    def observe(self, calls, observations):
+        names = [c.get('function', {}).get('name') for c in calls]
+        if 'run_check' in names:
+            self.pending_write = False
+            self.read_rounds = 0
+        elif any(name == 'write_file' and 'error' not in observation
+                 for name, observation in zip(names, observations)):
+            self.pending_write = True
+            self.read_rounds = 0
+        elif self.pending_write:
+            self.read_rounds += 1
+
+    def due(self):
+        return self.pending_write and self.read_rounds >= 2
+
+    def checked(self):
+        self.pending_write = False
+        self.read_rounds = 0
+
+
+def checkpoint(tools, trace, rounds, reason, timeout):
+    trace.event('acceptance_checkpoint', origin='harness', reason=reason)
+    observation = tools.call('run_check', {}, timeout=timeout, origin='harness')
+    # This was not a model tool call: don't fabricate an assistant/tool pair.
+    rounds.append([{'role': 'user', 'content':
+                   'Harness主动执行了固定验收（不是模型发起）：' + json.dumps(observation, ensure_ascii=False)}])
+    print(f'Harness验收检查点：{str(observation)[:250]}', flush=True)
+    return observation
+
+
 class ReadLoopGuard:
     """Detect identical read rounds against the same actual file versions."""
     def __init__(self):
@@ -116,6 +151,7 @@ def run(args, trace):
               'needs_manual_review': True}
     tools = None
     count = 0
+    automatic_checks = 0
     try:
         source_commit = prepare_git()
         trace.event('run_started', module=task_id, code_commit=source_commit,
@@ -149,10 +185,13 @@ def run(args, trace):
         trace.event('plan', content=plan)
         rounds = []
         read_guard = ReadLoopGuard()
+        check_policy = CheckpointPolicy()
         while client.calls < args.max_calls:
             remaining()
             if tools.accepted():
                 break
+            if count >= args.max_tools:
+                raise TimeoutError('tool_call_budget_exhausted')
             client.timeout = min(args.request_timeout, remaining())
             messages = request_messages(task, plan, tools, rounds, trace)
             print(f'正在请求模型{client.calls + 1}，本次等待上限{client.timeout:.0f}秒，'
@@ -170,6 +209,7 @@ def run(args, trace):
                                {'role': 'user', 'content': '尚未通过程序验收。请调用工具实际开发并运行run_check，自述完成不能替代验收。'}])
                 continue
             group = [{'role': 'assistant', 'content': message.get('content'), 'tool_calls': calls}]
+            observations = []
             for call in calls:
                 if count >= args.max_tools:
                     raise TimeoutError('tool_call_budget_exhausted')
@@ -184,9 +224,19 @@ def run(args, trace):
                 else:
                     observation = tools.call(name, arguments, timeout=min(60, remaining()))
                 print(f'模型请求{client.calls}，工具{count}：{name}；{str(observation)[:180]}', flush=True)
+                observations.append(observation)
                 group.append({'role': 'tool', 'tool_call_id': call['id'],
                               'content': json.dumps(observation, ensure_ascii=False)})
             rounds.append(group)
+            check_policy.observe(calls, observations)
+            if check_policy.due() and count < args.max_tools:
+                count += 1
+                automatic_checks += 1
+                checkpoint(tools, trace, rounds, '写入后两轮未验收', min(60, remaining()))
+                check_policy.checked()
+                read_guard = ReadLoopGuard()
+                if tools.accepted():
+                    break
             repeated = read_guard.observe(calls, tools.hashes())
             if repeated == 2:
                 trace.event('repeated_read_warning', identical_rounds=repeated)
@@ -194,6 +244,11 @@ def run(args, trace):
                     '你已连续两轮读取相同文件版本和范围。最近工具结果已保留，请使用这些内容推进修改或验收。'
                     '若truncated=true，请用next_start_line继续读取尾部，不要再读同一范围。'}])
         remaining()
+        if not tools.accepted() and check_policy.pending_write and count < args.max_tools:
+            count += 1
+            automatic_checks += 1
+            checkpoint(tools, trace, rounds, '模型调用预算结束前检查已生成产物', min(60, remaining()))
+            check_policy.checked()
         if not tools.accepted():
             result['status'] = 'budget_exhausted'
             result['stop_reason'] = '未在调用预算内通过浏览器验收'
@@ -219,6 +274,7 @@ def run(args, trace):
     finally:
         client.snapshot_metrics('after')
         result.update(llm_calls=client.calls, tool_calls=count, total_tokens=client.total_tokens(),
+                      harness_checkpoints=automatic_checks, model_tool_calls=count - automatic_checks,
                       latency_s=time.monotonic() - started, check_runs=tools.checks if tools else 0,
                       workspace=str(tools.root) if tools else None, ttft_s=None, tpot_s=None,
                       note=f'仅{task_id}，不代表完整D01；非流式，不是性能基准。')

@@ -218,6 +218,40 @@ curl --fail --silent --show-error --max-time 15 http://127.0.0.1:8103/v1/models
 通过后在原group3-development会话继续运行--stage two-windows；同第六步命令，
 不提高工具调用次数，不重启健康服务，不删除旧Trace或正式product。
 
+## step08：已有工作区验收收尾与自动检查点
+
+双窗口运行20261217T103608955118Z-7641d646已生成四个文件，但在调用预算内未自主验收，
+原summary仍为budget_exhausted。组员随后手动运行固定浏览器验收，全部通过。
+此结果表述为“生成产物事后验收通过”，不能将原Agent运行改写为自主端到端成功。
+
+更新后，不再重新跑模型生成：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step08.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+python -m harness.finalize_d01 --source-run 20261217T103608955118Z-7641d646
+```
+
+最后一条只调用浏览器和Git，不调用模型，不要求8103正在运行。
+它核对来源阶段、原始写入内容/哈希与工作区，并检查正式product未被后续工作修改，
+复制独立工作区重新验收；通过后备份旧product，发布已验收版本并提交Git。
+来源工作区若被手动修改，会明确停止，不补造来源。不要删除报错所指文件来绕过检查。
+旧summary、原始Trace保持不变，新记录保存在traces/d01-finalize/<run_id>/。
+其中origin-*记录来源，previous-product为发布前备份，check-001为本次重新验收。
+成功应为status=passed、acceptance_passed=true、published=true、llm_calls=0，并有product_commit。
+若passed_uncommitted，产物已复制但Git提交未完成，保留记录排查，不重复生成。
+
+未来run_d01开发循环新增程序检查点：有成功写入后连续两轮未验收，或模型调用预算即将结束时，
+在剩余时间和总工具预算内主动执行固定验收。若失败，真实结果回填给模型继续修复。
+工具事件增加origin=model/harness，summary增加harness_checkpoints与model_tool_calls，
+tool_calls包含两者。程序检查结果以user观察回填，不伪造模型assistant/tool调用对。
+本次收尾和未来策略变化分别记录，不把人员补验当作旧版本自动检查已经成功。
+
+本地34项离线测试通过。完整说明见dev-log/2026-12-17-finalization-and-checkpoints.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

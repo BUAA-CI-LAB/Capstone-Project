@@ -167,10 +167,10 @@ class CodingTools:
         return {'passed': result['passed'], 'checks': result.get('checks', []), 'error': result.get('error'),
                 'exit_code': result['exit_code'], 'artifacts': str(output)}
 
-    def call(self, name, args, timeout):
+    def call(self, name, args, timeout, origin='model'):
         start = time.monotonic()
         before = self.hashes()
-        self.trace.event('tool_start', name=name, arguments=args)
+        self.trace.event('tool_start', name=name, arguments=args, origin=origin)
         try:
             result = self.execute(name, args, timeout)
             status = 'ok'
@@ -202,7 +202,7 @@ class CodingTools:
             action['passed'] = result.get('passed', False)
         self.recent_actions.append(action)
         self.recent_actions = self.recent_actions[-6:]
-        self.trace.event('tool', name=name, arguments=args, result=result, status=status,
+        self.trace.event('tool', name=name, arguments=args, result=result, status=status, origin=origin,
                          duration_s=time.monotonic() - start, files_changed=changed,
                          exit_code=result.get('exit_code'))
         return result
