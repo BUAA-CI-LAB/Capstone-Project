@@ -337,6 +337,53 @@ python -m harness.run_d01 --stage window-controls \
 完整诊断和修改记录见dev-log/2026-12-17-source-memory-fix.md。
 分词请求格式依据[vLLM 0.31 TokenizeChatRequest/Response](https://github.com/vllm-project/vllm/blob/v0.31.0/vllm/entrypoints/serve/tokenize/protocol.py)。
 
+## step11：从已有工作区修复最小化/恢复按钮
+
+已读到运行20261217T131747581730Z-3266f5ab的关键源码及检查结果：
+缩放通过后，点击notes最小化按钮，窗口仍可见。windows.js已有minimize/restore，
+但HTML无内联处理、app.js也没有给最小化/恢复按钮绑定点击事件。
+同一文件版本随后重复执行7次同样失败的检查，本次对此增加执行策略约束。
+
+新增--resume-run（同阶段Trace编号）及--repair-note（人员文字诊断）。
+校验来源链/原始写入哈希，将已生成工作区复制到新Trace；不会改原运行，也不从正式旧成品重新生成。
+程序显式读取继承源码，origin=harness，单独计harness_read_calls，然后重新验收。
+模型获得完整源码、失败步骤、错误及堆栈尾部，在本地继续修复；不预写网页源码。
+同版本验收失败后run_check暂时关闭，真正改变文件版本后再开放。
+同一模型响应批量重复验收也会阻止；程序检查点仍可显式重验并记录来源。
+
+```bash
+cd ~
+unzip -o final-project-desktop-step11.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+测试通过后，在开发tmux会话只运行一次：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_d01 --stage window-controls \
+  --resume-run 20261217T131747581730Z-3266f5ab \
+  --repair-note '最小化按钮点击后窗口仍可见；检查最小化和恢复按钮与已有窗口管理函数的事件绑定，保留已通过的缩放与双窗口功能。' \
+  --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400 \
+  2>&1 | tee "traces/console/d01-window-controls-resume-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+新Trace仍在traces/d01-window-controls/<新run_id>/，summary增加resume_source_run、harness_read_calls。
+model_tool_calls不包含程序读取或检查；tool_calls为所有真实/尝试工具调用合计。
+workspace-initial-hashes.json记录续修工作区起点，initial-product-hashes.json记录发布前正式成品；
+finalize_d01校验续修来源链，防止继承文件被误认为本轮新生成。
+失败不发布，成功后才更新正式product并提交；保留旧失败Trace和来源工作区。
+如果来源文件、Git状态或正式product已改变而报错，保留材料排查，不删除文件来绕过校验。
+
+当前50项离线测试通过，包括续修继承、模型修改、再次验收、计数、原记录保留及来源链验证。
+没有运行DGX本地模型进行本次修复，真实效果待上述命令执行。
+详情见dev-log/2026-12-17-window-controls-resume-repair.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

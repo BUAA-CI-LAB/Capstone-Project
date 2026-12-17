@@ -105,6 +105,21 @@ class ProgressTests(unittest.TestCase):
         self.assertTrue(source['complete'])
         self.assertEqual(source['ranges'][0]['end_line'], 95)
 
+    def test_failed_same_version_requires_real_change_before_recheck(self):
+        self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'same'}, 1)
+        self.tools.last_check = {'passed': False, 'error': 'fixture failure'}
+        self.tools.last_check_hashes = self.tools.hashes()
+        names = lambda: {t['function']['name'] for t in self.tools.available_tools()}
+        self.assertEqual(names(), {'write_file'})
+        with patch('harness.coding_tools.run_acceptance') as process:
+            rejected = self.tools.call('run_check', {}, 1)
+        process.assert_not_called()
+        self.assertIn('repair_required_before_recheck', rejected['error'])
+        self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'same'}, 1)
+        self.assertEqual(names(), {'write_file'})
+        self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'changed'}, 1)
+        self.assertIn('run_check', names())
+
     def test_read_tail_and_versioned_ranges(self):
         self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'line\n' * 95}, 1)
         first = self.tools.call('read_file', {'path': 'fixture.txt', 'start_line': 1}, 1)

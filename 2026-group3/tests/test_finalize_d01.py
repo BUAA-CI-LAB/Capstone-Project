@@ -149,6 +149,65 @@ class FinalizeTests(unittest.TestCase):
         policy.checked()
         self.assertFalse(policy.pending_write)
 
+    def test_resumed_source_chain_cycle_is_rejected(self):
+        (self.origin / 'manifest.json').write_text(json.dumps({'stage': 'two-windows', 'resume_source_run': self.run_id}))
+        with self.assertRaisesRegex(ValueError, '来源链存在循环'):
+            finalize_d01.source_workspace(self.repo, self.run_id, self.trace)
+
+    def test_resume_repairs_inherited_workspace_and_keeps_provenance(self):
+        (self.repo / 'tasks/D01-two-windows.md').write_text('fixture repair task')
+        trace = Trace(self.repo / 'traces/d01-two-windows')
+        seen = []
+        class FakeClient:
+            def __init__(self, *args): self.calls = 0
+            def snapshot_metrics(self, phase): pass
+            def total_tokens(self): return self.calls * 10
+            def chat(self, messages, **kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    return {'choices': [{'finish_reason': 'stop', 'message': {'content': 'repair plan'}}]}
+                seen.append({t['function']['name'] for t in kwargs['tools']})
+                if self.calls == 2:
+                    state = json.loads(messages[2]['content'].split('：', 1)[1])
+                    assert state['source_memory'][0]['ranges'][0]['content'] == 'new'
+                    assert state['latest_check']['current_step'] == 'fixture:minimize'
+                    function = {'name': 'write_file', 'arguments': '{"path":"fixture.txt","content":"repaired"}'}
+                else:
+                    function = {'name': 'run_check', 'arguments': '{}'}
+                return {'choices': [{'finish_reason': 'tool_calls', 'message': {'role': 'assistant',
+                    'tool_calls': [{'id': str(self.calls), 'type': 'function', 'function': function}]}}]}
+        checks = []
+        def fake_browser(args, **kwargs):
+            output = Path(args[args.index('--output') + 1]); output.mkdir()
+            passed = bool(checks)
+            checks.append(passed)
+            result = {'passed': passed, 'current_step': 'completed' if passed else 'fixture:minimize',
+                      'error': None if passed else 'fixture button not bound'}
+            (output / 'result.json').write_text(json.dumps(result))
+            return SimpleNamespace(returncode=0 if passed else 1, stdout='', stderr='')
+        args = SimpleNamespace(stage='two-windows', base_url='http://localhost:8103/v1', model='fixture',
+                               max_seconds=10, max_calls=3, max_tools=10, request_timeout=600,
+                               max_output_tokens=1536, resume_run=self.run_id, repair_note='fixture event binding')
+        with patch.object(run_d01, 'REPO', self.repo), patch.object(run_d01, 'prepare_git', return_value='prepared'), \
+             patch.object(run_d01, 'ModelClient', FakeClient), \
+             patch.object(run_d01, 'git', return_value=SimpleNamespace(returncode=0, stdout='fixture-commit\n')), \
+             patch('harness.coding_tools.run_acceptance', side_effect=fake_browser), redirect_stdout(io.StringIO()):
+            self.assertEqual(run_d01.run(args, trace), 0)
+        summary = json.loads((trace.root / 'summary.json').read_text(encoding='utf-8'))
+        self.assertEqual(seen[0], {'write_file'})
+        self.assertIn('run_check', seen[1])
+        self.assertEqual(summary['harness_read_calls'], 1)
+        self.assertEqual(summary['harness_checkpoints'], 1)
+        self.assertEqual(summary['model_tool_calls'], 2)
+        self.assertEqual(summary['tool_calls'], 4)
+        self.assertEqual((self.repo / 'product/fixture.txt').read_text(), 'repaired')
+        self.assertEqual((self.work / 'fixture.txt').read_text(), 'new')
+        self.assertEqual(json.loads((self.origin / 'summary.json').read_text()), self.original)
+        self.assertEqual(json.loads((trace.root / 'workspace-initial-hashes.json').read_text()), {'fixture.txt': digest('new')})
+        _, initial, actual, _ = finalize_d01.source_workspace(self.repo, trace.run_id, trace, stage='two-windows')
+        self.assertEqual(initial, {'fixture.txt': digest('old')})
+        self.assertEqual(actual, {'fixture.txt': digest('repaired')})
+
 
 if __name__ == '__main__':
     unittest.main()

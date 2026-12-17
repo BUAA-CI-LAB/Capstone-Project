@@ -18,6 +18,7 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 每轮最多读取两个文件，较长文件用next_start_line续读，避免单轮观察过大。
 程序状态中的source_memory包含真实工具已经读取或写入的当前版本源码，请直接使用。
 当前所有文件完整提供后，可用工具将只保留write_file和run_check，请实际修改或验收，不要再循环读旧文件。
+同一版本验收失败后run_check暂时不可用，必须根据具体错误修改代码；文件版本变化后重新开放验收。
 代码按可读行书写，不要压缩成一个超长行，以便read_file按行检查。
 修改后必须调用run_check，根据真实错误修复；程序以验收结果而非自述判断完成。
 历史可能因上下文预算移除，完整原文仍留Trace；文件清单与最近验收状态由程序提供。
@@ -119,7 +120,7 @@ def request_messages(task, plan, tools, rounds, trace):
     # the complete result stays in the immutable check artifact.
     if progress['latest_check']:
         progress['latest_check'] = {k: v for k, v in progress['latest_check'].items()
-                                    if k in ('passed', 'checks', 'error', 'exit_code')}
+                                    if k in ('passed', 'checks', 'error', 'exit_code', 'current_step', 'traceback_tail')}
     sources = tools.sources()
     declarations = tools.available_tools()
     if sources:
@@ -196,6 +197,7 @@ def run(args, trace):
     tools = None
     count = 0
     automatic_checks = 0
+    harness_reads = 0
     try:
         source_commit = prepare_git()
         trace.event('run_started', module=task_id, code_commit=source_commit,
@@ -203,11 +205,16 @@ def run(args, trace):
                             'max_tools': args.max_tools, 'max_tokens_per_generation': args.max_output_tokens,
                             'request_timeout_s': args.request_timeout, 'planner_max_tokens': 256})
         task = (REPO / 'tasks' / task_file).read_text(encoding='utf-8')
-        trace.save_json('manifest.json', {'model': args.model, 'base_url': args.base_url,
+        repair_note = getattr(args, 'repair_note', '')
+        resume_run = getattr(args, 'resume_run', None)
+        if repair_note:
+            task += '\n人员提供的故障定位提示（不是已完成修改）：\n' + repair_note
+        manifest = {'model': args.model, 'base_url': args.base_url,
                         'task': task, 'task_id': task_id, 'stage': stage, 'source_commit': source_commit, 'mode': 'planning-coding-loop',
+                        'resume_source_run': resume_run, 'repair_note': repair_note,
                         'limits': {'request_timeout_s': args.request_timeout,
                                    'max_output_tokens': args.max_output_tokens, 'max_seconds': args.max_seconds},
-                        'note': '初次开发验证，非性能对比；上下文保留最近完整工具轮和当前状态'})
+                        'note': '本地模型开发/续修，非性能对比；保留真实源码版本与来源记录'}
         for name in ('harness', 'tasks', 'docs'):
             shutil.copytree(REPO / name, trace.root / 'source' / name,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
@@ -215,19 +222,63 @@ def run(args, trace):
         base.mkdir(exist_ok=True)
         tools = CodingTools(trace.root / 'workspace' / 'product', trace, stage=stage)
         base_hashes = CodingTools(base, trace).hashes()
-        shutil.copytree(base, tools.root, dirs_exist_ok=True)
-        trace.save_json('initial-product-hashes.json', base_hashes)
-        client.snapshot_metrics('before')
-        client.timeout = min(args.request_timeout, remaining())
-        print('正在生成开发计划……', flush=True)
-        response = client.chat([{'role': 'system', 'content': '请用中文给出不超过4步、总计不超过120字的简短编码与验收计划。不要复述需求，只规划，不输出代码。'},
-                                {'role': 'user', 'content': task}], max_tokens=256)
-        choice = response['choices'][0]
-        plan = choice['message'].get('content')
-        if choice.get('finish_reason') != 'stop' or not isinstance(plan, str) or not plan.strip():
-            raise ValueError('规划未正常完成，查看llm-001.response.body')
-        trace.event('plan', content=plan)
         rounds = []
+        if resume_run:
+            from .finalize_d01 import source_workspace
+            origin, origin_initial, origin_hashes, _ = source_workspace(REPO, resume_run, trace, stage=stage)
+            if base_hashes != origin_initial and base_hashes != origin_hashes:
+                raise ValueError('正式product已经有后续变化，不从旧工作区续修覆盖')
+            shutil.copytree(origin / 'workspace/product', tools.root, dirs_exist_ok=True)
+            if tools.hashes() != origin_hashes:
+                raise ValueError('复制期间来源工作区变化，停止续修')
+            manifest['mode'] = 'resumed-planning-coding-loop'
+            manifest['resume_source_hashes'] = origin_hashes
+            result['resume_source_run'] = resume_run
+            for name in ('summary.json', 'manifest.json', 'events.jsonl', 'initial-product-hashes.json'):
+                shutil.copyfile(origin / name, trace.root / ('origin-' + name))
+        else:
+            shutil.copytree(base, tools.root, dirs_exist_ok=True)
+        trace.save_json('manifest.json', manifest)
+        trace.save_json('initial-product-hashes.json', base_hashes)
+        trace.save_json('workspace-initial-hashes.json', tools.hashes())
+        client.snapshot_metrics('before')
+        if resume_run:
+            # Observe the inherited files as explicit Harness actions, not fake
+            # model reads, so repair can start without repeating all inspection.
+            for path in tools.hashes():
+                start_line = 1
+                while True:
+                    if count >= args.max_tools:
+                        raise TimeoutError('tool_call_budget_exhausted')
+                    count += 1
+                    harness_reads += 1
+                    observed = tools.call('read_file', {'path': path, 'start_line': start_line},
+                                          min(10, remaining()), origin='harness')
+                    if observed.get('error'):
+                        raise ValueError(observed['error'])
+                    start_line = observed['next_start_line']
+                    if start_line is None:
+                        break
+            if count >= args.max_tools:
+                raise TimeoutError('tool_call_budget_exhausted')
+            count += 1
+            automatic_checks += 1
+            checkpoint(tools, trace, rounds, '续修前重新验收继承的工作区', min(60, remaining()))
+        client.timeout = min(args.request_timeout, remaining())
+        if tools.accepted():
+            plan = '继承工作区已由Harness重新验收通过，直接保存并提交。'
+        else:
+            print('正在生成开发计划……', flush=True)
+            plan_task = task
+            if tools.last_check:
+                plan_task += '\n当前真实验收错误：\n' + str(tools.last_check.get('error'))[:1500]
+            response = client.chat([{'role': 'system', 'content': '请用中文给出不超过4步、总计不超过120字的简短编码与验收计划。不要复述需求，只规划，不输出代码。'},
+                                    {'role': 'user', 'content': plan_task}], max_tokens=256)
+            choice = response['choices'][0]
+            plan = choice['message'].get('content')
+            if choice.get('finish_reason') != 'stop' or not isinstance(plan, str) or not plan.strip():
+                raise ValueError('规划未正常完成，查看llm-001.response.body')
+        trace.event('plan', content=plan)
         read_guard = ReadLoopGuard()
         check_policy = CheckpointPolicy()
         while client.calls < args.max_calls:
@@ -280,7 +331,7 @@ def run(args, trace):
                               'content': json.dumps(observation, ensure_ascii=False)})
             rounds.append(group)
             check_policy.observe(calls, observations)
-            if check_policy.due() and count < args.max_tools:
+            if check_policy.due() and count < args.max_tools and not tools.failed_unchanged():
                 count += 1
                 automatic_checks += 1
                 checkpoint(tools, trace, rounds, '写入后两轮未验收', min(60, remaining()))
@@ -295,7 +346,7 @@ def run(args, trace):
                     '你已两次读取相同文件版本和范围。真实源码已保留在程序状态，请使用这些内容推进修改或验收。'
                     '若truncated=true，请用next_start_line继续读取尾部，不要再读同一范围。'}])
         remaining()
-        if not tools.accepted() and check_policy.pending_write and count < args.max_tools:
+        if not tools.accepted() and check_policy.pending_write and count < args.max_tools and not tools.failed_unchanged():
             count += 1
             automatic_checks += 1
             checkpoint(tools, trace, rounds, '模型调用预算结束前检查已生成产物', min(60, remaining()))
@@ -326,7 +377,8 @@ def run(args, trace):
         client.snapshot_metrics('after')
         result.update(llm_calls=client.calls, tool_calls=count, total_tokens=client.total_tokens(),
                       tokenize_calls=getattr(client, 'tokenize_calls', 0),
-                      harness_checkpoints=automatic_checks, model_tool_calls=count - automatic_checks,
+                      harness_checkpoints=automatic_checks, harness_read_calls=harness_reads,
+                      model_tool_calls=count - automatic_checks - harness_reads,
                       latency_s=time.monotonic() - started, check_runs=tools.checks if tools else 0,
                       workspace=str(tools.root) if tools else None, ttft_s=None, tpot_s=None,
                       note=f'仅{task_id}，不代表完整D01；非流式，不是性能基准。')
@@ -341,6 +393,8 @@ def main():
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
     parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls'), default='smoke')
+    parser.add_argument('--resume-run', help='从同阶段已有Trace的工作区续修，原运行不改写')
+    parser.add_argument('--repair-note', default='', help='人员提供的故障定位文字，保留到manifest；不含预写代码')
     parser.add_argument('--max-calls', type=int, default=16)
     parser.add_argument('--max-tools', type=int, default=30)
     parser.add_argument('--max-seconds', type=float, default=2400)
@@ -350,6 +404,8 @@ def main():
                         help='编码轮单次输出token上限；截断的工具调用不会执行')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if args.resume_run and args.stage == 'smoke':
+        parser.error('当前续修入口仅支持two-windows/window-controls')
     if (args.max_calls < 2 or args.max_tools < 1 or args.max_seconds <= 0
             or args.request_timeout <= 0 or args.max_output_tokens < 1):
         parser.error('预算参数无效')

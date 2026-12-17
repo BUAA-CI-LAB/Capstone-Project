@@ -86,9 +86,14 @@ class CodingTools:
         sources = self.sources()
         hashes = self.hashes()
         fully_present = bool(hashes) and {s['path'] for s in sources if s['complete']} == set(hashes)
-        if fully_present:
-            return [tool for tool in TOOLS if tool['function']['name'] in ('write_file', 'run_check')]
-        return TOOLS
+        result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'run_check')]
+        if self.failed_unchanged():
+            result = [tool for tool in result if tool['function']['name'] != 'run_check']
+        return result
+
+    def failed_unchanged(self):
+        return bool(self.last_check and self.last_check.get('passed') is False
+                    and self.hashes() == self.last_check_hashes)
 
     def progress(self):
         """Facts persist outside model history; a write is not a semantic completion."""
@@ -191,8 +196,10 @@ class CodingTools:
                 self.trace.save_bytes(f'check-{self.checks:03d}.{suffix}.partial', data or b'')
             result = {'passed': False, 'error': 'browser_check_timeout', 'exit_code': None}
         self.last_check = result
+        self.last_check['traceback_tail'] = result.get('traceback', '')[-2000:]
         self.last_check_hashes = self.hashes()
         return {'passed': result['passed'], 'checks': result.get('checks', []), 'error': result.get('error'),
+                'current_step': result.get('current_step'), 'traceback_tail': self.last_check['traceback_tail'],
                 'exit_code': result['exit_code'], 'artifacts': str(output)}
 
     def call(self, name, args, timeout, origin='model'):
@@ -200,6 +207,8 @@ class CodingTools:
         before = self.hashes()
         self.trace.event('tool_start', name=name, arguments=args, origin=origin)
         try:
+            if name == 'run_check' and origin == 'model' and self.failed_unchanged():
+                raise ValueError('repair_required_before_recheck: 同一版本已验收失败，请先修改代码，再重新验收')
             result = self.execute(name, args, timeout)
             status = 'ok'
         except (ValueError, OSError, TypeError) as exc:

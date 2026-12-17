@@ -36,6 +36,7 @@ def check(product, output):
     result = {'task': 'D01-window-controls', 'passed': False, 'checks': [],
               'page_errors': [], 'console_errors': [], 'windows': {}}
     try:
+        result['current_step'] = 'two_windows_regression'
         regression = check_two_windows(product, output / 'regression-two-windows')
         result['regression_passed'] = regression['passed']
         if not regression['passed']:
@@ -58,6 +59,7 @@ def check(product, output):
                     for app in ('notes', 'files'):
                         page.locator(f'[data-testid="app-launcher"][data-app-id="{app}"]').click()
                     for app, other in [('notes', 'files'), ('files', 'notes')]:
+                        result['current_step'] = app + ':resize'
                         launcher = page.locator(f'[data-testid="app-launcher"][data-app-id="{app}"]')
                         target = window(page, app)
                         launcher.click()
@@ -80,12 +82,14 @@ def check(product, output):
                         page.screenshot(path=str(output / (app + '-01-resized.png')))
                         restore = page.locator(f'[data-testid="window-restore"][data-app-id="{app}"]')
                         before_minimize = target.bounding_box()
+                        result['current_step'] = app + ':click_minimize_then_expect_window_hidden'
                         target.get_by_test_id('window-minimize').click()
                         expect(target).to_be_hidden()
                         expect(window(page, other)).to_be_visible()
                         expect(restore).to_have_count(1)
                         expect(restore).to_be_visible()
                         page.screenshot(path=str(output / (app + '-02-minimized.png')))
+                        result['current_step'] = app + ':restore_button_preserves_geometry_and_focus'
                         restore.click()
                         expect(target).to_have_count(1)
                         expect(target).to_be_visible()
@@ -94,6 +98,7 @@ def check(product, output):
                             raise AssertionError(f'{app}恢复后未保留位置尺寸')
                         data['restored_box'] = target.bounding_box()
                         data['restore_front'] = verify_front(page, app, other)
+                        result['current_step'] = app + ':launcher_restores_minimized_window'
                         target.get_by_test_id('window-minimize').click()
                         expect(target).to_be_hidden()
                         launcher.click()
@@ -106,6 +111,7 @@ def check(product, output):
                         data['drag_after_restore'] = drag(page, app, 60, 40)
                         result['checks'].append(app + '_minimized_restored_and_dragged')
                         page.screenshot(path=str(output / (app + '-03-restored.png')))
+                    result['current_step'] = 'window_manager_api_and_js_errors'
                     api = page.evaluate('''() => ['open','close','focus','minimize','restore'].every(name =>
                         typeof window.Desktop?.windows?.[name] === 'function')''')
                     if not api:
@@ -115,6 +121,7 @@ def check(product, output):
                         raise AssertionError('存在未处理JS异常')
                     result['checks'].append('no_unhandled_js_errors')
                     result['passed'] = True
+                    result['current_step'] = 'completed'
                 except Exception:
                     try:
                         page.screenshot(path=str(output / 'failure.png'))

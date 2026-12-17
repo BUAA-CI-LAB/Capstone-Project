@@ -12,11 +12,15 @@ from .run_d01 import prepare_git, git, commit
 from .trace import Trace
 
 
-def source_workspace(repo, run_id, trace, stage='two-windows'):
+def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
     if stage not in ('two-windows', 'window-controls'):
         raise ValueError('不支持的收尾阶段')
     if not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z-[0-9a-f]{8}', run_id):
         raise ValueError('source-run必须是已有运行编号，不是路径')
+    visited = set(_visited or ())
+    if run_id in visited:
+        raise ValueError('续修来源链存在循环')
+    visited.add(run_id)
     parent = repo / 'traces' / ('d01-' + stage)
     origin = parent / run_id
     if not origin.resolve().is_relative_to(parent.resolve()) or origin.is_symlink():
@@ -32,7 +36,16 @@ def source_workspace(repo, run_id, trace, stage='two-windows'):
     if not work.is_dir() or not work.resolve().is_relative_to(origin.resolve()):
         raise ValueError('缺少来源工作区或路径越界')
     tools = CodingTools(work, trace, stage=stage)
-    expected = dict(initial)
+    workspace_initial_file = origin / 'workspace-initial-hashes.json'
+    workspace_initial = json.loads(workspace_initial_file.read_text(encoding='utf-8')) if workspace_initial_file.is_file() else initial
+    resumed_from = manifest.get('resume_source_run')
+    if resumed_from:
+        _, _, inherited, _ = source_workspace(repo, resumed_from, trace, stage=stage, _visited=visited)
+        if workspace_initial != inherited:
+            raise ValueError('续修工作区起始版本与来源运行不符')
+    elif workspace_initial != initial:
+        raise ValueError('非续修运行的工作区与正式起始版本不符')
+    expected = dict(workspace_initial)
     events = (origin / 'events.jsonl').read_text(encoding='utf-8')
     writes = 0
     for line in events.splitlines():
@@ -46,7 +59,7 @@ def source_workspace(repo, run_id, trace, stage='two-windows'):
             expected[relative] = digest
             writes += 1
     actual = tools.hashes()
-    if not writes or actual != expected:
+    if (not writes and not resumed_from) or actual != expected:
         raise ValueError('工作区与原始写入记录不符，停止；请保留材料排查，不覆盖或伪造来源')
     return origin, initial, actual, summary
 
