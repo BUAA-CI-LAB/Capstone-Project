@@ -22,6 +22,29 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 先读已有文件，再增量实现本轮功能；所需文件写好后优先run_check，再根据真实错误修改。
 不要使用外网、后端、构建依赖、Python产物或修改测试。'''
 
+CONTEXT_BYTES = 14000
+
+
+class ReadLoopGuard:
+    """Detect identical read rounds against the same actual file versions."""
+    def __init__(self):
+        self.key = None
+        self.repeats = 0
+
+    def observe(self, calls, hashes):
+        key = None
+        if calls and all(c.get('function', {}).get('name') == 'read_file' for c in calls):
+            try:
+                args = [json.loads(c['function']['arguments']) for c in calls]
+                key = json.dumps({'arguments': args, 'hashes': hashes}, sort_keys=True)
+            except (KeyError, ValueError, TypeError):
+                pass
+        self.repeats = self.repeats + 1 if key is not None and key == self.key else (1 if key else 0)
+        self.key = key
+        if self.repeats >= 3:
+            raise ValueError('repeated_read_without_progress: 连续三轮读取相同文件版本和范围，停止并保留Trace')
+        return self.repeats
+
 
 def git(*args, check=True):
     return subprocess.run(['git', *args], cwd=REPO, capture_output=True, text=True,
@@ -58,15 +81,22 @@ def request_messages(task, plan, tools, rounds, trace):
               {'role': 'user', 'content': task + '\n初始计划：\n' + plan},
               {'role': 'user', 'content': '程序当前状态：' + json.dumps(progress, ensure_ascii=False)}]
     kept = list(rounds)
+    last_observation = next((i for i in range(len(rounds) - 1, -1, -1)
+                             if any(m.get('role') == 'tool' for m in rounds[i])), None)
+    minimum_keep = len(rounds) - last_observation if last_observation is not None else min(1, len(rounds))
     def payload_size(messages):
         return len(json.dumps({'messages': messages, 'tools': TOOLS}, ensure_ascii=False).encode('utf-8'))
-    while kept and payload_size(prefix + [m for r in kept for m in r]) > 10000:
+    # Never silently discard the latest observation round: doing so made the
+    # model repeatedly read files that it could no longer see in its context.
+    while len(kept) > minimum_keep and payload_size(prefix + [m for r in kept for m in r]) > CONTEXT_BYTES:
         kept.pop(0)
     messages = prefix + [m for r in kept for m in r]
-    if payload_size(messages) > 10000:
-        raise ValueError('任务和状态本身超出上下文预算，需人工缩短任务或分析过长报错')
+    if payload_size(messages) > CONTEXT_BYTES:
+        raise ValueError('latest_round_context_overflow: 任务、状态和最近完整工具结果超出字节预算；未丢弃最新结果，停止并保留Trace')
     trace.event('context', kept_rounds=len(kept), omitted_rounds=len(rounds) - len(kept),
-                utf8_bytes=payload_size(messages), note='保守字节预算，不是实测token计数；完整请求另存')
+                utf8_bytes=payload_size(messages), limit_bytes=CONTEXT_BYTES,
+                latest_round_preserved=bool(kept),
+                note='近似字节预算，不是实测token计数；完整请求另存')
     return messages
 
 
@@ -118,6 +148,7 @@ def run(args, trace):
             raise ValueError('规划未正常完成，查看llm-001.response.body')
         trace.event('plan', content=plan)
         rounds = []
+        read_guard = ReadLoopGuard()
         while client.calls < args.max_calls:
             remaining()
             if tools.accepted():
@@ -156,6 +187,12 @@ def run(args, trace):
                 group.append({'role': 'tool', 'tool_call_id': call['id'],
                               'content': json.dumps(observation, ensure_ascii=False)})
             rounds.append(group)
+            repeated = read_guard.observe(calls, tools.hashes())
+            if repeated == 2:
+                trace.event('repeated_read_warning', identical_rounds=repeated)
+                rounds.append([{'role': 'user', 'content':
+                    '你已连续两轮读取相同文件版本和范围。最近工具结果已保留，请使用这些内容推进修改或验收。'
+                    '若truncated=true，请用next_start_line继续读取尾部，不要再读同一范围。'}])
         remaining()
         if not tools.accepted():
             result['status'] = 'budget_exhausted'

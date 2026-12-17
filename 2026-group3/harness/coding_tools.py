@@ -59,12 +59,15 @@ class CodingTools:
         self.last_check = None
         self.last_check_hashes = None
         self.written = {}
+        self.reads = {}
         self.recent_actions = []
 
     def progress(self):
         """Facts persist outside model history; a write is not a semantic completion."""
         hashes = self.hashes()
-        return {'files': [{'path': name, 'sha256': digest, 'writes_this_run': self.written.get(name, 0)}
+        return {'files': [{'path': name, 'sha256': digest, 'writes_this_run': self.written.get(name, 0),
+                           'read_ranges_this_version': self.reads.get(name, {}).get('ranges', [])
+                           if self.reads.get(name, {}).get('sha256') == digest else []}
                           for name, digest in hashes.items()],
                 'recent_actions': self.recent_actions[-6:], 'check_runs': self.checks,
                 'note': '文件存在或写入成功不代表功能完成；以当前文件的浏览器验收为准'}
@@ -110,9 +113,19 @@ class CodingTools:
             text = self.path(args['path']).read_text(encoding='utf-8')
             lines = text.splitlines()
             start = args['start_line'] - 1
-            chunk = '\n'.join(lines[start:start + 80])
+            selected = []
+            for line in lines[start:start + 80]:
+                if len('\n'.join(selected + [line])) > 4000:
+                    if not selected:
+                        raise ValueError('单行超过4000字符，请先把产物代码拆成可读短行')
+                    break
+                selected.append(line)
+            chunk = '\n'.join(selected)
+            next_line = start + len(selected) + 1
             return {'path': args['path'], 'start_line': start + 1, 'total_lines': len(lines),
-                    'content': chunk[:4000], 'truncated': len(chunk) > 4000 or start + 80 < len(lines)}
+                    'content': chunk, 'returned_lines': len(selected),
+                    'truncated': next_line <= len(lines),
+                    'next_start_line': next_line if next_line <= len(lines) else None}
         if name == 'write_file':
             target = self.path(args['path'])
             if target.suffix.lower() not in ('.html', '.css', '.js', '.json', '.txt'):
@@ -171,6 +184,18 @@ class CodingTools:
         if name == 'write_file' and status == 'ok':
             self.written[args['path']] = self.written.get(args['path'], 0) + 1
             action['sha256'] = result['sha256']
+        if name == 'read_file' and status == 'ok':
+            path = self.path(args['path']).relative_to(self.root).as_posix()
+            digest = after[path]
+            entry = self.reads.setdefault(path, {'sha256': digest, 'ranges': []})
+            if entry['sha256'] != digest:
+                entry.update(sha256=digest, ranges=[])
+            if result['returned_lines']:
+                span = [result['start_line'], result['start_line'] + result['returned_lines'] - 1]
+                if span not in entry['ranges']:
+                    entry['ranges'].append(span)
+                    entry['ranges'] = entry['ranges'][-4:]
+            action.update(start_line=result['start_line'], next_start_line=result['next_start_line'])
         if 'error' in result and result['error']:
             action['error'] = str(result['error'])[:240]
         if name == 'run_check':

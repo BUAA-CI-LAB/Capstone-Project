@@ -197,6 +197,27 @@ initial-product-hashes.json记录继承的起始成品，便于区分增量开�
 此改动旨在减少重复生成，实际效果需本阶段Trace核实，不预填节省时间或成功率。
 默认--stage smoke仍可复验旧小测，新阶段必须显式选择--stage two-windows。
 
+## step07：修复反复读取但不开发的问题
+
+双窗口首次运行重复读取三个文件30次后耗尽预算，没有写入或验收。
+本地复现发现：整轮读取结果稍超原10000字节预算时，会被全部丢弃，使后续模型看不到刚读的源码。
+step07保留最新完整工具观察，近似输入预算改为14000字节；仍超限就明确停止，不再静默丢弃。
+相同版本相同范围连续读取两轮会提示，第三轮会明确报repeated_read_without_progress并保存失败。
+read_file新增next_start_line，95行CSS读完前80行后应接着从81行读取。
+完整记录见dev-log/2026-12-17-read-loop-fix.md。本地27项离线测试通过，DGX复测尚待采集。
+
+```bash
+cd ~
+unzip -o final-project-desktop-step07.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+curl --fail --silent --show-error --max-time 15 http://127.0.0.1:8103/v1/models
+```
+
+通过后在原group3-development会话继续运行--stage two-windows；同第六步命令，
+不提高工具调用次数，不重启健康服务，不删除旧Trace或正式product。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)
