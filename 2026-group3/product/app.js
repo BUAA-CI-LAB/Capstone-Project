@@ -1,45 +1,86 @@
 (function () {
-  "use strict";
+  'use strict';
 
-  var launcher = document.getElementById("app-launcher");
-  var win = document.getElementById("app-window");
-  var titlebar = document.getElementById("window-titlebar");
-  var closeBtn = document.getElementById("window-close");
+  var POSITIONS = {
+    notes: { x: 150, y: 120 },
+    files: { x: 360, y: 240 }
+  };
 
-  // 启动：单例，已存在则不重复创建
-  launcher.addEventListener("click", function () {
-    win.classList.remove("hidden");
-  });
+  function initPositions() {
+    Object.keys(POSITIONS).forEach(function (appId) {
+      var win = document.querySelector(
+        '.app-window[data-app-id="' + appId + '"]'
+      );
+      if (!win) return;
+      win.style.left = POSITIONS[appId].x + 'px';
+      win.style.top = POSITIONS[appId].y + 'px';
+    });
+  }
 
-  // 关闭
-  closeBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    win.classList.add("hidden");
-  });
+  function bindLaunchers() {
+    var launchers = document.querySelectorAll('[data-testid="app-launcher"]');
+    launchers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var appId = btn.getAttribute('data-app-id');
+        window.Desktop.windows.open(appId);
+      });
+    });
+  }
 
-  // 拖动
-  var dragging = false;
-  var offsetX = 0;
-  var offsetY = 0;
+  function bindCloseButtons() {
+    var closes = document.querySelectorAll('[data-testid="window-close"]');
+    closes.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var win = btn.closest('.app-window');
+        if (!win) return;
+        window.Desktop.windows.close(win.getAttribute('data-app-id'));
+      });
+    });
+  }
 
-  titlebar.addEventListener("mousedown", function (e) {
-    if (e.target === closeBtn) return;
-    dragging = true;
-    var rect = win.getBoundingClientRect();
-    offsetX = e.clientX - rect.left;
-    offsetY = e.clientY - rect.top;
-    e.preventDefault();
-  });
+  function bindTitlebarFocus() {
+    var titlebars = document.querySelectorAll('[data-testid="window-titlebar"]');
+    titlebars.forEach(function (bar) {
+      bar.addEventListener('mousedown', function () {
+        var win = bar.closest('.app-window');
+        if (!win) return;
+        window.Desktop.windows.focus(win.getAttribute('data-app-id'));
+      });
+    });
+  }
 
-  document.addEventListener("mousemove", function (e) {
-    if (!dragging) return;
-    var x = e.clientX - offsetX;
-    var y = e.clientY - offsetY;
-    win.style.left = x + "px";
-    win.style.top = y + "px";
-  });
+  function bindDrag() {
+    var titlebars = document.querySelectorAll('[data-testid="window-titlebar"]');
+    titlebars.forEach(function (bar) {
+      bar.addEventListener('mousedown', function (e) {
+        if (e.target.closest('[data-testid="window-close"]')) return;
+        var win = bar.closest('.app-window');
+        if (!win) return;
+        var startX = e.clientX;
+        var startY = e.clientY;
+        var startLeft = win.offsetLeft;
+        var startTop = win.offsetTop;
 
-  document.addEventListener("mouseup", function () {
-    dragging = false;
+        function onMove(ev) {
+          win.style.left = (startLeft + ev.clientX - startX) + 'px';
+          win.style.top = (startTop + ev.clientY - startY) + 'px';
+        }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initPositions();
+    bindLaunchers();
+    bindCloseButtons();
+    bindTitlebarFocus();
+    bindDrag();
   });
 })();

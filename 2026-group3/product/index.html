@@ -8,21 +8,37 @@
 </head>
 <body>
   <div id="desktop" data-testid="desktop">
-    <button id="app-launcher" data-testid="app-launcher" data-app-id="notes">
-      记事本
-    </button>
+    <div class="launcher-bar">
+      <button class="app-launcher" data-testid="app-launcher" data-app-id="notes">
+        记事本
+      </button>
+      <button class="app-launcher" data-testid="app-launcher" data-app-id="files">
+        文件管理器
+      </button>
+    </div>
 
-    <div id="app-window" data-testid="app-window" data-app-id="notes" class="hidden">
-      <div id="window-titlebar" data-testid="window-titlebar">
+    <div class="app-window hidden" data-testid="app-window" data-app-id="notes">
+      <div class="window-titlebar" data-testid="window-titlebar">
         <span class="title-text">记事本</span>
-        <button id="window-close" data-testid="window-close" title="关闭">&times;</button>
+        <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
       </div>
       <div class="window-body">
         <p>记事本内容区域（占位）</p>
       </div>
     </div>
+
+    <div class="app-window hidden" data-testid="app-window" data-app-id="files">
+      <div class="window-titlebar" data-testid="window-titlebar">
+        <span class="title-text">文件管理器</span>
+        <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+      </div>
+      <div class="window-body">
+        <p>文件管理器内容区域（占位）</p>
+      </div>
+    </div>
   </div>
 
+  <script src="windows.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

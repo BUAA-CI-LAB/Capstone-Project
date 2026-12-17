@@ -18,10 +18,16 @@ html, body {
   background: linear-gradient(135deg, #1e3c72, #2a5298);
 }
 
-#app-launcher {
+.launcher-area {
   position: absolute;
   top: 20px;
   left: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 1;
+}
+
+.app-launcher {
   padding: 10px 20px;
   font-size: 14px;
   cursor: pointer;
@@ -31,14 +37,12 @@ html, body {
   box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 }
 
-#app-launcher:hover {
+.app-launcher:hover {
   background: #f0f0f0;
 }
 
-#app-window {
+.app-window {
   position: absolute;
-  left: 150px;
-  top: 120px;
   width: 480px;
   height: 300px;
   background: #fff;
@@ -49,11 +53,11 @@ html, body {
   flex-direction: column;
 }
 
-#app-window.hidden {
+.app-window.hidden {
   display: none;
 }
 
-#window-titlebar {
+.window-titlebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -70,7 +74,7 @@ html, body {
   font-weight: 600;
 }
 
-#window-close {
+.window-close {
   width: 24px;
   height: 24px;
   border: none;
@@ -82,7 +86,7 @@ html, body {
   border-radius: 3px;
 }
 
-#window-close:hover {
+.window-close:hover {
   background: rgba(255,255,255,0.25);
 }
 
