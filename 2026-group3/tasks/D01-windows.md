@@ -29,4 +29,6 @@
 第二阶段需求见D01-two-windows.md，固定验收为harness/check_two_windows.py，
 已完成事后验收发布，记录见dev-log/2026-12-17-window-controls-preparation.md。
 第三阶段需求D01-window-controls.md，验收check_window_controls.py，实际生成及验证待远程运行。
+第三阶段现已通过并完成材料复核，见dev-log/2026-12-18-window-controls-success.md。
+第四阶段需求D01-window-snap.md，验收check_window_snap.py，含前三阶段回归及贴靠、拖动边界，待远程运行。
 完整D01验收后续补齐，不预填结果。

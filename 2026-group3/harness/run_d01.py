@@ -182,7 +182,8 @@ def run(args, trace):
     stage = getattr(args, 'stage', 'smoke')
     stages = {'smoke': ('D01-smoke', 'D01-smoke.md'),
               'two-windows': ('D01-two-windows', 'D01-two-windows.md'),
-              'window-controls': ('D01-window-controls', 'D01-window-controls.md')}
+              'window-controls': ('D01-window-controls', 'D01-window-controls.md'),
+              'window-snap': ('D01-window-snap', 'D01-window-snap.md')}
     task_id, task_file = stages[stage]
     started = time.monotonic()
     def remaining():
@@ -392,7 +393,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
-    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls'), default='smoke')
+    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls', 'window-snap'), default='smoke')
     parser.add_argument('--resume-run', help='从同阶段已有Trace的工作区续修，原运行不改写')
     parser.add_argument('--repair-note', default='', help='人员提供的故障定位文字，保留到manifest；不含预写代码')
     parser.add_argument('--max-calls', type=int, default=16)
@@ -405,7 +406,7 @@ def main():
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     if args.resume_run and args.stage == 'smoke':
-        parser.error('当前续修入口仅支持two-windows/window-controls')
+        parser.error('当前续修入口不支持smoke')
     if (args.max_calls < 2 or args.max_tools < 1 or args.max_seconds <= 0
             or args.request_timeout <= 0 or args.max_output_tokens < 1):
         parser.error('预算参数无效')

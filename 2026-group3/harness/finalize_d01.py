@@ -13,7 +13,7 @@ from .trace import Trace
 
 
 def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
-    if stage not in ('two-windows', 'window-controls'):
+    if stage not in ('two-windows', 'window-controls', 'window-snap'):
         raise ValueError('不支持的收尾阶段')
     if not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z-[0-9a-f]{8}', run_id):
         raise ValueError('source-run必须是已有运行编号，不是路径')
@@ -132,7 +132,7 @@ def run(repo, run_id, trace, stage='two-windows'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-run', required=True)
-    parser.add_argument('--stage', choices=('two-windows', 'window-controls'), default='two-windows')
+    parser.add_argument('--stage', choices=('two-windows', 'window-controls', 'window-snap'), default='two-windows')
     args = parser.parse_args()
     trace = Trace(REPO / 'traces' / 'd01-finalize')
     print('Trace:', trace.root, flush=True)

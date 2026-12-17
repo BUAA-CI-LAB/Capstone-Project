@@ -36,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
-    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls'), default='window-controls')
+    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls', 'window-snap'), default='window-controls')
     args = parser.parse_args()
     trace = Trace(REPO / 'traces/context-smoke')
     print('Trace:', trace.root, flush=True)
@@ -46,7 +46,7 @@ def main():
     try:
         tools = inspect_product(REPO / 'product', trace, args.stage)
         filename = {'smoke': 'D01-smoke.md', 'two-windows': 'D01-two-windows.md',
-                    'window-controls': 'D01-window-controls.md'}[args.stage]
+                    'window-controls': 'D01-window-controls.md', 'window-snap': 'D01-window-snap.md'}[args.stage]
         task = (REPO / 'tasks' / filename).read_text(encoding='utf-8')
         messages = request_messages(task, '基于现有源码增量开发，完成后验收。', tools, [], trace)
         declarations = tools.available_tools()

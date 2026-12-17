@@ -50,7 +50,8 @@ TOOLS = [
 class CodingTools:
     def __init__(self, root, trace, stage='smoke'):
         checkers = {'smoke': 'harness.check_d01', 'two-windows': 'harness.check_two_windows',
-                    'window-controls': 'harness.check_window_controls'}
+                    'window-controls': 'harness.check_window_controls',
+                    'window-snap': 'harness.check_window_snap'}
         if stage not in checkers:
             raise ValueError('未知验收阶段')
         self.checker = checkers[stage]

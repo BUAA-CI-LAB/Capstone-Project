@@ -384,6 +384,50 @@ finalize_d01校验续修来源链，防止继承文件被误认为本轮新生�
 没有运行DGX本地模型进行本次修复，真实效果待上述命令执行。
 详情见dev-log/2026-12-17-window-controls-resume-repair.md。
 
+## step12：左右贴靠与D01窗口范围回归
+
+已收到完整window-controls成功包，gzip/CRC检查通过，正式产物、运行工作区和Trace哈希一致，
+源码及截图复核通过；详情见dev-log/2026-12-18-window-controls-success.md后补记录。
+本轮基于服务器正式product增量实现左右贴靠、退出贴靠恢复几何和拖动边界。
+验收先回归双窗口/缩放/最小化恢复，再检查新功能。不引入文件系统或真正文本编辑。
+
+```bash
+cd ~
+unzip -o final-project-desktop-step12.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+python -m harness.context_smoke --stage window-snap
+```
+
+离线测试通过、context_smoke返回context_preflight_pass后，在原开发tmux会话运行一次：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_d01 --stage window-snap \
+  --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400 \
+  2>&1 | tee "traces/console/d01-window-snap-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+本轮从已发布的正式product增量开发，不带旧window-controls的--resume-run。
+新Trace在traces/d01-window-snap/<run_id>/，正常task=D01-window-snap、status=passed、
+acceptance_passed=true并有product_commit；再人工核对左右并排和退出贴靠截图。
+失败则保留工作区与完整Trace，不把旧阶段通过当作本阶段通过，不盲目从头重跑。
+本地55项离线测试通过，新功能尚待DGX生成并验证。
+通过后只说明我们定义的D01范围通过，尚未完成完整主任务或官方统一评测。
+
+## 2026-12-18回传：窗口控制续修通过
+
+运行20261217T170140354008Z-aafc8e3c已passed并自动发布，正式提交为
+902f7ec13c87c577751aece4009e5cdfbc9b045d。原始失败运行不改写。
+本次3次模型请求、2次模型工具、7次程序读取、1次程序检查点，约164.67秒；
+属于有人提供定位提示的断点续修，不是从零开发全部功能，也不是同负载性能复测。
+成功Trace/截图尚待本地核对。详情见dev-log/2026-12-18-window-controls-success.md。
+当前阶段不需要再次finalize或重复生成；下一步补左右贴靠及完整D01回归。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

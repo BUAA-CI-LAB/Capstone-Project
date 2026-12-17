@@ -21,6 +21,9 @@ window-controls阶段增加minimize/restore和右下角缩放手柄，贴靠留�
 缩放最小宽320、高200；恢复保留位置尺寸并聚焦，桌面恢复入口用window-restore及对应appId标记。
 窗口根元素的数值z-index代表前后层级，
 聚焦必须改变实际遮挡关系。稳定控件约定见tasks/D01-two-windows.md。
+window-snap阶段补充snap(appId, side)、unsnap(appId)，side为left/right；
+贴靠占据扣除底部任务区后的左右半区，退出贴靠恢复原位置尺寸。
+控件为window-snap-left、window-snap-right、window-unsnap；正常窗口拖动限制在可用区域。
 
 ## 虚拟文件系统（D02）
 
