@@ -15,6 +15,7 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 工具参数必须严格符合schema。write_file写完整文件，不要Markdown围栏。
 尽量每次一个工具、小文件；HTML/CSS/JS适当拆分，避免输出截断。
 每次只写一个文件，优先完成最小可用功能，单文件尽量不超过80行。
+每轮最多读取两个文件，较长文件用next_start_line续读，避免单轮观察过大。
 代码按可读行书写，不要压缩成一个超长行，以便read_file按行检查。
 修改后必须调用run_check，根据真实错误修复；程序以验收结果而非自述判断完成。
 历史可能因上下文预算移除，完整原文仍留Trace；文件清单与最近验收状态由程序提供。
@@ -138,7 +139,8 @@ def request_messages(task, plan, tools, rounds, trace):
 def run(args, trace):
     stage = getattr(args, 'stage', 'smoke')
     stages = {'smoke': ('D01-smoke', 'D01-smoke.md'),
-              'two-windows': ('D01-two-windows', 'D01-two-windows.md')}
+              'two-windows': ('D01-two-windows', 'D01-two-windows.md'),
+              'window-controls': ('D01-window-controls', 'D01-window-controls.md')}
     task_id, task_file = stages[stage]
     started = time.monotonic()
     def remaining():
@@ -288,7 +290,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
-    parser.add_argument('--stage', choices=('smoke', 'two-windows'), default='smoke')
+    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls'), default='smoke')
     parser.add_argument('--max-calls', type=int, default=16)
     parser.add_argument('--max-tools', type=int, default=30)
     parser.add_argument('--max-seconds', type=float, default=2400)

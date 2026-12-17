@@ -17,7 +17,9 @@
 首版同一应用使用单窗口，重复启动恢复并聚焦已有窗口。
 拖动、缩放、贴靠由窗口管理统一提供，应用复用，不能各自重复实现。
 双窗口阶段使用notes、files两个appId，内容暂占位；先提供open/close/focus函数，
-minimize/restore及缩放、贴靠留待后续阶段。窗口根元素的数值z-index代表前后层级，
+window-controls阶段增加minimize/restore和右下角缩放手柄，贴靠留待后续阶段。
+缩放最小宽320、高200；恢复保留位置尺寸并聚焦，桌面恢复入口用window-restore及对应appId标记。
+窗口根元素的数值z-index代表前后层级，
 聚焦必须改变实际遮挡关系。稳定控件约定见tasks/D01-two-windows.md。
 
 ## 虚拟文件系统（D02）

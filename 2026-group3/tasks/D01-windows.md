@@ -26,5 +26,7 @@
 “首次小测通过”不等于D01全部通过。
 小测需求见D01-smoke.md，harness/check_d01.py已在服务器完成首次开发和成品复验，
 回传核查见dev-log/2026-12-17-d01-success-review.md。
-第二阶段需求见D01-two-windows.md，固定验收为harness/check_two_windows.py，远程开发待运行。
+第二阶段需求见D01-two-windows.md，固定验收为harness/check_two_windows.py，
+已完成事后验收发布，记录见dev-log/2026-12-17-window-controls-preparation.md。
+第三阶段需求D01-window-controls.md，验收check_window_controls.py，实际生成及验证待远程运行。
 完整D01验收后续补齐，不预填结果。

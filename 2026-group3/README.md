@@ -252,6 +252,44 @@ tool_calls包含两者。程序检查结果以user观察回填，不伪造模型
 
 本地34项离线测试通过。完整说明见dev-log/2026-12-17-finalization-and-checkpoints.md。
 
+## step09：窗口缩放、最小化与恢复
+
+组员已回传双窗口收尾成功：20261217T112919131017Z-3751f919，
+product_commit=9eed5d9377aaac98cfc4573a4dddcb251fc6cca2，published=true。
+本阶段基于服务器已提交的四个产物文件增量开发，正式product保留，不重新开始。
+
+新需求tasks/D01-window-controls.md；验收harness/check_window_controls.py，
+先运行未改动的双窗口回归，再检查两窗缩放、最小320×200、最小化、两种恢复入口、
+恢复时保留几何状态并置顶，以及恢复后拖动。不含贴靠或文件系统功能。
+
+```bash
+cd ~
+unzip -o final-project-desktop-step09.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+curl --fail --silent --show-error --max-time 15 http://127.0.0.1:8103/v1/models
+```
+
+确认通过后，在原group3-development会话（如已在其中，不必再次attach）执行：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_d01 --stage window-controls \
+  --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400 \
+  2>&1 | tee "traces/console/d01-window-controls-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+新Trace保存至traces/d01-window-controls/<run_id>/。
+预期task=D01-window-controls，status=passed且acceptance_passed=true，并保存product_commit。
+失败或耗尽预算时保留工作区，正式product仍为已完成的双窗口版本，不盲目重复运行。
+若以后需要事后收尾，finalize_d01新增--stage window-controls，来源阶段必须匹配；
+此选项只作故障恢复，不是正常开发步骤，不预先执行。
+本地39项离线测试通过；真实新增功能的浏览器验收尚待DGX运行，不把离线测试当作功能成功。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

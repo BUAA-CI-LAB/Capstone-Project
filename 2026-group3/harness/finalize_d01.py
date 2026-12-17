@@ -12,24 +12,26 @@ from .run_d01 import prepare_git, git, commit
 from .trace import Trace
 
 
-def source_workspace(repo, run_id, trace):
+def source_workspace(repo, run_id, trace, stage='two-windows'):
+    if stage not in ('two-windows', 'window-controls'):
+        raise ValueError('不支持的收尾阶段')
     if not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z-[0-9a-f]{8}', run_id):
         raise ValueError('source-run必须是已有运行编号，不是路径')
-    parent = repo / 'traces' / 'd01-two-windows'
+    parent = repo / 'traces' / ('d01-' + stage)
     origin = parent / run_id
     if not origin.resolve().is_relative_to(parent.resolve()) or origin.is_symlink():
         raise ValueError('来源运行超出约定目录')
     summary = json.loads((origin / 'summary.json').read_text(encoding='utf-8'))
     manifest = json.loads((origin / 'manifest.json').read_text(encoding='utf-8'))
-    if summary.get('run_id') != run_id or summary.get('task') != 'D01-two-windows' or manifest.get('stage') != 'two-windows':
-        raise ValueError('来源运行不属于双窗口阶段')
+    if summary.get('run_id') != run_id or summary.get('task') != 'D01-' + stage or manifest.get('stage') != stage:
+        raise ValueError('来源运行与所选阶段不符')
     initial = json.loads((origin / 'initial-product-hashes.json').read_text(encoding='utf-8'))
     if not isinstance(initial, dict):
         raise ValueError('缺少起始成品哈希')
     work = origin / 'workspace' / 'product'
     if not work.is_dir() or not work.resolve().is_relative_to(origin.resolve()):
         raise ValueError('缺少来源工作区或路径越界')
-    tools = CodingTools(work, trace, stage='two-windows')
+    tools = CodingTools(work, trace, stage=stage)
     expected = dict(initial)
     events = (origin / 'events.jsonl').read_text(encoding='utf-8')
     writes = 0
@@ -49,16 +51,16 @@ def source_workspace(repo, run_id, trace):
     return origin, initial, actual, summary
 
 
-def run(repo, run_id, trace):
+def run(repo, run_id, trace, stage='two-windows'):
     started = time.monotonic()
-    result = {'task': 'D01-two-windows-finalize', 'run_id': trace.run_id,
+    result = {'task': 'D01-' + stage + '-finalize', 'run_id': trace.run_id,
               'source_run': run_id, 'status': 'error', 'acceptance_passed': False,
               'published': False, 'needs_manual_review': True,
               'llm_calls': 0, 'total_tokens': 0, 'tool_calls': 0, 'check_runs': 0,
               'note': '人员触发的事后验收与发布，不调用模型；不改原Agent失败状态，不是性能实验。'}
     tools = None
     try:
-        origin, initial, hashes, original_summary = source_workspace(repo, run_id, trace)
+        origin, initial, hashes, original_summary = source_workspace(repo, run_id, trace, stage=stage)
         base = repo / 'product'
         if not base.is_dir():
             raise ValueError('正式product缺失，请先核对原项目目录')
@@ -69,14 +71,14 @@ def run(repo, run_id, trace):
             raise ValueError('来源工作区缺少正式product文件，拒绝不完整发布')
         source_commit = prepare_git()
         trace.save_json('manifest.json', {'mode': 'assisted-finalization', 'source_run': run_id,
-                        'original_status': original_summary['status'], 'source_commit': source_commit,
+                        'stage': stage, 'original_status': original_summary['status'], 'source_commit': source_commit,
                         'source_product_hashes': hashes, 'previous_product_hashes': base_hashes})
         for name in ('summary.json', 'manifest.json', 'events.jsonl', 'initial-product-hashes.json'):
             shutil.copyfile(origin / name, trace.root / ('origin-' + name))
         for folder in ('harness', 'tasks', 'docs'):
             shutil.copytree(repo / folder, trace.root / 'source' / folder,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        tools = CodingTools(trace.root / 'workspace' / 'product', trace, stage='two-windows')
+        tools = CodingTools(trace.root / 'workspace' / 'product', trace, stage=stage)
         shutil.copytree(origin / 'workspace' / 'product', tools.root, dirs_exist_ok=True)
         if tools.hashes() != hashes:
             raise ValueError('复制期间来源工作区发生变化，停止')
@@ -98,7 +100,7 @@ def run(repo, run_id, trace):
             result['status'] = 'passed_uncommitted'
             git('add', '--', 'product')
             if git('diff', '--cached', '--quiet', check=False).returncode == 1:
-                result['product_commit'] = commit('feat: finalize local-model D01 two windows from ' + run_id)
+                result['product_commit'] = commit('feat: finalize local-model D01 ' + stage + ' from ' + run_id)
             else:
                 result['product_commit'] = git('rev-parse', 'HEAD').stdout.strip()
             result['status'] = 'passed'
@@ -117,10 +119,11 @@ def run(repo, run_id, trace):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-run', required=True)
+    parser.add_argument('--stage', choices=('two-windows', 'window-controls'), default='two-windows')
     args = parser.parse_args()
     trace = Trace(REPO / 'traces' / 'd01-finalize')
     print('Trace:', trace.root, flush=True)
-    return run(REPO, args.source_run, trace)
+    return run(REPO, args.source_run, trace, stage=args.stage)
 
 
 if __name__ == '__main__':

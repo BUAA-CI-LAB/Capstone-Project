@@ -90,6 +90,19 @@ class FinalizeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             finalize_d01.source_workspace(self.repo, '../../other', self.trace)
 
+    def test_controls_source_is_stage_bound(self):
+        import shutil
+        destination = self.repo / 'traces/d01-window-controls' / self.run_id
+        shutil.copytree(self.origin, destination)
+        summary = {**self.original, 'task': 'D01-window-controls'}
+        (destination / 'summary.json').write_text(json.dumps(summary))
+        (destination / 'manifest.json').write_text('{"stage":"window-controls"}')
+        origin, _, _, _ = finalize_d01.source_workspace(self.repo, self.run_id, self.trace, stage='window-controls')
+        self.assertEqual(origin, destination)
+        (destination / 'manifest.json').write_text('{"stage":"two-windows"}')
+        with self.assertRaisesRegex(ValueError, '所选阶段不符'):
+            finalize_d01.source_workspace(self.repo, self.run_id, self.trace, stage='window-controls')
+
     def test_budget_end_triggers_real_checkpoint_with_harness_origin(self):
         (self.repo / 'tasks/D01-smoke.md').write_text('fixture task')
         class FakeClient:
