@@ -61,7 +61,34 @@ class CodingTools:
         self.last_check_hashes = None
         self.written = {}
         self.reads = {}
+        self.source_memory = {}
         self.recent_actions = []
+
+    def sources(self):
+        """Only text actually read/written by tools, invalidated by file version."""
+        hashes = self.hashes()
+        sources = []
+        for path, entry in sorted(self.source_memory.items()):
+            if hashes.get(path) != entry['sha256']:
+                continue
+            spans = []
+            for number, text in sorted(entry['lines'].items()):
+                if spans and number == spans[-1]['end_line'] + 1:
+                    spans[-1]['content'] += '\n' + text
+                    spans[-1]['end_line'] = number
+                else:
+                    spans.append({'start_line': number, 'end_line': number, 'content': text})
+            sources.append({'path': path, 'sha256': entry['sha256'],
+                            'complete': len(entry['lines']) == entry['total_lines'], 'ranges': spans})
+        return sources
+
+    def available_tools(self):
+        sources = self.sources()
+        hashes = self.hashes()
+        fully_present = bool(hashes) and {s['path'] for s in sources if s['complete']} == set(hashes)
+        if fully_present:
+            return [tool for tool in TOOLS if tool['function']['name'] in ('write_file', 'run_check')]
+        return TOOLS
 
     def progress(self):
         """Facts persist outside model history; a write is not a semantic completion."""
@@ -185,6 +212,10 @@ class CodingTools:
         if name == 'write_file' and status == 'ok':
             self.written[args['path']] = self.written.get(args['path'], 0) + 1
             action['sha256'] = result['sha256']
+            path = self.path(args['path']).relative_to(self.root).as_posix()
+            lines = args['content'].splitlines()
+            self.source_memory[path] = {'sha256': result['sha256'], 'total_lines': len(lines),
+                                        'lines': dict(enumerate(lines, 1))}
         if name == 'read_file' and status == 'ok':
             path = self.path(args['path']).relative_to(self.root).as_posix()
             digest = after[path]
@@ -197,6 +228,13 @@ class CodingTools:
                     entry['ranges'].append(span)
                     entry['ranges'] = entry['ranges'][-4:]
             action.update(start_line=result['start_line'], next_start_line=result['next_start_line'])
+            cache = self.source_memory.setdefault(path, {'sha256': digest,
+                        'total_lines': result['total_lines'], 'lines': {}})
+            if cache['sha256'] != digest:
+                cache.update(sha256=digest, total_lines=result['total_lines'], lines={})
+            if result['returned_lines']:
+                for number, line in enumerate(result['content'].split('\n'), result['start_line']):
+                    cache['lines'][number] = line
         if 'error' in result and result['error']:
             action['error'] = str(result['error'])[:240]
         if name == 'run_check':

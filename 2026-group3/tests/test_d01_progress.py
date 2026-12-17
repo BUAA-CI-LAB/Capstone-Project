@@ -34,7 +34,8 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(file['sha256'], self.tools.hashes()['fixture.txt'])
         self.assertEqual(state['file_progress']['recent_actions'][-1]['status'], 'error')
         self.assertFalse(state['latest_check_still_valid'])
-        self.assertEqual(self.trace.events[-1]['omitted_rounds'], 1)
+        self.assertEqual(self.trace.events[-1]['omitted_rounds'], 2)
+        self.assertEqual(state['source_memory'][0]['ranges'][0]['content'], 'updated')
 
     def test_latest_three_file_round_survives_and_warning_does_not_evict_it(self):
         task = Path(__file__).resolve().parents[1].joinpath('tasks/D01-two-windows.md').read_text(encoding='utf-8')
@@ -52,14 +53,17 @@ class ProgressTests(unittest.TestCase):
         rounds = [[{'role': 'user', 'content': 'x' * 20000}], group,
                   [{'role': 'user', 'content': 'do not repeat the same reads'}]]
         messages = request_messages(task, 'read, modify, check', self.tools, rounds, self.trace)
-        self.assertEqual(len([m for m in messages if m['role'] == 'tool']), 3)
-        self.assertEqual(self.trace.events[-1]['kept_rounds'], 2)
+        state = json.loads(messages[2]['content'].split('：', 1)[1])
+        self.assertEqual(len(state['source_memory']), 3)
+        self.assertTrue(all('fixture line' in s['ranges'][0]['content'] for s in state['source_memory']))
+        self.assertIn('do not repeat the same reads', state['recent_feedback'])
+        self.assertEqual(self.trace.events[-1]['kept_rounds'], 0)
         self.assertLessEqual(self.trace.events[-1]['utf8_bytes'], CONTEXT_BYTES)
 
     def test_oversized_latest_round_is_explicit_error_not_silent_forgetting(self):
         with self.assertRaisesRegex(ValueError, 'latest_round_context_overflow'):
             request_messages('task', 'plan', self.tools,
-                             [[{'role': 'tool', 'content': 'x' * 20000}]], self.trace)
+                             [[{'role': 'tool', 'content': 'x' * 40000}]], self.trace)
 
     def test_repeated_read_stops_and_actual_file_changes_reset_guard(self):
         guard = ReadLoopGuard()
@@ -70,6 +74,36 @@ class ProgressTests(unittest.TestCase):
             guard.observe(calls, {'fixture.txt': 'v1'})
         self.assertEqual(guard.observe(calls, {'fixture.txt': 'v2'}), 1)
         self.assertEqual(guard.observe([{'function': {'name': 'run_check'}}], {}), 0)
+
+    def test_alternating_read_cycle_is_detected(self):
+        guard = ReadLoopGuard()
+        a = [{'function': {'name': 'read_file', 'arguments': '{"path":"a.txt","start_line":1}'}}]
+        b = [{'function': {'name': 'read_file', 'arguments': '{"path":"b.txt","start_line":1}'}}]
+        for calls in (a, b, a, b):
+            guard.observe(calls, {'a.txt': 'v1', 'b.txt': 'v1'})
+        with self.assertRaisesRegex(ValueError, 'repeated_read_without_progress'):
+            guard.observe(a, {'a.txt': 'v1', 'b.txt': 'v1'})
+
+    def test_complete_source_memory_restricts_reads_and_version_changes_reenable(self):
+        (self.tools.root / 'a.txt').write_text('first\nsecond', encoding='utf-8')
+        names = lambda: {t['function']['name'] for t in self.tools.available_tools()}
+        self.assertIn('read_file', names())
+        self.tools.call('read_file', {'path': 'a.txt', 'start_line': 1}, 1)
+        self.assertEqual(names(), {'write_file', 'run_check'})
+        self.assertTrue(self.tools.sources()[0]['complete'])
+        (self.tools.root / 'a.txt').write_text('changed externally', encoding='utf-8')
+        self.assertEqual(self.tools.sources(), [])
+        self.assertIn('read_file', names())
+
+    def test_partial_source_memory_does_not_pretend_to_be_complete(self):
+        (self.tools.root / 'a.txt').write_text('line\n' * 95, encoding='utf-8')
+        self.tools.call('read_file', {'path': 'a.txt', 'start_line': 1}, 1)
+        self.assertFalse(self.tools.sources()[0]['complete'])
+        self.assertIn('read_file', {t['function']['name'] for t in self.tools.available_tools()})
+        self.tools.call('read_file', {'path': 'a.txt', 'start_line': 81}, 1)
+        source = self.tools.sources()[0]
+        self.assertTrue(source['complete'])
+        self.assertEqual(source['ranges'][0]['end_line'], 95)
 
     def test_read_tail_and_versioned_ranges(self):
         self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'line\n' * 95}, 1)

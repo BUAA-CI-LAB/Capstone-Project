@@ -290,6 +290,53 @@ python -m harness.run_d01 --stage window-controls \
 此选项只作故障恢复，不是正常开发步骤，不预先执行。
 本地39项离线测试通过；真实新增功能的浏览器验收尚待DGX运行，不把离线测试当作功能成功。
 
+## step10：固定已读取源码，避免交替循环读取
+
+已完整检查失败运行20261217T113842471855Z-8845fdb6：源码按旧轮次被移除，
+只剩“读过哪些行”的元数据，导致模型轮流重新读四个文件。该运行未写文件、未验收。
+本轮用真实Trace做离线重放，固定已读源码后四个完整文件同时保留；未改变主任务产物或验收标准。
+
+- 只把真实工具已读/已写的文本保存为版本化source_memory，未读部分不冒充完整。
+- 原生消息原文仍存Trace；上下文使用明确标注的程序源码记忆和工具事实，避免重复携带长聊天轮。
+- 当前所有文件的完整版本都已提供时，动态工具列表只提供write_file/run_check；
+  文件被外部修改或新文件未读全时重新开放读取。模型仍自行选择修改内容或验收。
+- 重复检测覆盖交替循环，保留自动验收检查点。
+- 每次生成前通过同服务/tokenize预检chat输入，预留输出上限和512 token模板安全余量。
+  分词请求独立记tokenize_calls，不算生成调用；原始分词请求/响应亦存Trace。
+  32000字节仅为工作集保护上限，不拿它冒充token数。无法通过预检时明确停止，保留源码，不静默丢弃。
+
+上传step10到家目录后：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step10.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+python -m harness.context_smoke --stage window-controls
+```
+
+第二条Python命令只读冻结副本并请求分词，不调用模型生成，不修改正式product。
+本次四文件成品应返回status=context_preflight_pass、source_files=4、
+available_tools为write_file/run_check、llm_calls=0，并显示prompt_tokens和max_model_len。
+如果分词端点报错或预算不够，保留traces/context-smoke/<run_id>/并回传，不开始长任务。
+
+通过后，在原group3-development会话执行同一window-controls开发命令：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_d01 --stage window-controls \
+  --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400 \
+  2>&1 | tee "traces/console/d01-window-controls-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+当前本地47项测试通过，真实材料的上下文重放通过；没有运行DGX生成或新增网页浏览器验收。
+完整诊断和修改记录见dev-log/2026-12-17-source-memory-fix.md。
+分词请求格式依据[vLLM 0.31 TokenizeChatRequest/Response](https://github.com/vllm-project/vllm/blob/v0.31.0/vllm/entrypoints/serve/tokenize/protocol.py)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

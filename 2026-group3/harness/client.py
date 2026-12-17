@@ -26,10 +26,47 @@ class ModelClient:
         self.model, self.trace, self.api_key, self.timeout = model, trace, api_key, timeout
         self.calls = 0
         self.usages = []
+        self.context_preflight = False
+        self.tokenize_calls = 0
+
+    def check_context(self, payload, step):
+        """Server-side chat token count; no generation or token-count guessing."""
+        self.tokenize_calls += 1
+        request_payload = {key: payload[key] for key in ('model', 'messages', 'chat_template_kwargs', 'tools') if key in payload}
+        request_payload['add_generation_prompt'] = True
+        artifact = self.trace.save_json(f'tokenize-{step:03d}.request.json', request_payload)
+        endpoint = self.base_url[:-3] + '/tokenize'
+        request = Request(endpoint, data=json.dumps(request_payload, ensure_ascii=False).encode('utf-8'),
+                          headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + self.api_key})
+        started = time.monotonic()
+        try:
+            with urlopen(request, timeout=min(self.timeout, 30)) as response:
+                body = response.read()
+            response_file = self.trace.save_bytes(f'tokenize-{step:03d}.response.body', body)
+            data = json.loads(body)
+            count, maximum = data['count'], data['max_model_len']
+            if type(count) is not int or type(maximum) is not int or count < 0 or maximum < 1:
+                raise ValueError('invalid token count response')
+            margin = 512
+            fits = count + payload['max_tokens'] + margin <= maximum
+            self.trace.event('tokenize_result', step=step, status='ok' if fits else 'context_overflow',
+                             request_file=artifact, response_file=response_file,
+                             prompt_tokens=count, max_model_len=maximum, output_reserve=payload['max_tokens'],
+                             template_safety_margin=margin, latency_s=time.monotonic() - started)
+            if not fits:
+                raise ModelError(f'context_token_limit: {count}+{payload["max_tokens"]}+{margin}>{maximum}，未提交生成请求')
+        except HTTPError as exc:
+            error_file = self.trace.save_bytes(f'tokenize-{step:03d}.error.body', exc.read())
+            self.trace.event('tokenize_error', step=step, http_status=exc.code, error_file=error_file)
+            raise ModelError(f'tokenize HTTP {exc.code}; see {error_file}') from exc
+        except ModelError:
+            raise
+        except (ValueError, KeyError, TypeError, OSError, URLError) as exc:
+            self.trace.event('tokenize_error', step=step, error=f'{type(exc).__name__}: {exc}')
+            raise ModelError(f'tokenize_preflight_error: {exc}') from exc
 
     def chat(self, messages, *, tools=None, tool_choice=None, max_tokens=256):
-        self.calls += 1
-        step = self.calls
+        step = self.calls + 1
         payload = dict(model=self.model, messages=messages, temperature=0,
                        max_tokens=max_tokens, stream=False,
                        chat_template_kwargs={'enable_thinking': False})
@@ -37,6 +74,9 @@ class ModelClient:
             payload['tools'] = tools
         if tool_choice is not None:
             payload['tool_choice'] = tool_choice
+        if self.context_preflight:
+            self.check_context(payload, step)
+        self.calls += 1
         request_file = self.trace.save_json(f'llm-{step:03d}.request.json', payload)
         self.trace.event('llm_request', step=step, endpoint=self.base_url + '/chat/completions',
                          request_file=request_file, timeout_s=self.timeout, max_output_tokens=max_tokens)

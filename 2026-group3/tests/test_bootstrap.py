@@ -120,6 +120,42 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(opening.call_args.args[0].full_url, 'http://127.0.0.1:8103/metrics')
         self.assertEqual((self.trace.root / 'metrics-before.txt').read_bytes(), b'# HELP example\n')
 
+    @patch('harness.client.urlopen')
+    def test_token_preflight_uses_root_and_reserves_output_without_counting_generation(self, opening):
+        self.client.context_preflight = True
+        opening.side_effect = [io.BytesIO(b'{"count":100,"max_model_len":16384,"tokens":[]}'),
+                               io.BytesIO(json.dumps(completion({'role': 'assistant', 'content': 'ok'})).encode())]
+        self.client.chat([{'role': 'user', 'content': 'hello'}], max_tokens=1536)
+        self.assertEqual(opening.call_args_list[0].args[0].full_url, 'http://127.0.0.1:8103/tokenize')
+        self.assertEqual(self.client.calls, 1)
+        self.assertEqual(self.client.tokenize_calls, 1)
+        token_event = next(e for e in self.trace.events if e['kind'] == 'tokenize_result')
+        self.assertEqual(token_event['output_reserve'], 1536)
+        self.assertEqual(token_event['template_safety_margin'], 512)
+        for file in self.trace.root.iterdir():
+            self.assertNotIn('DO-NOT-LOG', file.read_text(encoding='utf-8'))
+
+    @patch('harness.client.urlopen')
+    def test_token_overflow_prevents_generation_without_dropping_sources(self, opening):
+        self.client.context_preflight = True
+        opening.return_value = io.BytesIO(b'{"count":16000,"max_model_len":16384,"tokens":[]}')
+        with self.assertRaisesRegex(ModelError, 'context_token_limit'):
+            self.client.chat([{'role': 'user', 'content': 'source remains intact'}], max_tokens=1536)
+        self.assertEqual(opening.call_count, 1)
+        self.assertEqual(self.client.calls, 0)
+        self.assertEqual(self.client.total_tokens(), 0)
+        self.assertEqual(self.trace.events[-1]['status'], 'context_overflow')
+
+    @patch('harness.client.urlopen')
+    def test_tokenize_endpoint_error_is_preserved(self, opening):
+        self.client.context_preflight = True
+        opening.side_effect = HTTPError('http://test/tokenize', 404, 'not found', {}, io.BytesIO(b'fixture error'))
+        with self.assertRaisesRegex(ModelError, 'tokenize HTTP 404'):
+            self.client.chat([])
+        self.assertEqual(opening.call_count, 1)
+        self.assertEqual(self.client.calls, 0)
+        self.assertEqual((self.trace.root / 'tokenize-001.error.body').read_bytes(), b'fixture error')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -16,6 +16,8 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 尽量每次一个工具、小文件；HTML/CSS/JS适当拆分，避免输出截断。
 每次只写一个文件，优先完成最小可用功能，单文件尽量不超过80行。
 每轮最多读取两个文件，较长文件用next_start_line续读，避免单轮观察过大。
+程序状态中的source_memory包含真实工具已经读取或写入的当前版本源码，请直接使用。
+当前所有文件完整提供后，可用工具将只保留write_file和run_check，请实际修改或验收，不要再循环读旧文件。
 代码按可读行书写，不要压缩成一个超长行，以便read_file按行检查。
 修改后必须调用run_check，根据真实错误修复；程序以验收结果而非自述判断完成。
 历史可能因上下文预算移除，完整原文仍留Trace；文件清单与最近验收状态由程序提供。
@@ -23,7 +25,7 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 先读已有文件，再增量实现本轮功能；所需文件写好后优先run_check，再根据真实错误修改。
 不要使用外网、后端、构建依赖、Python产物或修改测试。'''
 
-CONTEXT_BYTES = 14000
+CONTEXT_BYTES = 32000
 
 
 class CheckpointPolicy:
@@ -66,6 +68,7 @@ class ReadLoopGuard:
     def __init__(self):
         self.key = None
         self.repeats = 0
+        self.counts = {}
 
     def observe(self, calls, hashes):
         key = None
@@ -75,10 +78,14 @@ class ReadLoopGuard:
                 key = json.dumps({'arguments': args, 'hashes': hashes}, sort_keys=True)
             except (KeyError, ValueError, TypeError):
                 pass
-        self.repeats = self.repeats + 1 if key is not None and key == self.key else (1 if key else 0)
+        if key is None:
+            self.counts.clear()
+        else:
+            self.counts[key] = self.counts.get(key, 0) + 1
+        self.repeats = self.counts.get(key, 0)
         self.key = key
         if self.repeats >= 3:
-            raise ValueError('repeated_read_without_progress: 连续三轮读取相同文件版本和范围，停止并保留Trace')
+            raise ValueError('repeated_read_without_progress: 相同文件版本和读取范围已重复三次（包含交替循环），停止并保留Trace')
         return self.repeats
 
 
@@ -113,6 +120,40 @@ def request_messages(task, plan, tools, rounds, trace):
     if progress['latest_check']:
         progress['latest_check'] = {k: v for k, v in progress['latest_check'].items()
                                     if k in ('passed', 'checks', 'error', 'exit_code')}
+    sources = tools.sources()
+    declarations = tools.available_tools()
+    if sources:
+        # Versioned source observations replace chat history, rather than being
+        # evicted as whole rounds. Original native messages remain in raw Trace.
+        progress['file_progress']['recent_actions'] = progress['file_progress']['recent_actions'][-2:]
+        progress['source_memory'] = sources
+        feedback = [m['content'] for r in rounds[-2:] for m in r
+                    if m.get('role') == 'user' and isinstance(m.get('content'), str)]
+        progress['recent_feedback'] = [text[:1500] for text in feedback[-2:]]
+        progress['recent_tool_errors'] = []
+        for r in rounds[-2:]:
+            for message in r:
+                if message.get('role') == 'tool':
+                    try:
+                        observation = json.loads(message.get('content', ''))
+                    except (ValueError, TypeError):
+                        continue
+                    if isinstance(observation, dict) and observation.get('error'):
+                        progress['recent_tool_errors'].append(str(observation['error'])[:1200])
+        progress['available_tools'] = [t['function']['name'] for t in declarations]
+        messages = [{'role': 'system', 'content': SYSTEM},
+                    {'role': 'user', 'content': task + '\n初始计划：\n' + plan},
+                    {'role': 'user', 'content': '程序当前状态（真实工具观察的版本化记忆）：' + json.dumps(progress, ensure_ascii=False)}]
+        size = len(json.dumps({'messages': messages, 'tools': declarations}, ensure_ascii=False).encode('utf-8'))
+        if size > CONTEXT_BYTES:
+            raise ValueError('source_memory_context_overflow: 已读取源码超过工作集字节上限，保留材料后缩小开发范围')
+        trace.event('context', mode='versioned_source_memory', kept_rounds=0, omitted_rounds=len(rounds),
+                    utf8_bytes=size, limit_bytes=CONTEXT_BYTES,
+                    source_files=[s['path'] for s in sources],
+                    complete_sources=[s['path'] for s in sources if s['complete']],
+                    available_tools=progress['available_tools'],
+                    note='原聊天轮由真实源码版本及工具状态代替；原文保留在Trace，生成前另行校验token')
+        return messages
     prefix = [{'role': 'system', 'content': SYSTEM},
               {'role': 'user', 'content': task + '\n初始计划：\n' + plan},
               {'role': 'user', 'content': '程序当前状态：' + json.dumps(progress, ensure_ascii=False)}]
@@ -149,6 +190,7 @@ def run(args, trace):
             raise TimeoutError('run_time_budget_exhausted')
         return seconds
     client = ModelClient(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
+    client.context_preflight = True
     result = {'task': task_id, 'run_id': trace.run_id, 'status': 'error', 'acceptance_passed': False,
               'needs_manual_review': True}
     tools = None
@@ -196,9 +238,11 @@ def run(args, trace):
                 raise TimeoutError('tool_call_budget_exhausted')
             client.timeout = min(args.request_timeout, remaining())
             messages = request_messages(task, plan, tools, rounds, trace)
+            available = tools.available_tools()
+            allowed_names = {t['function']['name'] for t in available}
             print(f'正在请求模型{client.calls + 1}，本次等待上限{client.timeout:.0f}秒，'
                   f'输出上限{args.max_output_tokens} token……', flush=True)
-            response = client.chat(messages, tools=TOOLS, tool_choice='auto', max_tokens=args.max_output_tokens)
+            response = client.chat(messages, tools=available, tool_choice='auto', max_tokens=args.max_output_tokens)
             choice = response['choices'][0]
             message = choice['message']
             if choice.get('finish_reason') == 'length':
@@ -224,7 +268,12 @@ def run(args, trace):
                     observation = {'error': '工具参数不是有效JSON：' + str(exc)}
                     trace.event('tool', name=name, raw_arguments=raw, status='error', result=observation, files_changed=[])
                 else:
-                    observation = tools.call(name, arguments, timeout=min(60, remaining()))
+                    if name not in allowed_names:
+                        observation = {'error': '当前可用工具为' + ','.join(sorted(allowed_names)) + '；完整当前源码已提供，请使用源码推进修改或验收'}
+                        trace.event('tool', origin='model', name=name, arguments=arguments, status='error',
+                                    result=observation, files_changed=[])
+                    else:
+                        observation = tools.call(name, arguments, timeout=min(60, remaining()))
                 print(f'模型请求{client.calls}，工具{count}：{name}；{str(observation)[:180]}', flush=True)
                 observations.append(observation)
                 group.append({'role': 'tool', 'tool_call_id': call['id'],
@@ -243,7 +292,7 @@ def run(args, trace):
             if repeated == 2:
                 trace.event('repeated_read_warning', identical_rounds=repeated)
                 rounds.append([{'role': 'user', 'content':
-                    '你已连续两轮读取相同文件版本和范围。最近工具结果已保留，请使用这些内容推进修改或验收。'
+                    '你已两次读取相同文件版本和范围。真实源码已保留在程序状态，请使用这些内容推进修改或验收。'
                     '若truncated=true，请用next_start_line继续读取尾部，不要再读同一范围。'}])
         remaining()
         if not tools.accepted() and check_policy.pending_write and count < args.max_tools:
@@ -276,6 +325,7 @@ def run(args, trace):
     finally:
         client.snapshot_metrics('after')
         result.update(llm_calls=client.calls, tool_calls=count, total_tokens=client.total_tokens(),
+                      tokenize_calls=getattr(client, 'tokenize_calls', 0),
                       harness_checkpoints=automatic_checks, model_tool_calls=count - automatic_checks,
                       latency_s=time.monotonic() - started, check_runs=tools.checks if tools else 0,
                       workspace=str(tools.root) if tools else None, ttft_s=None, tpot_s=None,
