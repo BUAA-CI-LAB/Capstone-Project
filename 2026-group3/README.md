@@ -27,11 +27,12 @@ product/中的主任务产物由本组Harness调用本地模型生成，不能�
 ## 目录
 
 - `serving/`：已收到的环境观察，原始启动日志仍待组员回传。
-- `harness/`：已实现模型客户端、Trace与最小工具小测，完整执行循环后续补充。
+- `harness/`：模型客户端、Trace、文件工具、分阶段开发循环及浏览器验收。
 - `tests/`：不调用模型的离线回归测试。
 - `tasks/`：模块需求与人工准备的验收清单；后续存放只读自动验收脚本。
 - `docs/interfaces.md`：模块共用接口和测试定位约定。
 - `product/`：桌面产物目录，当前为空。
+  本地准备目录未预填成品；服务器已有本地模型生成并验收通过的D01-smoke产物。
 - `eval/`：待接入的官方评测适配与评分结果。
 - `traces/`：每次远程小测新建一个目录，保存原始请求、响应、工具和指标快照。
 - `dev-log/`：随开发更新的过程记录。
@@ -144,6 +145,57 @@ python -m harness.run_d01 --request-timeout 600 --max-output-tokens 1536 --max-s
 本次仍非流式，完整响应返回后才执行工具；输出截断时不执行不完整工具调用。
 新Trace记录每次请求的等待上限和输出上限，保留所有失败；不自动重试超时请求。
 新运行从正式product创建独立工作区，不会自动接着旧失败工作区续写。旧失败工作区原样保留。
+
+## 第六步：双窗口与点击置顶
+
+前提：服务器保留D01-smoke通过后的正式product及Git提交。不要删除或重新初始化仓库。
+回传核查记录见dev-log/2026-12-17-d01-success-review.md；本轮准备见dev-log/2026-12-17-two-windows-preparation.md。
+本阶段任务为tasks/D01-two-windows.md，不代表完整D01。
+
+更新包不含.git、product、Trace或服务日志，只更新准备代码和文档：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step06.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+curl --fail --silent --show-error --max-time 15 http://127.0.0.1:8103/v1/models
+```
+
+确认离线测试通过、接口模型名正确后，在独立开发会话运行（模型服务保留原来的会话）：
+
+```bash
+tmux new-session -A -s group3-development
+```
+
+进入后执行：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_d01 --stage two-windows \
+  --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400 \
+  2>&1 | tee "traces/console/d01-two-windows-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+退出查看按Ctrl+B、松开、再按D；回来看用tmux attach -t group3-development。
+网络断开后开发进程可继续在服务器会话中运行，不要直接再开第二个开发任务。
+
+新Trace位于traces/d01-two-windows/<run_id>/，summary.task应为D01-two-windows。
+run_check固定选择harness.check_two_windows，模型不能传入任意脚本路径。
+检查两窗重叠、真实鼠标点击聚焦、z-index和elementFromPoint实际遮挡、两窗拖动、关闭隔离及重开。
+还检查Desktop.windows的open/close/focus接口存在；接口存在本身不证明实现复用，需源码复核。
+check-XXX保存四张关键截图、浏览器Trace、坐标及层级断言；失败时保存failure.png和报错。
+当前阶段仍未验收缩放、最小化、恢复、左右贴靠、文件系统或真正文本编辑。
+
+文件哈希、每个文件本次写入次数、最近工具结果及检查次数作为程序状态保留，
+即使较早聊天历史被裁掉也继续提供；它们是操作事实，不是“功能已完成”的声明。
+initial-product-hashes.json记录继承的起始成品，便于区分增量开发和已有产物复验。
+此改动旨在减少重复生成，实际效果需本阶段Trace核实，不预填节省时间或成功率。
+默认--stage smoke仍可复验旧小测，新阶段必须显式选择--stage two-windows。
 
 ## 资料依据
 

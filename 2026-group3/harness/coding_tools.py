@@ -43,17 +43,31 @@ TOOLS = [
     schema('list_files', '列出当前产物文件。', {}),
     schema('read_file', '按1起始行号读取产物文件，最多80行；超长内容会截断。', {'path': {'type': 'string'}, 'start_line': {'type': 'integer', 'minimum': 1}}),
     schema('write_file', '用完整UTF-8内容创建或替换一个产物文件，路径相对product；不要Markdown围栏。', {'path': {'type': 'string'}, 'content': {'type': 'string'}}),
-    schema('run_check', '运行只读D01-smoke浏览器验收，返回真实结果和截图路径。失败后修复再测。', {}),
+    schema('run_check', '运行当前阶段的固定浏览器验收，返回真实结果和截图路径。失败后修复再测。', {}),
 ]
 
 
 class CodingTools:
-    def __init__(self, root, trace):
+    def __init__(self, root, trace, stage='smoke'):
+        checkers = {'smoke': 'harness.check_d01', 'two-windows': 'harness.check_two_windows'}
+        if stage not in checkers:
+            raise ValueError('未知验收阶段')
+        self.checker = checkers[stage]
         self.root, self.trace = Path(root).resolve(), trace
         self.root.mkdir(parents=True, exist_ok=True)
         self.checks = 0
         self.last_check = None
         self.last_check_hashes = None
+        self.written = {}
+        self.recent_actions = []
+
+    def progress(self):
+        """Facts persist outside model history; a write is not a semantic completion."""
+        hashes = self.hashes()
+        return {'files': [{'path': name, 'sha256': digest, 'writes_this_run': self.written.get(name, 0)}
+                          for name, digest in hashes.items()],
+                'recent_actions': self.recent_actions[-6:], 'check_runs': self.checks,
+                'note': '文件存在或写入成功不代表功能完成；以当前文件的浏览器验收为准'}
 
     def path(self, name):
         if not isinstance(name, str) or not name or '\\' in name:
@@ -123,7 +137,7 @@ class CodingTools:
         self.last_check_hashes = None
         output = self.trace.root / f'check-{self.checks:03d}'
         try:
-            done = run_acceptance([sys.executable, '-m', 'harness.check_d01', '--product', str(self.root),
+            done = run_acceptance([sys.executable, '-m', self.checker, '--product', str(self.root),
                                    '--output', str(output)], timeout=timeout)
             (self.trace.root / f'check-{self.checks:03d}.stdout.txt').write_text(done.stdout, encoding='utf-8')
             (self.trace.root / f'check-{self.checks:03d}.stderr.txt').write_text(done.stderr, encoding='utf-8')
@@ -151,6 +165,18 @@ class CodingTools:
             result, status = {'error': f'{type(exc).__name__}: {exc}'}, 'error'
         after = self.hashes()
         changed = [name for name in after if before.get(name) != after[name]]
+        action = {'tool': name, 'status': status}
+        if isinstance(args, dict) and isinstance(args.get('path'), str):
+            action['path'] = args['path'][:160]
+        if name == 'write_file' and status == 'ok':
+            self.written[args['path']] = self.written.get(args['path'], 0) + 1
+            action['sha256'] = result['sha256']
+        if 'error' in result and result['error']:
+            action['error'] = str(result['error'])[:240]
+        if name == 'run_check':
+            action['passed'] = result.get('passed', False)
+        self.recent_actions.append(action)
+        self.recent_actions = self.recent_actions[-6:]
         self.trace.event('tool', name=name, arguments=args, result=result, status=status,
                          duration_s=time.monotonic() - start, files_changed=changed,
                          exit_code=result.get('exit_code'))

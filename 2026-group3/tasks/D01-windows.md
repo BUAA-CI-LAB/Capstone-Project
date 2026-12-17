@@ -24,5 +24,7 @@
 
 先验证一个窗口的创建、拖动和关闭，再补齐全部验收。
 “首次小测通过”不等于D01全部通过。
-小测需求见D01-smoke.md，已准备harness/check_d01.py，实际开发与浏览器验收尚待服务器运行。
+小测需求见D01-smoke.md，harness/check_d01.py已在服务器完成首次开发和成品复验，
+回传核查见dev-log/2026-12-17-d01-success-review.md。
+第二阶段需求见D01-two-windows.md，固定验收为harness/check_two_windows.py，远程开发待运行。
 完整D01验收后续补齐，不预填结果。
