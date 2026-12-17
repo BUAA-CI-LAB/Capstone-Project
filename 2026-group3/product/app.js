@@ -39,6 +39,28 @@
     });
   }
 
+  function bindMinimizeButtons() {
+    var mins = document.querySelectorAll('[data-testid="window-minimize"]');
+    mins.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var win = btn.closest('.app-window');
+        if (!win) return;
+        window.Desktop.windows.minimize(win.getAttribute('data-app-id'));
+      });
+    });
+  }
+
+  function bindRestoreButtons() {
+    var restores = document.querySelectorAll('[data-testid="window-restore"]');
+    restores.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var appId = btn.getAttribute('data-app-id');
+        window.Desktop.windows.restore(appId);
+      });
+    });
+  }
+
   function bindTitlebarFocus() {
     var titlebars = document.querySelectorAll('[data-testid="window-titlebar"]');
     titlebars.forEach(function (bar) {
@@ -55,6 +77,7 @@
     titlebars.forEach(function (bar) {
       bar.addEventListener('mousedown', function (e) {
         if (e.target.closest('[data-testid="window-close"]')) return;
+        if (e.target.closest('[data-testid="window-minimize"]')) return;
         var win = bar.closest('.app-window');
         if (!win) return;
         var startX = e.clientX;
@@ -80,6 +103,8 @@
     initPositions();
     bindLaunchers();
     bindCloseButtons();
+    bindMinimizeButtons();
+    bindRestoreButtons();
     bindTitlebarFocus();
     bindDrag();
   });

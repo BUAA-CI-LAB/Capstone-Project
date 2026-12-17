@@ -20,25 +20,43 @@
     <div class="app-window hidden" data-testid="app-window" data-app-id="notes">
       <div class="window-titlebar" data-testid="window-titlebar">
         <span class="title-text">记事本</span>
-        <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+        <div class="titlebar-buttons">
+          <button class="window-minimize" data-testid="window-minimize" title="最小化">_</button>
+          <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+        </div>
       </div>
       <div class="window-body">
         <p>记事本内容区域（占位）</p>
       </div>
+      <div class="window-resize-handle" data-testid="window-resize-handle"></div>
     </div>
 
     <div class="app-window hidden" data-testid="app-window" data-app-id="files">
       <div class="window-titlebar" data-testid="window-titlebar">
         <span class="title-text">文件管理器</span>
-        <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+        <div class="titlebar-buttons">
+          <button class="window-minimize" data-testid="window-minimize" title="最小化">_</button>
+          <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+        </div>
       </div>
       <div class="window-body">
         <p>文件管理器内容区域（占位）</p>
       </div>
+      <div class="window-resize-handle" data-testid="window-resize-handle"></div>
+    </div>
+
+    <div class="taskbar" data-testid="taskbar">
+      <button class="restore-btn hidden" data-testid="window-restore" data-app-id="notes">
+        记事本
+      </button>
+      <button class="restore-btn hidden" data-testid="window-restore" data-app-id="files">
+        文件管理器
+      </button>
     </div>
   </div>
 
   <script src="windows.js"></script>
+  <script src="resize.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

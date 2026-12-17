@@ -18,7 +18,7 @@ html, body {
   background: linear-gradient(135deg, #1e3c72, #2a5298);
 }
 
-.launcher-area {
+.launcher-bar {
   position: absolute;
   top: 20px;
   left: 20px;
@@ -53,7 +53,8 @@ html, body {
   flex-direction: column;
 }
 
-.app-window.hidden {
+.app-window.hidden,
+.app-window.minimized {
   display: none;
 }
 
@@ -74,6 +75,12 @@ html, body {
   font-weight: 600;
 }
 
+.titlebar-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.window-minimize,
 .window-close {
   width: 24px;
   height: 24px;
@@ -86,6 +93,7 @@ html, body {
   border-radius: 3px;
 }
 
+.window-minimize:hover,
 .window-close:hover {
   background: rgba(255,255,255,0.25);
 }
@@ -96,4 +104,42 @@ html, body {
   font-size: 13px;
   color: #333;
   overflow: auto;
+}
+
+.window-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, #999 50%);
+  border-radius: 0 0 6px 0;
+}
+
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  background: rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  z-index: 9999;
+}
+
+.restore-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.restore-btn.hidden {
+  display: none;
 }
