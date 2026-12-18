@@ -1,0 +1,113 @@
+#desktop[data-wallpaper="blue"] {
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+}
+
+#desktop[data-wallpaper="sunset"] {
+  background: linear-gradient(135deg, #ff7e5f, #feb47b);
+}
+
+#desktop[data-theme="light"] .app-window {
+  background: #fff;
+  border-color: #999;
+}
+
+#desktop[data-theme="light"] .window-body {
+  background: #fff;
+  color: #333;
+}
+
+#desktop[data-theme="light"] .window-titlebar {
+  background: #4a90d9;
+  color: #fff;
+}
+
+#desktop[data-theme="dark"] .app-window {
+  background: #2b2b2b;
+  border-color: #555;
+}
+
+#desktop[data-theme="dark"] .window-body {
+  background: #2b2b2b;
+  color: #eee;
+}
+
+#desktop[data-theme="dark"] .window-titlebar {
+  background: #3a3a3a;
+  color: #eee;
+}
+
+#desktop[data-theme="dark"] .window-body input,
+#desktop[data-theme="dark"] .window-body textarea,
+#desktop[data-theme="dark"] .window-body select {
+  background: #3c3c3c;
+  color: #eee;
+  border-color: #666;
+}
+
+#desktop[data-theme="dark"] .window-body button {
+  background: #444;
+  color: #eee;
+  border-color: #666;
+}
+
+#desktop[data-theme="dark"] .window-resize-handle {
+  background: linear-gradient(135deg, transparent 50%, #777 50%);
+}
+
+.settings-toggle-wrap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10000;
+}
+
+#settings-toggle {
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#settings-panel {
+  position: absolute;
+  top: 48px;
+  right: 12px;
+  z-index: 10000;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+#settings-panel.hidden {
+  display: none;
+}
+
+#settings-panel label {
+  font-size: 13px;
+  color: #333;
+}
+
+#settings-panel select {
+  margin-left: 6px;
+  padding: 2px 6px;
+}
+
+.dock-indicator {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4caf50;
+  margin-left: 4px;
+}
+
+.dock-indicator.visible {
+  display: inline-block;
+}

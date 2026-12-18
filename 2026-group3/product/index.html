@@ -5,22 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>桌面</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-  <div id="desktop" data-testid="desktop">
-    <div class="launcher-bar">
-      <button class="app-launcher" data-testid="app-launcher" data-app-id="notes">
-        记事本
-      </button>
-      <button class="app-launcher" data-testid="app-launcher" data-app-id="files">
-        文件管理器
-      </button>
-      <button class="app-launcher" data-testid="app-launcher" data-app-id="terminal">
-        终端
-      </button>
-      <button class="app-launcher" data-testid="app-launcher" data-app-id="calculator">
-        计算器
-      </button>
+  <div id="desktop" data-testid="desktop" data-theme="light" data-wallpaper="blue">
+    <div id="settings-panel" data-testid="settings-panel" class="hidden">
+      <label>主题
+        <select id="theme-select" data-testid="theme-select">
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+        </select>
+      </label>
+      <label>壁纸
+        <select id="wallpaper-select" data-testid="wallpaper-select">
+          <option value="blue">蓝色</option>
+          <option value="sunset">日落</option>
+        </select>
+      </label>
     </div>
 
     <div class="app-window hidden" data-testid="app-window" data-app-id="notes">
@@ -140,6 +141,20 @@
     </div>
 
     <div class="taskbar" data-testid="taskbar">
+      <div id="dock" data-testid="dock">
+        <button class="app-launcher" data-testid="app-launcher" data-app-id="notes" data-window-state="closed">
+          记事本<span class="dock-indicator" data-testid="dock-indicator"></span>
+        </button>
+        <button class="app-launcher" data-testid="app-launcher" data-app-id="files" data-window-state="closed">
+          文件管理器<span class="dock-indicator" data-testid="dock-indicator"></span>
+        </button>
+        <button class="app-launcher" data-testid="app-launcher" data-app-id="terminal" data-window-state="closed">
+          终端<span class="dock-indicator" data-testid="dock-indicator"></span>
+        </button>
+        <button class="app-launcher" data-testid="app-launcher" data-app-id="calculator" data-window-state="closed">
+          计算器<span class="dock-indicator" data-testid="dock-indicator"></span>
+        </button>
+      </div>
       <button class="restore-btn hidden" data-testid="window-restore" data-app-id="notes">
         记事本
       </button>
@@ -152,6 +167,7 @@
       <button class="restore-btn hidden" data-testid="window-restore" data-app-id="calculator">
         计算器
       </button>
+      <button id="settings-toggle" data-testid="settings-toggle">设置</button>
     </div>
   </div>
 
@@ -164,5 +180,7 @@
   <script src="notes.js"></script>
   <script src="terminal.js"></script>
   <script src="calculator.js"></script>
+  <script src="dock.js"></script>
+  <script src="settings.js"></script>
 </body>
 </html>
