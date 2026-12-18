@@ -797,6 +797,86 @@ terminal_commands、calculator_cases、window_controls、error_feedback和实际
 dev-log/2026-12-18-terminal-calculator-preparation.md。
 若失败，保留新工作区和最后完整result.json；按本阶段新ID续修，不从旧成品反复生成。
 
+## Step16首次运行后：先验收最后候选，不重复生成
+
+20261218T084021174132Z-8fad5342在生成terminal.js/calculator.js后出现跨应用UI超时，
+最后又修改app.js，但该版本尚未检查；下一轮因14351+1536+512>16384预检停止，
+未提交第14次生成。此时先用已有收尾入口检查最新候选，无需新包或重启服务：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.finalize_d01 \
+  --stage terminal-calculator \
+  --source-run 20261218T084021174132Z-8fad5342 \
+  2>&1 | tee "traces/console/d03-terminal-calculator-final-check-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+名字沿用finalize_d01，但通过--stage会选择D03-terminal-calculator完整检查。
+验证来源后复制候选；通过才发布并提交，失败不覆盖正式成品。此命令llm_calls=0，
+不是重新生成，不需要扩大模型上下文。成功应为status=passed、acceptance_passed=true、
+published=true和product_commit，原Agent失败记录不改写。
+若acceptance_failed，请提供新Trace的check-001/result.json及候选源码再定位，
+不要依据截断输出盲目修复或只降低安全余量。
+详情见dev-log/2026-12-18-terminal-calculator-context-stop.md。
+
+## Step17：程序坞、主题与背景持久化
+
+D03最后候选按组员回传已由人员触发的完整验收通过并发布：
+20261218T090259150800Z-9c43059f，提交ae2f284120494b06802ab43d1bb53f29f799e66c。
+这次llm_calls=0，原Agent上下文预检错误记录保留，不把人工收尾改记成自主成功。
+新阶段直接从当前正式product开始，不能跨阶段使用原D03运行ID续修。
+
+D04在现有四应用上增加程序坞的真实运行状态、最小化恢复，以及设置面板中的light/dark、
+blue/sunset CSS背景，刷新后保留。先完整回归旧模块，再操作程序坞和设置，并检查真实
+计算样式、遮挡关系和三应用文件链路；不把属性修改或截图当成官方评分。
+
+上传final-project-desktop-step17.zip到服务器家目录，终端B执行：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step17.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应103项离线测试通过。包不含product/.git/traces，不覆盖当前成品和原始历史。
+然后预检正式成品与新任务：
+
+```bash
+python -m harness.context_smoke --stage desktop-settings
+```
+
+看到context_preflight_pass后，在原tmux开发终端启动一次，vLLM服务保持运行：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage desktop-settings \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d04-desktop-settings-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+初始检查通过previous_desktop_full_regression_passed后因缺少dock等新元素失败属于待开发状态，
+随后继续模型开发；旧模块回归失败则需根据具体错误处理。程序仍限制真实token容量，
+不盲目扩大模型服务资源。如果最后有尚未验收的修改又因预算停止，先保留候选和原始结果。
+
+成功为task=D04-desktop-settings、status=passed、acceptance_passed=true且有product_commit。
+原始记录在traces/d04-desktop-settings/<新ID>/；最后check-NNN/result.json含ui_actions、
+dock_states、focus_checks、appearances、只读api_calls与实际失败位置，验收目录保存
+四张外观截图、刷新前后虚拟文件和browser-trace.zip。
+本地103项离线测试通过，尚未执行本轮真实DGX生成或浏览器验收。
+改动见dev-log/2026-12-18-desktop-settings-preparation.md。
+本组D01-D04通过后仍需人工检查效果、归档、官方统一评测与优化对比，不能称整份期末作业已完成。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

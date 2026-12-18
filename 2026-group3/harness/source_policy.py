@@ -1,10 +1,11 @@
 """Stage-specific initial reads; dependencies remain available through read_file."""
 STABLE_DEPENDENCIES = frozenset({'windows.js', 'app.js', 'resize.js', 'snap.js', 'fs.js'})
-APP_STAGES = frozenset({'files-notes', 'terminal-calculator'})
+APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'})
 
 
 def source_selection(stage, hashes):
-    dependencies = (STABLE_DEPENDENCIES | {'files.js', 'notes.js'} if stage == 'terminal-calculator'
+    dependencies = (STABLE_DEPENDENCIES | {'files.js', 'notes.js', 'terminal.js', 'calculator.js'} if stage == 'desktop-settings'
+                    else STABLE_DEPENDENCIES | {'files.js', 'notes.js'} if stage == 'terminal-calculator'
                     else STABLE_DEPENDENCIES if stage == 'files-notes' else frozenset())
     omitted = sorted(path for path in hashes if path in dependencies)
     selected = sorted(set(hashes) - set(omitted))

@@ -53,6 +53,9 @@ files/notes保留D01窗口根与标题栏；内容区通过共享fs读写。新�
 - terminal/calculator的控件与命令语义见tasks/D03-terminal-calculator.md；
   touch已有文件保留正文，cat按纯文本保留换行，数学输入只能由受限解析器处理。
 - 程序坞使用统一应用入口；深色模式、壁纸选择可保存并恢复。
+- D04程序坞保留每应用唯一app-launcher；data-window-state为closed/running/minimized，
+  dock-indicator显示运行标记。设置面板theme-select/wallpaper-select选择light/dark与blue/sunset，
+  desktop根的data-theme/data-wallpaper与真实样式、持久化一致；详见tasks/D04-desktop-settings.md。
 
 ## 可测试接口
 

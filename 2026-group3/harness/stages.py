@@ -17,6 +17,7 @@ STAGES = {
     'filesystem': Stage('D02-filesystem', 'D02-filesystem.md', 'harness.check_filesystem', 'd02-filesystem'),
     'files-notes': Stage('D03-files-notes', 'D03-files-notes.md', 'harness.check_files_notes', 'd03-files-notes'),
     'terminal-calculator': Stage('D03-terminal-calculator', 'D03-terminal-calculator.md', 'harness.check_terminal_calculator', 'd03-terminal-calculator'),
+    'desktop-settings': Stage('D04-desktop-settings', 'D04-desktop-settings.md', 'harness.check_desktop_settings', 'd04-desktop-settings'),
 }
 
 
