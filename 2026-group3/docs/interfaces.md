@@ -50,6 +50,8 @@ files/notes保留D01窗口根与标题栏；内容区通过共享fs读写。新�
 - 终端首版仅支持help、pwd、ls、cd、mkdir、touch、cat、rm等明确命令，
   不执行真实Shell、任意JavaScript或服务器命令。
 - 计算器支持加减乘除和清空，对无效输入给出明确反馈。
+- terminal/calculator的控件与命令语义见tasks/D03-terminal-calculator.md；
+  touch已有文件保留正文，cat按纯文本保留换行，数学输入只能由受限解析器处理。
 - 程序坞使用统一应用入口；深色模式、壁纸选择可保存并恢复。
 
 ## 可测试接口

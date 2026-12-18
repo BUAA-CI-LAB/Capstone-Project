@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 from .stages import stage_spec
+from .source_policy import APP_STAGES
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -100,7 +101,7 @@ class CodingTools:
         result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'replace_text', 'run_check')]
         # request_messages already includes the complete current file list and
         # hashes. This application stage kept spending model rounds relisting it.
-        if self.stage == 'files-notes':
+        if self.stage in APP_STAGES:
             result = [tool for tool in result if tool['function']['name'] != 'list_files']
             complete = {source['path'] for source in sources if source['complete']}
             readable = sorted(set(hashes) - complete)
@@ -248,7 +249,7 @@ class CodingTools:
         try:
             if name == 'run_check' and origin == 'model' and self.failed_unchanged():
                 raise ValueError('repair_required_before_recheck: 同一版本已验收失败，请先修改代码，再重新验收')
-            if name == 'read_file' and origin == 'model' and self.stage == 'files-notes' and isinstance(args, dict):
+            if name == 'read_file' and origin == 'model' and self.stage in APP_STAGES and isinstance(args, dict):
                 path = self.path(args.get('path')).relative_to(self.root).as_posix()
                 if path in {source['path'] for source in self.sources() if source['complete']}:
                     raise ValueError('source_already_in_memory: 此文件当前完整源码已在source_memory，请直接修改或根据实际错误验收，不重复读取')

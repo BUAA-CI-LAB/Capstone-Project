@@ -741,6 +741,62 @@ python -m harness.run_task \
 包不含product/.git/traces，不覆盖已生成应用与旧记录。改动和验证范围见
 dev-log/2026-12-18-files-notes-duplicate-diagnosis.md。
 
+## Step16：虚拟终端与计算器
+
+files-notes按组员终端回传已通过：20261218T080713846240Z-b3e3cd51，提交
+651aa0dc2c18f470405cec85c0d272b71f2eb61c。本次只需从该正式product开始新阶段，
+不再使用files-notes的运行ID作为跨阶段--resume-run，不重复finalize。
+
+本轮补terminal/calculator应用：8个虚拟文件命令、与记事本/文件管理器共享文本、
+计算器按钮和四则输入、错误反馈/恢复、新窗口拖动/缩放/最小化/恢复/贴靠/重开。
+先完整回归旧D01/D02/files-notes，再执行新应用真实UI操作；共享fs仅用于只读内容核对。
+本轮不是设置/主题/壁纸或官方评测，不使用真实Shell或任意JavaScript处理用户输入。
+
+上传final-project-desktop-step16.zip到家目录，终端B执行：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step16.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应95项离线测试通过；包不含product/.git/traces，不覆盖已生成应用或历史。
+再预检当前成品与新阶段任务：
+
+```bash
+python -m harness.context_smoke --stage terminal-calculator
+```
+
+应context_preflight_pass。source_paths初始主要包含HTML/样式，已完成的窗口/fs/files/notes
+实现列在not_preloaded_paths但保留真实哈希，可按需读取；不重复读取完整源码。
+若预检失败先保留完整输出，不继续开发。通过后在原tmux开发终端启动一次，vLLM保持运行：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage terminal-calculator \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d03-terminal-calculator-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+初始程序检查若previous_apps_full_regression_passed后因找不到terminal启动入口失败，
+属于本轮尚未开发的状态，随后继续模型开发；旧模块回归失败则是需处理的真实问题。
+成功为task=D03-terminal-calculator、status=passed、acceptance_passed=true且有product_commit。
+原始记录在traces/d03-terminal-calculator/<新ID>/，最后check-NNN/result.json保存ui_actions、
+terminal_commands、calculator_cases、window_controls、error_feedback和实际失败位置；
+同目录保存刷新前后虚拟文件产物、截图和browser-trace.zip。
+
+本地95项离线测试通过，尚未在本地或DGX生成/验证本轮应用；修改与范围见
+dev-log/2026-12-18-terminal-calculator-preparation.md。
+若失败，保留新工作区和最后完整result.json；按本阶段新ID续修，不从旧成品反复生成。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

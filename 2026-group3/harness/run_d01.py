@@ -10,7 +10,7 @@ from .client import ModelClient
 from .trace import Trace
 from .coding_tools import CodingTools, TOOLS, REPO
 from .stages import STAGES, stage_spec
-from .source_policy import source_selection
+from .source_policy import source_selection, APP_STAGES
 
 SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实工具开发并修复。
 你只可修改工具所指的工作区product。需求和验收只读，不得绕过或伪造验收。
@@ -272,7 +272,7 @@ def run(args, trace):
         trace.save_json('workspace-initial-hashes.json', tools.hashes())
         shutil.copytree(tools.root, trace.root / 'initial-workspace')
         client.snapshot_metrics('before')
-        if resume_run or stage in ('filesystem', 'files-notes'):
+        if resume_run or stage == 'filesystem' or stage in APP_STAGES:
             # Observe inherited or new-stage source as real Harness actions,
             # so the model can incrementally develop without repeated inspection.
             selection = source_selection(stage, tools.hashes())

@@ -19,5 +19,7 @@
 - 计算器的加减乘除、清空和无效输入反馈符合约定。
 - 多个应用窗口同时操作正常，未破坏D01与D02验收。
 - 文件管理器/记事本第一阶段需求与固定UI验收已准备，见D03-files-notes.md与
-  harness/check_files_notes.py；实际远程结果待运行。终端/计算器验收尚待后续准备。
+  harness/check_files_notes.py；20261218T080713846240Z-b3e3cd51按终端回传已通过。
+- 终端/计算器第二阶段需求与验收已准备，见D03-terminal-calculator.md及
+  harness/check_terminal_calculator.py；真实远程结果待运行。
 - 不以按钮存在或模型自述完成代替检查。
