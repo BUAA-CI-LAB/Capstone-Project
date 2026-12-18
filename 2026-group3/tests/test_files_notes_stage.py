@@ -29,6 +29,20 @@ class FilesNotesStageTests(unittest.TestCase):
         for stage in ('filesystem', 'window-snap'):
             self.assertEqual(source_selection(stage, {'fs.js': 'a', 'app.js': 'b'})['selected_paths'], ['app.js', 'fs.js'])
 
+    def test_application_stage_keeps_current_file_facts_without_redundant_listing_tool(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='files-notes')
+            (tools.root / 'fixture.txt').write_text('existing source', encoding='utf-8')
+            names = {t['function']['name'] for t in tools.available_tools()}
+            self.assertNotIn('list_files', names)
+            self.assertIn('read_file', names)
+            facts = tools.progress()['files']
+            self.assertEqual([f['path'] for f in facts], ['fixture.txt'])
+            self.assertEqual(facts[0]['sha256'], tools.hashes()['fixture.txt'])
+            old_stage = CodingTools(root / 'other', Trace(root / 'old-traces'), stage='filesystem')
+            self.assertIn('list_files', {t['function']['name'] for t in old_stage.available_tools()})
+
     def test_not_preloaded_dependency_remains_readable_and_is_not_claimed_observed(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

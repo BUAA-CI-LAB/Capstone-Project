@@ -63,6 +63,7 @@ def replace_once(text, old, new):
 class CodingTools:
     def __init__(self, root, trace, stage='smoke'):
         self.checker = stage_spec(stage).checker
+        self.stage = stage
         self.root, self.trace = Path(root).resolve(), trace
         self.root.mkdir(parents=True, exist_ok=True)
         self.checks = 0
@@ -96,6 +97,10 @@ class CodingTools:
         hashes = self.hashes()
         fully_present = bool(hashes) and {s['path'] for s in sources if s['complete']} == set(hashes)
         result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'replace_text', 'run_check')]
+        # request_messages already includes the complete current file list and
+        # hashes. This application stage kept spending model rounds relisting it.
+        if self.stage == 'files-notes':
+            result = [tool for tool in result if tool['function']['name'] != 'list_files']
         if self.failed_unchanged():
             result = [tool for tool in result if tool['function']['name'] != 'run_check']
         return result

@@ -642,6 +642,56 @@ task=D03-files-notes、status=passed、acceptance_passed=true、有product_commi
 改动见dev-log/2026-12-18-files-notes-preparation.md，D02回传记录见
 dev-log/2026-12-18-filesystem-success.md。
 
+## Step15续修：从已生成界面修复记事本保存
+
+运行20261218T072215722338Z-f9c31eca已通过旧模块回归与UI创建目录/文件，
+最后停在记事本保存后的共享fs内容核对，随后达到16次模型请求预算。
+初次界面实现保留在本轮workspace/product，正式product未发布本次未通过的版本。
+本次仅files-notes阶段移除重复list_files声明；每轮仍提供真实完整文件清单与哈希，
+read_file仍可用，不修改product实现、不改测试标准、不把原失败改成通过。
+
+上传final-project-desktop-step15-fix.zip到家目录后执行：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step15-fix.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应84项离线测试通过。再验证本轮未发布工作区（不能只检查旧正式成品）：
+
+```bash
+python -m harness.context_smoke \
+  --stage files-notes \
+  --resume-run 20261218T072215722338Z-f9c31eca
+```
+
+应status=context_preflight_pass，source_paths应包括files.js。失败先保留完整输出。
+通过后在原tmux开发终端执行一次：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage files-notes \
+  --resume-run 20261218T072215722338Z-f9c31eca \
+  --repair-note '保留已有files.js和界面。旧模块回归及UI创建目录文件已通过，最后卡在记事本点击保存后共享fs内容不一致。先核对保存按钮绑定、当前路径、编辑框取值及fs.writeFile参数和错误反馈；需要时新增独立notes脚本并接入页面。依据当前真实验收增量修复，不重写窗口或文件系统；文件清单已在file_progress.files，勿重复列目录。' \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d03-files-notes-resume-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+初始检查可能重现同一保存错误，然后进入模型续修；这不是新的成功结果。
+最终仍需status=passed、acceptance_passed=true和product_commit。
+若继续失败，请保留最后check-NNN/result.json、工作区index.html/files.js及实际notes脚本，
+与本轮summary.json一起提供；不能只依据截断的终端错误反复猜测。
+本次修改与原始观察见dev-log/2026-12-18-files-notes-resume.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)
