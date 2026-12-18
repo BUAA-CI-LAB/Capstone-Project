@@ -531,6 +531,56 @@ task=D02-filesystem、status=passed、acceptance_passed=true且有product_commit
 本地70项离线测试通过，尚未在DGX执行D02生成或浏览器验收。改动详见
 dev-log/2026-12-18-filesystem-preparation.md，Step13记录见dev-log/2026-12-18-window-snap-success.md。
 
+## Step14修复：保留已生成fs.js并续修
+
+运行20261218T064710924281Z-c61b114b在写出4695字节fs.js后被客户端32KB源码上限拦截。
+这不是服务端token超限的证据，也没有本轮功能已通过的证据。原失败和工作区保留。
+历史消息裁剪目标仍为32KB；完整版本化源码改用128KB防异常上限，之后仍必须通过
+服务端/tokenize的实际token校验（输入+输出预算+512余量），不能绕过模型容量限制。
+
+上传final-project-desktop-step14-fix.zip到家目录，执行：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step14-fix.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应75项通过。然后预检本次未发布的工作区：
+
+```bash
+python -m harness.context_smoke \
+  --stage filesystem \
+  --resume-run 20261218T064710924281Z-c61b114b
+```
+
+应status=context_preflight_pass，source_paths应包含fs.js，
+resume_source_run应与本次失败ID一致。它验证来源、读取副本、调用/tokenize，不生成或发布成品。
+若仍报context_token_limit，先发完整预检输出，不继续增加重试或扩大服务资源。
+
+通过后，在已有tmux开发终端执行一次：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage filesystem \
+  --resume-run 20261218T064710924281Z-c61b114b \
+  --repair-note '上轮因Harness源码字节限制终止；保留已生成fs.js，检查页面是否引用该文件、Desktop命名空间是否保留；依据真实验收补齐接口，仅做必要修改。' \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d02-filesystem-resume-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+旧运行不改写；本次从含fs.js的工作区复制后增量修复。只有当前版本验收通过才发布。
+如初始仍缺接口，模型应检查实际脚本加载与实现，不能把文件存在等同功能正确。
+本地75项离线测试通过；实际远程结果待运行。详见dev-log/2026-12-18-filesystem-source-budget-fix.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

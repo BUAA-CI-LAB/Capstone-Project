@@ -8,8 +8,9 @@ from unittest.mock import patch
 
 from harness.coding_tools import CodingTools
 from harness.check_two_windows import overlap
-from harness.run_d01 import request_messages, ReadLoopGuard, CONTEXT_BYTES
+from harness.run_d01 import request_messages, ReadLoopGuard, CONTEXT_BYTES, SOURCE_MEMORY_BYTES
 from harness.trace import Trace
+from harness.client import ModelClient, ModelError
 
 
 class ProgressTests(unittest.TestCase):
@@ -64,6 +65,37 @@ class ProgressTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'latest_round_context_overflow'):
             request_messages('task', 'plan', self.tools,
                              [[{'role': 'tool', 'content': 'x' * 40000}]], self.trace)
+
+    def test_source_beyond_history_target_is_preserved_for_real_token_preflight(self):
+        content = 'observed source text\n' * 1900
+        self.tools.call('write_file', {'path': 'fixture.txt', 'content': content}, 1)
+        messages = request_messages('task', 'plan', self.tools, [], self.trace)
+        state = json.loads(messages[2]['content'].split('：', 1)[1])
+        self.assertEqual(state['source_memory'][0]['ranges'][0]['content'], content.rstrip('\n'))
+        event = self.trace.events[-1]
+        self.assertGreater(event['utf8_bytes'], CONTEXT_BYTES)
+        self.assertTrue(event['exceeds_history_target'])
+        self.assertEqual(event['limit_bytes'], SOURCE_MEMORY_BYTES)
+
+    def test_abnormally_large_source_still_stops_without_erasing_memory(self):
+        content = 'fixture source line\n' * 7000
+        self.tools.call('write_file', {'path': 'fixture.txt', 'content': content}, 1)
+        with self.assertRaisesRegex(ValueError, 'source_memory_context_overflow'):
+            request_messages('task', 'plan', self.tools, [], self.trace)
+        self.assertEqual(self.tools.sources()[0]['ranges'][0]['content'], content.rstrip('\n'))
+
+    def test_large_source_still_uses_authoritative_token_gate_before_generation(self):
+        self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'observed source text\n' * 1900}, 1)
+        messages = request_messages('task', 'plan', self.tools, [], self.trace)
+        client = ModelClient('http://localhost:8103/v1', 'fixture', self.trace)
+        client.context_preflight = True
+        with patch('harness.client.urlopen', return_value=io.BytesIO(b'{"count":15000,"max_model_len":16384}')) as opening:
+            with self.assertRaisesRegex(ModelError, 'context_token_limit'):
+                client.chat(messages, tools=self.tools.available_tools(), max_tokens=1536)
+        self.assertEqual(opening.call_count, 1)
+        self.assertEqual(opening.call_args.args[0].full_url, 'http://localhost:8103/tokenize')
+        self.assertEqual(client.calls, 0)
+        self.assertEqual(client.tokenize_calls, 1)
 
     def test_repeated_read_stops_and_actual_file_changes_reset_guard(self):
         guard = ReadLoopGuard()

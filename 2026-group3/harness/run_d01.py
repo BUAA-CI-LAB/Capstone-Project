@@ -29,6 +29,9 @@ SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实�
 不要使用外网、后端、构建依赖、Python产物或修改测试。'''
 
 CONTEXT_BYTES = 32000
+# The history pruning target is not the model's context window. Preserve the
+# complete versioned sources across this soft target; /tokenize is authoritative.
+SOURCE_MEMORY_BYTES = 128000
 
 
 class CheckpointPolicy:
@@ -172,14 +175,15 @@ def request_messages(task, plan, tools, rounds, trace):
                     {'role': 'user', 'content': task + '\n初始计划：\n' + plan},
                     {'role': 'user', 'content': '程序当前状态（真实工具观察的版本化记忆）：' + json.dumps(progress, ensure_ascii=False)}]
         size = len(json.dumps({'messages': messages, 'tools': declarations}, ensure_ascii=False).encode('utf-8'))
-        if size > CONTEXT_BYTES:
-            raise ValueError('source_memory_context_overflow: 已读取源码超过工作集字节上限，保留材料后缩小开发范围')
+        if size > SOURCE_MEMORY_BYTES:
+            raise ValueError('source_memory_context_overflow: 源码观察超过128000字节客户端防异常上限；未丢弃源码，保留材料后缩小开发范围')
         trace.event('context', mode='versioned_source_memory', kept_rounds=0, omitted_rounds=len(rounds),
-                    utf8_bytes=size, limit_bytes=CONTEXT_BYTES,
+                    utf8_bytes=size, limit_bytes=SOURCE_MEMORY_BYTES,
+                    history_target_bytes=CONTEXT_BYTES, exceeds_history_target=size > CONTEXT_BYTES,
                     source_files=[s['path'] for s in sources],
                     complete_sources=[s['path'] for s in sources if s['complete']],
                     available_tools=progress['available_tools'],
-                    note='原聊天轮由真实源码版本及工具状态代替；原文保留在Trace，生成前另行校验token')
+                    note='32KB仅为历史裁剪目标；源码保留到128KB防异常上限，生成前必须按服务端token数校验容量；原文保留Trace')
         return messages
     prefix = [{'role': 'system', 'content': SYSTEM},
               {'role': 'user', 'content': task + '\n初始计划：\n' + plan},
