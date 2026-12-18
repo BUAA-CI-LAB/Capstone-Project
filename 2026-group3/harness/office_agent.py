@@ -129,9 +129,25 @@ def run_task(task_dir, trace, args, source_commit):
                                 {'role': 'user', 'content': json.dumps(plan_input, ensure_ascii=False)}], max_tokens=384)
         choice = response['choices'][0]
         plan = choice['message'].get('content')
-        if choice.get('finish_reason') != 'stop' or not plan:
-            raise ValueError('planner did not finish normally')
-        trace.event('plan', content=plan)
+        finish_reason = choice.get('finish_reason')
+        if finish_reason == 'length':
+            trace.event('truncated_generation', step=client.calls, phase='planner', tools_not_executed=True)
+        if finish_reason != 'stop' or not isinstance(plan, str) or not plan.strip():
+            if not optimized or finish_reason not in ('stop', 'length'):
+                raise ValueError('planner did not finish normally')
+            # Empty and truncated planning replies are recoverable: the task,
+            # retrieved evidence and tools are already available to the executor.
+            # Discard the incomplete plan and use a task-independent procedure.
+            trace.event('planner_fallback', step=client.calls, finish_reason=finish_reason,
+                        reason='no usable complete planning text', origin='harness')
+            plan = ('Use the original task and retrieved evidence to identify user constraints. '
+                    'Read the relevant source documents, perform the necessary calculations or edits, '
+                    'create the requested artifacts, and read them back. Use focused history queries '
+                    'only for missing requirements. Finish with a factual summary of actual results.')
+            trace.event('plan', content=plan, origin='harness_fallback')
+            print(f'规划回复不可用（{finish_reason}），使用通用执行流程继续。', flush=True)
+        else:
+            trace.event('plan', content=plan, origin='model')
         rounds, repetitions = [], {}
         result['status'] = 'budget_exhausted'
         result['stop_reason'] = 'model/tool budget exhausted before a final answer'
@@ -213,6 +229,7 @@ def run_task(task_dir, trace, args, source_commit):
                       harness_tool_calls=sum(e.get('origin') == 'harness' for e in tool_events),
                       model_tool_calls=sum(e.get('origin', 'model') == 'model' for e in tool_events),
                       truncated_requests=sum(event['kind'] == 'truncated_generation' for event in trace.events),
+                      planner_fallbacks=sum(event['kind'] == 'planner_fallback' for event in trace.events),
                       request_errors=sum(event['kind'] == 'llm_error' for event in trace.events),
                       changed_files={name: digest for name, digest in final.items() if initial.get(name) != digest},
                       task_directory=str(task_dir), model_request_metrics=client.timings)

@@ -234,6 +234,53 @@ class OptimizedTests(unittest.TestCase):
         self.assertTrue(any(e['kind'] == 'context_compaction' and e['evidence_view_level'] == 1 for e in self.trace.events))
         self.assertEqual(result['changed_files'], {})
 
+    def check_planner_recovery(self, finish_reason):
+        # Replay the two observed response shapes, keeping ordinary tool
+        # execution and artifact creation real. No extra model-call allowance.
+        marker = self.marker
+        prompts = []
+        class Client:
+            def __init__(client, *args, **kwargs):
+                client.calls = client.tokenize_calls = 0
+                client.timings = []
+            def snapshot_metrics(client, phase): pass
+            def total_tokens(client): return client.calls * 10
+            def chat(client, prompt, **kwargs):
+                client.calls += 1
+                prompts.append(prompt)
+                if client.calls == 1:
+                    return {'choices': [{'finish_reason': finish_reason,
+                                         'message': {'role': 'assistant', 'content': None}}]}
+                if client.calls == 2:
+                    return tool('read_document', {'path': 'data/source.txt', 'offset': 0})
+                if client.calls == 3:
+                    self.assertIn(marker, json.dumps(prompt))
+                    return tool('write_text', {'path': 'data/result.txt', 'content': marker})
+                if client.calls == 4:
+                    return tool('read_document', {'path': 'data/result.txt', 'offset': 0})
+                return final('Created and checked the file.')
+        args = SimpleNamespace(base_url='http://fixture/v1', model='fixture', profile='optimized', max_calls=24,
+            max_tools=48, max_seconds=30, request_timeout=10, max_output_tokens=2048)
+        with patch.object(office_agent, 'StreamModelClient', Client), patch.object(office_agent, 'MetricsSampler') as sampler, redirect_stdout(io.StringIO()):
+            sampler.return_value.stop.return_value = {'stopped': True}
+            result = run_task(self.task, self.trace, args, 'fixture-version')
+        self.assertEqual(result['status'], 'model_completed')
+        self.assertEqual(result['llm_calls'], 5)
+        self.assertEqual(result['planner_fallbacks'], 1)
+        self.assertEqual(result['truncated_requests'], int(finish_reason == 'length'))
+        self.assertEqual(result['harness_tool_calls'], 3)
+        self.assertEqual((self.task / 'testbed/data/result.txt').read_text(), marker)
+        plan = json.loads(prompts[1][1]['content'])['plan']
+        self.assertIn('original task and retrieved evidence', plan)
+        self.assertEqual([e['origin'] for e in self.trace.events if e['kind'] == 'plan'], ['harness_fallback'])
+        self.assertIsNone(result['score'])
+
+    def test_empty_successful_planning_response_recovers(self):
+        self.check_planner_recovery('stop')
+
+    def test_truncated_planning_response_recovers_and_is_counted(self):
+        self.check_planner_recovery('length')
+
 
 if __name__ == '__main__':
     unittest.main()

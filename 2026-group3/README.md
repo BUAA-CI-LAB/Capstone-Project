@@ -976,6 +976,12 @@ Agent结束后由操作员独立调用课程judge.py。不得复用已执行目�
 本地测试与五题输入读取通过，真实优化版得分待DGX复测；AppWorld仍待接入。
 修改文件记录见[Step19开发日志](dev-log/2026-12-18-odyssey-optimization.md)。
 
+## Step20：规划失败恢复
+
+优化r1官方评分2/5，另外三题因规划回复为空或截断而终止。新增优化模式的通用执行恢复，
+在原预算内继续调用工具，并记录恢复来源及规划截断。156项本地测试通过。
+下一次使用新目录odyssey-optimized-r2，命令见[复测说明](docs/ODYSSEY_PLANNER_RECOVERY.md)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

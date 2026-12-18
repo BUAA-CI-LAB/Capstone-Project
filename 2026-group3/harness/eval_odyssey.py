@@ -59,6 +59,7 @@ def evaluate(args, runner=run_task, code_version=prepare_git):
                'tool_calls': sum(row['tool_calls'] for row in rows),
                'harness_tool_calls': sum(row.get('harness_tool_calls', 0) for row in rows),
                'model_tool_calls': sum(row.get('model_tool_calls', row['tool_calls']) for row in rows),
+               'planner_fallbacks': sum(row.get('planner_fallbacks', 0) for row in rows),
                'total_tokens': sum(totals) if all(type(value) is int for value in totals) else None,
                'ttft_s': distribution([r['ttft_s'] for r in requests if r['ttft_s'] is not None]),
                'tpot_s': distribution([r['tpot_s'] for r in requests if r['tpot_s'] is not None]),
