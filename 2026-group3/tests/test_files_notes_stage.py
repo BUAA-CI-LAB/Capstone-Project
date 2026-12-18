@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from harness import check_files_notes
 from harness.check_files_notes import InteractionLog, check
-from harness.coding_tools import CodingTools
+from harness.coding_tools import CodingTools, TOOLS
 from harness.context_smoke import inspect_product
 from harness.source_policy import source_selection, STABLE_DEPENDENCIES
 from harness.stages import stage_spec
@@ -57,6 +57,46 @@ class FilesNotesStageTests(unittest.TestCase):
             self.assertEqual(tools.call('read_file', {'path': 'fs.js', 'start_line': 1}, 1)['content'], 'fixture fs.js')
             self.assertEqual({s['path'] for s in tools.sources()}, {'index.html', 'styles.css', 'fs.js'})
             self.assertEqual((product / 'fs.js').read_text(), 'fixture fs.js')
+
+    def test_read_schema_excludes_complete_files_without_mutating_global_schema(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='files-notes')
+            for name in ('a.txt', 'b.txt'):
+                (tools.root / name).write_text('fixture source', encoding='utf-8')
+            tools.call('read_file', {'path': 'a.txt', 'start_line': 1}, 1)
+            declaration = next(t for t in tools.available_tools() if t['function']['name'] == 'read_file')
+            self.assertEqual(declaration['function']['parameters']['properties']['path']['enum'], ['b.txt'])
+            original = next(t for t in TOOLS if t['function']['name'] == 'read_file')
+            self.assertNotIn('enum', original['function']['parameters']['properties']['path'])
+
+    def test_complete_model_reread_is_rejected_but_real_new_version_can_be_read(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='files-notes')
+            (tools.root / 'fixture.txt').write_text('original', encoding='utf-8')
+            tools.call('read_file', {'path': 'fixture.txt', 'start_line': 1}, 1)
+            reread = tools.call('read_file', {'path': 'fixture.txt', 'start_line': 1}, 1)
+            self.assertIn('source_already_in_memory', reread['error'])
+            self.assertEqual(tools.trace.events[-1]['status'], 'error')
+            (tools.root / 'fixture.txt').write_text('new version', encoding='utf-8')
+            declaration = next(t for t in tools.available_tools() if t['function']['name'] == 'read_file')
+            self.assertEqual(declaration['function']['parameters']['properties']['path']['enum'], ['fixture.txt'])
+            self.assertEqual(tools.call('read_file', {'path': 'fixture.txt', 'start_line': 1}, 1)['content'], 'new version')
+
+    def test_partial_file_pages_remain_readable_and_harness_reads_are_recorded_honestly(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='files-notes')
+            (tools.root / 'fixture.txt').write_text('fixture\n' * 95, encoding='utf-8')
+            first = tools.call('read_file', {'path': 'fixture.txt', 'start_line': 1}, 1)
+            self.assertEqual(first['next_start_line'], 81)
+            self.assertIn('read_file', {t['function']['name'] for t in tools.available_tools()})
+            tools.call('read_file', {'path': 'fixture.txt', 'start_line': 81}, 1)
+            self.assertNotIn('read_file', {t['function']['name'] for t in tools.available_tools()})
+            observed = tools.call('read_file', {'path': 'fixture.txt', 'start_line': 1}, 1, origin='harness')
+            self.assertNotIn('error', observed)
+            self.assertEqual(tools.trace.events[-1]['origin'], 'harness')
 
     def test_ui_log_preserves_action_arguments_and_actual_success(self):
         result = {'ui_actions': []}

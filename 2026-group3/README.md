@@ -692,6 +692,55 @@ python -m harness.run_task \
 与本轮summary.json一起提供；不能只依据截断的终端错误反复猜测。
 本次修改与原始观察见dev-log/2026-12-18-files-notes-resume.md。
 
+## Step15第二次续修：只修复文件管理器重名创建
+
+完整诊断包已核对：20261218T074400431456Z-3164bbbc的notes.js已让保存、重开及另存联动通过。
+当前卡在“新建同名文件”：files.js的createItem直接writeFile(target, '')，将已有正文清空，
+却反馈已创建。新建应先查重，记事本的正常覆盖保存语义必须保留；窗口/文件系统无需重写。
+完整Trace中，真实错误和styles.css完整源码都已给模型，但模型循环读取CSS最后一行。
+本次files-notes阶段把read_file声明限定到尚未完整提供的文件，完整源码仍在source_memory；
+未读依赖可按需读取，文件版本变化后会重新开放。所有原始记录与测试标准保留。
+
+上传final-project-desktop-step15-fix2.zip到家目录：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step15-fix2.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应87项离线测试通过。先预检这次含notes.js的工作区：
+
+```bash
+python -m harness.context_smoke \
+  --stage files-notes \
+  --resume-run 20261218T074400431456Z-3164bbbc
+```
+
+看到context_preflight_pass后，在原tmux开发终端执行一次：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage files-notes \
+  --resume-run 20261218T074400431456Z-3164bbbc \
+  --repair-note '保留notes.js与现有界面：保存、关闭重开、另存及刷新联动已通过。完整检查确认下一处错误是新建同名会议.txt时，files.js的createItem直接向已有路径写空串，覆盖了正文并显示成功。新建前通过当前目录列表检查重名，存在则明确报错并保留原文；不要改动fs.writeFile正常覆盖保存的语义。优先对files.js局部替换，随后执行完整验收。CSS与此故障无关，已提供的完整源码直接使用，不重复读取末行。' \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d03-files-notes-duplicate-repair-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+初始检查重现重名错误后进入修复；新运行只有实际验收通过才发布。
+成功仍为task=D03-files-notes、status=passed、acceptance_passed=true和product_commit。
+包不含product/.git/traces，不覆盖已生成应用与旧记录。改动和验证范围见
+dev-log/2026-12-18-files-notes-duplicate-diagnosis.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

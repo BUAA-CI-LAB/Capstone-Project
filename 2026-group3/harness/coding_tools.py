@@ -1,5 +1,6 @@
 """Limited file capabilities and a fixed acceptance command, not arbitrary Shell."""
 import hashlib
+import copy
 import json
 import os
 from pathlib import Path
@@ -101,6 +102,18 @@ class CodingTools:
         # hashes. This application stage kept spending model rounds relisting it.
         if self.stage == 'files-notes':
             result = [tool for tool in result if tool['function']['name'] != 'list_files']
+            complete = {source['path'] for source in sources if source['complete']}
+            readable = sorted(set(hashes) - complete)
+            narrowed = []
+            for tool in result:
+                if tool['function']['name'] == 'read_file':
+                    if not readable:
+                        continue
+                    tool = copy.deepcopy(tool)
+                    tool['function']['parameters']['properties']['path']['enum'] = readable
+                    tool['function']['description'] = '仅读取path枚举中的尚未完整提供文件；其他当前源码已在source_memory，不重复读取。'
+                narrowed.append(tool)
+            result = narrowed
         if self.failed_unchanged():
             result = [tool for tool in result if tool['function']['name'] != 'run_check']
         return result
@@ -235,6 +248,10 @@ class CodingTools:
         try:
             if name == 'run_check' and origin == 'model' and self.failed_unchanged():
                 raise ValueError('repair_required_before_recheck: 同一版本已验收失败，请先修改代码，再重新验收')
+            if name == 'read_file' and origin == 'model' and self.stage == 'files-notes' and isinstance(args, dict):
+                path = self.path(args.get('path')).relative_to(self.root).as_posix()
+                if path in {source['path'] for source in self.sources() if source['complete']}:
+                    raise ValueError('source_already_in_memory: 此文件当前完整源码已在source_memory，请直接修改或根据实际错误验收，不重复读取')
             result = self.execute(name, args, timeout)
             status = 'ok'
         except (ValueError, OSError, TypeError) as exc:
