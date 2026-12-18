@@ -15,6 +15,12 @@
       <button class="app-launcher" data-testid="app-launcher" data-app-id="files">
         文件管理器
       </button>
+      <button class="app-launcher" data-testid="app-launcher" data-app-id="terminal">
+        终端
+      </button>
+      <button class="app-launcher" data-testid="app-launcher" data-app-id="calculator">
+        计算器
+      </button>
     </div>
 
     <div class="app-window hidden" data-testid="app-window" data-app-id="notes">
@@ -68,12 +74,83 @@
       <div class="window-resize-handle" data-testid="window-resize-handle"></div>
     </div>
 
+    <div class="app-window hidden" data-testid="app-window" data-app-id="terminal">
+      <div class="window-titlebar" data-testid="window-titlebar">
+        <span class="title-text">终端</span>
+        <div class="titlebar-buttons">
+          <button class="window-snap-left" data-testid="window-snap-left" title="左贴靠">◧</button>
+          <button class="window-snap-right" data-testid="window-snap-right" title="右贴靠">◨</button>
+          <button class="window-unsnap" data-testid="window-unsnap" title="退出贴靠">□</button>
+          <button class="window-minimize" data-testid="window-minimize" title="最小化">_</button>
+          <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+        </div>
+      </div>
+      <div class="window-body terminal-body">
+        <div id="terminal-cwd" data-testid="terminal-cwd">/</div>
+        <div id="terminal-output" data-testid="terminal-output"></div>
+        <div class="terminal-input-row">
+          <input id="terminal-input" data-testid="terminal-input" type="text" placeholder="输入命令">
+          <button id="terminal-run" data-testid="terminal-run">运行</button>
+        </div>
+        <div id="terminal-last-output" data-testid="terminal-last-output"></div>
+        <div id="terminal-status" data-testid="terminal-status" data-state="idle"></div>
+      </div>
+      <div class="window-resize-handle" data-testid="window-resize-handle"></div>
+    </div>
+
+    <div class="app-window hidden" data-testid="app-window" data-app-id="calculator">
+      <div class="window-titlebar" data-testid="window-titlebar">
+        <span class="title-text">计算器</span>
+        <div class="titlebar-buttons">
+          <button class="window-snap-left" data-testid="window-snap-left" title="左贴靠">◧</button>
+          <button class="window-snap-right" data-testid="window-snap-right" title="右贴靠">◨</button>
+          <button class="window-unsnap" data-testid="window-unsnap" title="退出贴靠">□</button>
+          <button class="window-minimize" data-testid="window-minimize" title="最小化">_</button>
+          <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
+        </div>
+      </div>
+      <div class="window-body calculator-body">
+        <input id="calculator-expression" data-testid="calculator-expression" type="text" placeholder="输入表达式">
+        <div class="calculator-keys">
+          <button class="calculator-key" data-testid="calculator-key" data-value="7">7</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="8">8</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="9">9</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="/">/</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="4">4</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="5">5</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="6">6</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="*">*</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="1">1</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="2">2</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="3">3</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="-">-</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="0">0</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value=".">.</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="(">(</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value=")">)</button>
+          <button class="calculator-key" data-testid="calculator-key" data-value="+">+</button>
+        </div>
+        <div class="calculator-actions">
+          <button id="calculator-equals" data-testid="calculator-equals">=</button>
+          <button id="calculator-clear" data-testid="calculator-clear">C</button>
+        </div>
+        <div id="calculator-result" data-testid="calculator-result" data-state="idle"></div>
+      </div>
+      <div class="window-resize-handle" data-testid="window-resize-handle"></div>
+    </div>
+
     <div class="taskbar" data-testid="taskbar">
       <button class="restore-btn hidden" data-testid="window-restore" data-app-id="notes">
         记事本
       </button>
       <button class="restore-btn hidden" data-testid="window-restore" data-app-id="files">
         文件管理器
+      </button>
+      <button class="restore-btn hidden" data-testid="window-restore" data-app-id="terminal">
+        终端
+      </button>
+      <button class="restore-btn hidden" data-testid="window-restore" data-app-id="calculator">
+        计算器
       </button>
     </div>
   </div>
@@ -85,5 +162,7 @@
   <script src="app.js"></script>
   <script src="files.js"></script>
   <script src="notes.js"></script>
+  <script src="terminal.js"></script>
+  <script src="calculator.js"></script>
 </body>
 </html>

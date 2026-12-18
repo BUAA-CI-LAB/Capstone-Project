@@ -3,7 +3,9 @@
 
   var POSITIONS = {
     notes: { x: 150, y: 120 },
-    files: { x: 360, y: 240 }
+    files: { x: 360, y: 240 },
+    terminal: { x: 100, y: 180 },
+    calculator: { x: 520, y: 180 }
   };
 
   function initPositions() {
