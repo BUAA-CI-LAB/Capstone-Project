@@ -1,4 +1,4 @@
-"""Bounded coding loop for staged D01 development. No product code is supplied here."""
+"""Bounded coding loop for desktop stages. No product code is supplied here."""
 import argparse
 import json
 import os
@@ -9,6 +9,7 @@ import time
 from .client import ModelClient
 from .trace import Trace
 from .coding_tools import CodingTools, TOOLS, REPO
+from .stages import STAGES, stage_spec
 
 SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实工具开发并修复。
 你只可修改工具所指的工作区product。需求和验收只读，不得绕过或伪造验收。
@@ -129,7 +130,7 @@ def prepare_git():
     git('add', '--', 'harness', 'tasks', 'docs', 'tests', 'dev-log', 'README.md', '.gitignore',
         'requirements-browser.txt', 'serving/observed_deployment.json')
     if git('diff', '--cached', '--quiet', check=False).returncode == 1:
-        return commit('chore: record harness and acceptance before D01 smoke')
+        return commit('chore: record harness and acceptance before desktop development')
     return git('rev-parse', 'HEAD').stdout.strip()
 
 
@@ -205,11 +206,8 @@ def request_messages(task, plan, tools, rounds, trace):
 
 def run(args, trace):
     stage = getattr(args, 'stage', 'smoke')
-    stages = {'smoke': ('D01-smoke', 'D01-smoke.md'),
-              'two-windows': ('D01-two-windows', 'D01-two-windows.md'),
-              'window-controls': ('D01-window-controls', 'D01-window-controls.md'),
-              'window-snap': ('D01-window-snap', 'D01-window-snap.md')}
-    task_id, task_file = stages[stage]
+    spec = stage_spec(stage)
+    task_id, task_file = spec.task_id, spec.task_file
     started = time.monotonic()
     def remaining():
         seconds = args.max_seconds - (time.monotonic() - started)
@@ -269,9 +267,9 @@ def run(args, trace):
         trace.save_json('workspace-initial-hashes.json', tools.hashes())
         shutil.copytree(tools.root, trace.root / 'initial-workspace')
         client.snapshot_metrics('before')
-        if resume_run:
-            # Observe the inherited files as explicit Harness actions, not fake
-            # model reads, so repair can start without repeating all inspection.
+        if resume_run or stage == 'filesystem':
+            # Observe inherited or new-stage source as real Harness actions,
+            # so the model can incrementally develop without repeated inspection.
             for path in tools.hashes():
                 start_line = 1
                 while True:
@@ -290,7 +288,8 @@ def run(args, trace):
                 raise TimeoutError('tool_call_budget_exhausted')
             count += 1
             automatic_checks += 1
-            checkpoint(tools, trace, rounds, '续修前重新验收继承的工作区', min(60, remaining()))
+            reason = '续修前重新验收继承的工作区' if resume_run else '新阶段开始前验收现有成品'
+            checkpoint(tools, trace, rounds, reason, min(60, remaining()))
         client.timeout = min(args.request_timeout, remaining())
         if tools.accepted():
             plan = '继承工作区已由Harness重新验收通过，直接保存并提交。'
@@ -410,7 +409,7 @@ def run(args, trace):
                       model_tool_calls=count - automatic_checks - harness_reads,
                       latency_s=time.monotonic() - started, check_runs=tools.checks if tools else 0,
                       workspace=str(tools.root) if tools else None, ttft_s=None, tpot_s=None,
-                      note=f'仅{task_id}，不代表完整D01；非流式，不是性能基准。')
+                      note=f'仅{task_id}阶段，不代表完整桌面或官方评分；非流式，不是性能基准。')
         trace.event('run_finished', status=result['status'], stop_reason=result.get('stop_reason'))
         trace.summary(result)
         print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
@@ -421,7 +420,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
-    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls', 'window-snap'), default='smoke')
+    parser.add_argument('--stage', choices=tuple(STAGES), default='smoke')
     parser.add_argument('--resume-run', help='从同阶段已有Trace的工作区续修，原运行不改写')
     parser.add_argument('--repair-note', default='', help='人员提供的故障定位文字，保留到manifest；不含预写代码')
     parser.add_argument('--max-calls', type=int, default=16)
@@ -438,7 +437,7 @@ def main():
     if (args.max_calls < 2 or args.max_tools < 1 or args.max_seconds <= 0
             or args.request_timeout <= 0 or args.max_output_tokens < 1):
         parser.error('预算参数无效')
-    trace = Trace(args.output or REPO / 'traces' / ('d01-' + args.stage))
+    trace = Trace(args.output or REPO / 'traces' / stage_spec(args.stage).trace_dir)
     print('Trace:', trace.root, flush=True)
     return run(args, trace)
 

@@ -10,10 +10,11 @@ import time
 from .coding_tools import CodingTools, REPO, replace_once
 from .run_d01 import prepare_git, git, commit
 from .trace import Trace
+from .stages import STAGES, stage_spec
 
 
 def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
-    if stage not in ('two-windows', 'window-controls', 'window-snap'):
+    if stage not in STAGES or stage == 'smoke':
         raise ValueError('不支持的收尾阶段')
     if not re.fullmatch(r'[0-9]{8}T[0-9]{12}Z-[0-9a-f]{8}', run_id):
         raise ValueError('source-run必须是已有运行编号，不是路径')
@@ -21,13 +22,14 @@ def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
     if run_id in visited:
         raise ValueError('续修来源链存在循环')
     visited.add(run_id)
-    parent = repo / 'traces' / ('d01-' + stage)
+    spec = stage_spec(stage)
+    parent = repo / 'traces' / spec.trace_dir
     origin = parent / run_id
     if not origin.resolve().is_relative_to(parent.resolve()) or origin.is_symlink():
         raise ValueError('来源运行超出约定目录')
     summary = json.loads((origin / 'summary.json').read_text(encoding='utf-8'))
     manifest = json.loads((origin / 'manifest.json').read_text(encoding='utf-8'))
-    if summary.get('run_id') != run_id or summary.get('task') != 'D01-' + stage or manifest.get('stage') != stage:
+    if summary.get('run_id') != run_id or summary.get('task') != spec.task_id or manifest.get('stage') != stage:
         raise ValueError('来源运行与所选阶段不符')
     initial = json.loads((origin / 'initial-product-hashes.json').read_text(encoding='utf-8'))
     if not isinstance(initial, dict):
@@ -82,7 +84,7 @@ def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
 
 def run(repo, run_id, trace, stage='two-windows'):
     started = time.monotonic()
-    result = {'task': 'D01-' + stage + '-finalize', 'run_id': trace.run_id,
+    result = {'task': stage_spec(stage).task_id + '-finalize', 'run_id': trace.run_id,
               'source_run': run_id, 'status': 'error', 'acceptance_passed': False,
               'published': False, 'needs_manual_review': True,
               'llm_calls': 0, 'total_tokens': 0, 'tool_calls': 0, 'check_runs': 0,
@@ -129,7 +131,7 @@ def run(repo, run_id, trace, stage='two-windows'):
             result['status'] = 'passed_uncommitted'
             git('add', '--', 'product')
             if git('diff', '--cached', '--quiet', check=False).returncode == 1:
-                result['product_commit'] = commit('feat: finalize local-model D01 ' + stage + ' from ' + run_id)
+                result['product_commit'] = commit('feat: finalize local-model ' + stage_spec(stage).task_id + ' from ' + run_id)
             else:
                 result['product_commit'] = git('rev-parse', 'HEAD').stdout.strip()
             result['status'] = 'passed'
@@ -148,7 +150,7 @@ def run(repo, run_id, trace, stage='two-windows'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-run', required=True)
-    parser.add_argument('--stage', choices=('two-windows', 'window-controls', 'window-snap'), default='two-windows')
+    parser.add_argument('--stage', choices=tuple(s for s in STAGES if s != 'smoke'), default='two-windows')
     args = parser.parse_args()
     trace = Trace(REPO / 'traces' / 'd01-finalize')
     print('Trace:', trace.root, flush=True)

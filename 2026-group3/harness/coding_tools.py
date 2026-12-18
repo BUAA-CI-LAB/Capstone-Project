@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from .stages import stage_spec
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -61,12 +62,7 @@ def replace_once(text, old, new):
 
 class CodingTools:
     def __init__(self, root, trace, stage='smoke'):
-        checkers = {'smoke': 'harness.check_d01', 'two-windows': 'harness.check_two_windows',
-                    'window-controls': 'harness.check_window_controls',
-                    'window-snap': 'harness.check_window_snap'}
-        if stage not in checkers:
-            raise ValueError('未知验收阶段')
-        self.checker = checkers[stage]
+        self.checker = stage_spec(stage).checker
         self.root, self.trace = Path(root).resolve(), trace
         self.root.mkdir(parents=True, exist_ok=True)
         self.checks = 0

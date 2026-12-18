@@ -34,6 +34,12 @@ window-snap阶段补充snap(appId, side)、unsnap(appId)，side为left/right；
 文件和目录写入localStorage并在刷新后恢复，保留可扩展的数据版本号。
 这里只操作网页虚拟文件，不操作个人电脑真实文件或服务器文件。
 
+D02首版为同步接口；list返回直接子项数组{name,path,type}，type为directory/file，
+readFile返回字符串。writeFile创建或覆盖文本，mkdir同名报错，父目录均须存在；
+所有失败throw带非空message的Error且保持原数据。仅接受规范绝对路径（无.、..、
+空段、反斜杠或非根尾斜杠），localStorage独立键中的JSON带整数version>=1。
+详细需求与接口验收范围见tasks/D02-filesystem.md；本轮不把API测试当作应用UI测试。
+
 ## 应用与设置
 
 - 文件管理器、记事本、终端访问Desktop.fs，不维护独立文件副本。

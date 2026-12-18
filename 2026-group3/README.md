@@ -469,6 +469,68 @@ python -m harness.run_d01 --stage window-snap \
 成功Trace/截图尚待本地核对。详情见dev-log/2026-12-18-window-controls-success.md。
 当前阶段不需要再次finalize或重复生成；下一步补左右贴靠及完整D01回归。
 
+## Step14：D02共享虚拟文件系统（2026-12-18）
+
+Step13按组员终端回传已通过，运行20261218T062420626140Z-43712e0c，
+product_commit=019af094bbb84547898542dacb224f452433cd1f；本次完整成功包尚待核对。
+直接在该正式成品上增量开发，不再次finalize，不从旧失败窗口工作区启动D02。
+
+本轮由本地模型实现window.Desktop.fs的目录/文本读写和localStorage持久化。
+保留现有窗口功能，文件管理器、记事本内容区暂可保持占位；应用UI在下一阶段接入。
+新增数据接口检查器先回归完整D01，再执行真实fs API测试及刷新、错误与删除检查。
+它不能代替后续应用的用户点击验收。数据与错误的原始返回写入check-NNN/result.json，
+刷新前后虚拟文件快照与浏览器Trace也保留在该验收目录。
+
+把final-project-desktop-step14.zip上传到服务器家目录，在终端B执行：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step14.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应70项测试通过；这是Harness离线检查，未调用模型或执行本轮真实浏览器验收。
+上传包不含product、.git、traces、环境或模型；保留服务器成品与旧Trace。
+测试通过后，先做一次不生成代码的预检：
+
+```bash
+python -m harness.context_smoke --stage filesystem
+```
+
+应status=context_preflight_pass。它会保留独立Trace、读取实际成品并调用/tokenize；
+不清空数据、不修改正式product。若失败先查看stop_reason，不继续开发命令。
+预检通过后，在已有tmux开发终端只启动一次（vLLM服务终端保持运行）：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage filesystem \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d02-filesystem-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+run_task复用原编码循环，旧run_d01仍兼容。新阶段会先由程序读取已有源码并验收；
+如果尚无Desktop.fs，初始检查在filesystem_api_present失败是预期，它会进入模型开发。
+模型实际写入/修复后必须验收通过，才发布到正式product并提交Git。
+初始D01回归若失败则是实际旧功能问题，不能当作预期缺接口而忽略。
+
+结果位于traces/d02-filesystem/<运行ID>/summary.json：
+task=D02-filesystem、status=passed、acceptance_passed=true且有product_commit时继续下一阶段。
+重点看最后一次check-NNN/result.json中的current_step、checks、api_calls及error。
+失败/预算不足时保留本轮Trace和workspace，不反复从正式旧成品重跑；后续可按本阶段
+--resume-run <本轮运行ID>续修，原始记录和来源验证都保留。
+本轮不需要--resume-run 20261218T062420626140Z-43712e0c，该编号属于上一阶段。
+
+本地70项离线测试通过，尚未在DGX执行D02生成或浏览器验收。改动详见
+dev-log/2026-12-18-filesystem-preparation.md，Step13记录见dev-log/2026-12-18-window-snap-success.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

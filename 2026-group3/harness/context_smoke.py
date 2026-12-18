@@ -10,6 +10,7 @@ from .client import ModelClient
 from .coding_tools import CodingTools, REPO
 from .run_d01 import request_messages
 from .trace import Trace
+from .stages import STAGES, stage_spec
 
 
 def inspect_product(product, trace, stage):
@@ -36,7 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
-    parser.add_argument('--stage', choices=('smoke', 'two-windows', 'window-controls', 'window-snap'), default='window-controls')
+    parser.add_argument('--stage', choices=tuple(STAGES), default='window-controls')
     args = parser.parse_args()
     trace = Trace(REPO / 'traces/context-smoke')
     print('Trace:', trace.root, flush=True)
@@ -45,8 +46,7 @@ def main():
               'llm_calls': 0, 'note': '只读源码及token预检，不生成或发布网页，不是功能验收。'}
     try:
         tools = inspect_product(REPO / 'product', trace, args.stage)
-        filename = {'smoke': 'D01-smoke.md', 'two-windows': 'D01-two-windows.md',
-                    'window-controls': 'D01-window-controls.md', 'window-snap': 'D01-window-snap.md'}[args.stage]
+        filename = stage_spec(args.stage).task_file
         task = (REPO / 'tasks' / filename).read_text(encoding='utf-8')
         messages = request_messages(task, '基于现有源码增量开发，完成后验收。', tools, [], trace)
         declarations = tools.available_tools()
