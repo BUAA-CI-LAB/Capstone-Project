@@ -42,6 +42,10 @@ readFile返回字符串。writeFile创建或覆盖文本，mkdir同名报错，�
 
 ## 应用与设置
 
+D03第一部分的真实UI控件、双击联动及错误语义见tasks/D03-files-notes.md。
+files/notes保留D01窗口根与标题栏；内容区通过共享fs读写。新建同名文件不得覆盖，
+记事本显式保存则允许覆盖；接口验收与真实UI验收分别保留。
+
 - 文件管理器、记事本、终端访问Desktop.fs，不维护独立文件副本。
 - 终端首版仅支持help、pwd、ls、cd、mkdir、touch、cat、rm等明确命令，
   不执行真实Shell、任意JavaScript或服务器命令。

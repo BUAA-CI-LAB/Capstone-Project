@@ -11,6 +11,7 @@ from .coding_tools import CodingTools, REPO
 from .run_d01 import request_messages
 from .trace import Trace
 from .stages import STAGES, stage_spec
+from .source_policy import source_selection
 
 
 def inspect_product(product, trace, stage):
@@ -18,7 +19,9 @@ def inspect_product(product, trace, stage):
         raise ValueError('正式product不存在，先核对项目目录')
     tools = CodingTools(trace.root / 'workspace/product', trace, stage=stage)
     shutil.copytree(product, tools.root, dirs_exist_ok=True)
-    for path in tools.hashes():
+    selection = source_selection(stage, tools.hashes())
+    trace.event('source_selection', **selection)
+    for path in selection['selected_paths']:
         start = 1
         while True:
             observed = tools.call('read_file', {'path': path, 'start_line': start}, 10, origin='harness')
@@ -73,6 +76,7 @@ def main():
         tokenized = next(e for e in reversed(trace.events) if e['kind'] == 'tokenize_result')
         result.update(status='context_preflight_pass', source_files=len(tools.sources()),
                       source_paths=[source['path'] for source in tools.sources()],
+                      not_preloaded_paths=source_selection(args.stage, tools.hashes())['not_preloaded_paths'],
                       available_tools=[t['function']['name'] for t in declarations],
                       prompt_tokens=tokenized['prompt_tokens'], max_model_len=tokenized['max_model_len'],
                       output_reserve=1536, template_safety_margin=512, tokenize_calls=client.tokenize_calls)

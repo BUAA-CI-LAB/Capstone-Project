@@ -15,6 +15,7 @@ STAGES = {
     'window-controls': Stage('D01-window-controls', 'D01-window-controls.md', 'harness.check_window_controls', 'd01-window-controls'),
     'window-snap': Stage('D01-window-snap', 'D01-window-snap.md', 'harness.check_window_snap', 'd01-window-snap'),
     'filesystem': Stage('D02-filesystem', 'D02-filesystem.md', 'harness.check_filesystem', 'd02-filesystem'),
+    'files-notes': Stage('D03-files-notes', 'D03-files-notes.md', 'harness.check_files_notes', 'd03-files-notes'),
 }
 
 

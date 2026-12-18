@@ -581,6 +581,67 @@ python -m harness.run_task \
 如初始仍缺接口，模型应检查实际脚本加载与实现，不能把文件存在等同功能正确。
 本地75项离线测试通过；实际远程结果待运行。详见dev-log/2026-12-18-filesystem-source-budget-fix.md。
 
+## Step15：文件管理器与记事本联动
+
+D02按组员终端回传已通过：20261218T065944355865Z-8c2f4b82，提交
+9ec7081e3ebafbe8db0574fd28f7e6632512ce42。完整原始包仍待归档，本次不独立宣称复跑验证。
+下一阶段直接从该正式product增量开发，不使用D02的运行ID作为跨阶段--resume-run。
+
+files-notes只完成文件管理器/记事本真实UI联动；终端、计算器与桌面设置留待后续。
+包括UI创建目录/文件、双击打开、编辑保存、另存路径、关闭重开、刷新读取、错误反馈与删除。
+固定检查器先回归完整D01+D02，再执行真实点击/输入；共享fs只读核对，不替代UI写入。
+
+上传final-project-desktop-step15.zip到服务器家目录，然后在终端B执行：
+
+```bash
+cd ~
+unzip -o final-project-desktop-step15.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+应83项离线测试通过。上传包不含product、.git和traces，保留当前成品与历史。
+然后预检新阶段的源码上下文（不生成产品，不做浏览器功能验收）：
+
+```bash
+python -m harness.context_smoke --stage files-notes
+```
+
+应status=context_preflight_pass。本阶段初始只读集成HTML、样式和新应用文件；
+windows.js/app.js/resize.js/snap.js/fs.js若存在，列在not_preloaded_paths，
+仍有真实文件哈希并可read_file按需读取，未伪装为已观察源码。
+每次真正生成前仍另做/tokenize容量检查；不是对已有源码进行无记录摘要或伪造。
+若预检失败先保留输出，不继续开发或重复重启服务。
+
+通过后在原tmux开发终端启动一次，保持vLLM终端运行：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage files-notes \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d03-files-notes-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+初始检查若checks已含d01_d02_regression_passed，随后在files_controls_present因缺少新界面
+控件失败，属于本轮尚未开发的预期状态，会继续让模型开发；旧D01/D02回归失败则不能忽略。
+本轮要求目录/文本新建、编辑保存、共享读取等在UI真正可用后才通过。
+成功结果在traces/d03-files-notes/<新运行ID>/summary.json：
+task=D03-files-notes、status=passed、acceptance_passed=true、有product_commit。
+最后一次check-NNN/result.json含ui_actions、只读api_calls、error_feedback和具体失败步骤；
+同目录保存截图、刷新前后虚拟文件及browser-trace.zip。
+
+如果失败或预算不足，不从旧正式成品反复重跑；保留新Trace，再以本阶段运行ID续修。
+本地83项离线测试通过，未在本地或DGX生成本轮应用，未执行本轮真实浏览器UI验收。
+改动见dev-log/2026-12-18-files-notes-preparation.md，D02回传记录见
+dev-log/2026-12-18-filesystem-success.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)
