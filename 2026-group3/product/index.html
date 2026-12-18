@@ -28,8 +28,14 @@
           <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
         </div>
       </div>
-      <div class="window-body">
-        <p>记事本内容区域（占位）</p>
+      <div class="window-body notes-body">
+        <div class="notes-toolbar">
+          <input id="notes-path" data-testid="notes-path" type="text" placeholder="文件路径">
+          <button id="notes-open" data-testid="notes-open">打开</button>
+          <button id="notes-save" data-testid="notes-save">保存</button>
+        </div>
+        <textarea id="notes-editor" data-testid="notes-editor" placeholder="在此编辑文本"></textarea>
+        <div id="notes-status" data-testid="notes-status" data-state="idle"></div>
       </div>
       <div class="window-resize-handle" data-testid="window-resize-handle"></div>
     </div>
@@ -45,8 +51,19 @@
           <button class="window-close" data-testid="window-close" title="关闭">&times;</button>
         </div>
       </div>
-      <div class="window-body">
-        <p>文件管理器内容区域（占位）</p>
+      <div class="window-body files-body">
+        <div class="files-toolbar">
+          <input id="files-path" data-testid="files-path" type="text" value="/" placeholder="目录路径">
+          <button id="files-go" data-testid="files-go">跳转</button>
+          <button id="files-parent" data-testid="files-parent">上级</button>
+          <input id="files-name" data-testid="files-name" type="text" placeholder="新名称">
+          <button id="files-new-directory" data-testid="files-new-directory">新建目录</button>
+          <button id="files-new-file" data-testid="files-new-file">新建文件</button>
+          <button id="files-refresh" data-testid="files-refresh">刷新</button>
+          <button id="files-delete" data-testid="files-delete">删除</button>
+        </div>
+        <div id="files-list" data-testid="files-list"></div>
+        <div id="files-status" data-testid="files-status" data-state="idle"></div>
       </div>
       <div class="window-resize-handle" data-testid="window-resize-handle"></div>
     </div>
@@ -66,5 +83,7 @@
   <script src="snap.js"></script>
   <script src="fs.js"></script>
   <script src="app.js"></script>
+  <script src="files.js"></script>
+  <script src="notes.js"></script>
 </body>
 </html>
