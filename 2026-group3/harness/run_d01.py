@@ -13,11 +13,12 @@ from .coding_tools import CodingTools, TOOLS, REPO
 SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实工具开发并修复。
 你只可修改工具所指的工作区product。需求和验收只读，不得绕过或伪造验收。
 工具参数必须严格符合schema。write_file写完整文件，不要Markdown围栏。
+小范围修复优先replace_text，用程序状态给出的当前完整SHA256和准确唯一旧片段，只生成需要替换的文本。
 尽量每次一个工具、小文件；HTML/CSS/JS适当拆分，避免输出截断。
 每次只写一个文件，优先完成最小可用功能，单文件尽量不超过80行。
 每轮最多读取两个文件，较长文件用next_start_line续读，避免单轮观察过大。
 程序状态中的source_memory包含真实工具已经读取或写入的当前版本源码，请直接使用。
-当前所有文件完整提供后，可用工具将只保留write_file和run_check，请实际修改或验收，不要再循环读旧文件。
+当前所有文件完整提供后，使用write_file/replace_text实际修改或run_check验收，不要再循环读旧文件。
 同一版本验收失败后run_check暂时不可用，必须根据具体错误修改代码；文件版本变化后重新开放验收。
 代码按可读行书写，不要压缩成一个超长行，以便read_file按行检查。
 修改后必须调用run_check，根据真实错误修复；程序以验收结果而非自述判断完成。
@@ -33,25 +34,44 @@ class CheckpointPolicy:
     def __init__(self):
         self.pending_write = False
         self.read_rounds = 0
+        self.changed_writes = 0
 
     def observe(self, calls, observations):
         names = [c.get('function', {}).get('name') for c in calls]
         if 'run_check' in names:
-            self.pending_write = False
-            self.read_rounds = 0
-        elif any(name == 'write_file' and 'error' not in observation
+            self.checked()
+        elif any(name in ('write_file', 'replace_text') and 'error' not in observation and observation.get('changed', True)
                  for name, observation in zip(names, observations)):
             self.pending_write = True
+            self.changed_writes += sum(name in ('write_file', 'replace_text') and 'error' not in observation
+                                       and observation.get('changed', True) for name, observation in zip(names, observations))
             self.read_rounds = 0
         elif self.pending_write:
-            self.read_rounds += 1
+            self.read_rounds += 2 if any(name in ('write_file', 'replace_text') for name in names) else 1
 
     def due(self):
-        return self.pending_write and self.read_rounds >= 2
+        return self.pending_write and (self.read_rounds >= 2 or self.changed_writes >= 2)
 
     def checked(self):
         self.pending_write = False
         self.read_rounds = 0
+        self.changed_writes = 0
+
+
+class NoChangeGuard:
+    def __init__(self):
+        self.repeats = 0
+
+    def observe(self, calls, observations):
+        mutations = [o for c, o in zip(calls, observations)
+                     if c.get('function', {}).get('name') in ('write_file', 'replace_text')]
+        if mutations and all(o.get('changed') is False for o in mutations):
+            self.repeats += 1
+        else:
+            self.repeats = 0
+        if self.repeats >= 2:
+            raise ValueError('same_content_write_without_progress: 连续两轮提交未变化内容，停止并保留Trace')
+        return self.repeats
 
 
 def checkpoint(tools, trace, rounds, reason, timeout):
@@ -116,6 +136,11 @@ def prepare_git():
 def request_messages(task, plan, tools, rounds, trace):
     progress = {'file_progress': tools.progress(), 'latest_check': tools.last_check,
                 'latest_check_still_valid': tools.accepted()}
+    changed_since_check = tools.last_check_hashes is not None and tools.hashes() != tools.last_check_hashes
+    progress['current_files_changed_since_check'] = changed_since_check
+    progress['next_action_hint'] = ('当前文件已经不同于上次验收版本，优先验收新版本，不要只因旧报错重复覆盖。'
+                                    if changed_since_check else
+                                    '按当前真实错误具体修复；相同内容重写不算修改，未验收不能宣称完成。')
     # Include a compact error rather than the browser traceback in live context;
     # the complete result stays in the immutable check artifact.
     if progress['latest_check']:
@@ -242,6 +267,7 @@ def run(args, trace):
         trace.save_json('manifest.json', manifest)
         trace.save_json('initial-product-hashes.json', base_hashes)
         trace.save_json('workspace-initial-hashes.json', tools.hashes())
+        shutil.copytree(tools.root, trace.root / 'initial-workspace')
         client.snapshot_metrics('before')
         if resume_run:
             # Observe the inherited files as explicit Harness actions, not fake
@@ -282,6 +308,7 @@ def run(args, trace):
         trace.event('plan', content=plan)
         read_guard = ReadLoopGuard()
         check_policy = CheckpointPolicy()
+        no_change_guard = NoChangeGuard()
         while client.calls < args.max_calls:
             remaining()
             if tools.accepted():
@@ -335,11 +362,12 @@ def run(args, trace):
             if check_policy.due() and count < args.max_tools and not tools.failed_unchanged():
                 count += 1
                 automatic_checks += 1
-                checkpoint(tools, trace, rounds, '写入后两轮未验收', min(60, remaining()))
+                checkpoint(tools, trace, rounds, '两个有效修改或修改后停滞，执行固定验收', min(60, remaining()))
                 check_policy.checked()
                 read_guard = ReadLoopGuard()
                 if tools.accepted():
                     break
+            no_change_guard.observe(calls, observations)
             repeated = read_guard.observe(calls, tools.hashes())
             if repeated == 2:
                 trace.event('repeated_read_warning', identical_rounds=repeated)

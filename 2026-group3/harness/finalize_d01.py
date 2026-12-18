@@ -7,7 +7,7 @@ import re
 import shutil
 import time
 
-from .coding_tools import CodingTools, REPO
+from .coding_tools import CodingTools, REPO, replace_once
 from .run_d01 import prepare_git, git, commit
 from .trace import Trace
 
@@ -46,17 +46,33 @@ def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
     elif workspace_initial != initial:
         raise ValueError('非续修运行的工作区与正式起始版本不符')
     expected = dict(workspace_initial)
+    texts = {}
+    snapshot = origin / 'initial-workspace'
+    if snapshot.exists():
+        if snapshot.is_symlink() or not snapshot.resolve().is_relative_to(origin.resolve()):
+            raise ValueError('初始源码快照路径越界')
+        snapshot_tools = CodingTools(snapshot, trace, stage=stage)
+        if snapshot_tools.hashes() != workspace_initial:
+            raise ValueError('初始源码快照与记录的哈希不符')
+        texts = {path: snapshot_tools.path(path).read_bytes().decode('utf-8') for path in workspace_initial}
     events = (origin / 'events.jsonl').read_text(encoding='utf-8')
     writes = 0
     for line in events.splitlines():
         e = json.loads(line)
-        if e.get('kind') == 'tool' and e.get('name') == 'write_file' and e.get('status') == 'ok':
+        if e.get('kind') == 'tool' and e.get('name') in ('write_file', 'replace_text') and e.get('status') == 'ok':
             args = e['arguments']
             relative = tools.path(args['path']).relative_to(tools.root).as_posix()
-            digest = hashlib.sha256(args['content'].encode('utf-8')).hexdigest()
+            if e['name'] == 'replace_text':
+                if relative not in texts or args['expected_sha256'] != expected.get(relative):
+                    raise ValueError('局部替换缺少正确版本的前置源码')
+                content = replace_once(texts[relative], args['old'], args['new'])
+            else:
+                content = args['content']
+            digest = hashlib.sha256(content.encode('utf-8')).hexdigest()
             if digest != e['result']['sha256']:
                 raise ValueError('原写入事件的内容与哈希不符')
             expected[relative] = digest
+            texts[relative] = content
             writes += 1
     actual = tools.hashes()
     if (not writes and not resumed_from) or actual != expected:

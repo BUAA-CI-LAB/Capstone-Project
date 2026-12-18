@@ -419,6 +419,47 @@ acceptance_passed=true并有product_commit；再人工核对左右并排和退�
 本地55项离线测试通过，新功能尚待DGX生成并验证。
 通过后只说明我们定义的D01范围通过，尚未完成完整主任务或官方统一评测。
 
+## step13：从贴靠工作区局部修复拖动
+
+完整轻量诊断包已核对。运行20261217T173306940821Z-ac6d902d第一次检查已通过贴靠、
+切换及恢复，但越界拖动失败；随后app.js用window-前缀排除控件，误把window-titlebar祖先也排除，
+所有拖动提前返回，导致原双窗口回归失败。后四次写入与上一版本字节相同。
+
+本轮新增replace_text：路径、当前expected_sha256、唯一old片段和new片段均由模型提出；
+只有版本匹配、旧片段唯一时替换，仍限制在工作区允许的文本文件内。小修改无需重新输出整个文件。
+相同内容写入不落盘，返回changed=false与提示；连续两轮无变化写入停止并保留记录。
+两个有效修改或有效修改后停滞时执行程序检查点，并标记上次错误是否对应当前文件版本。
+每个新运行保存initial-workspace，来源验证可重放整文件写入与局部替换。
+
+```bash
+cd ~
+unzip -o final-project-desktop-step13.zip -d ~
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m unittest discover -s tests -v
+```
+
+通过后，在原开发tmux会话只运行一次续修，不从正式旧成品重新生成：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_d01 --stage window-snap \
+  --resume-run 20261217T173306940821Z-ac6d902d \
+  --repair-note '贴靠并排和恢复此前已通过。app.js的拖动排除条件会把window-titlebar自身也排除，导致全部拖动失效；只应排除按钮控件，保留标题栏拖动、边界限制及已通过的贴靠功能。小范围修复优先replace_text，不要重复输出相同整文件。' \
+  --request-timeout 600 --max-output-tokens 1536 --max-seconds 2400 \
+  2>&1 | tee "traces/console/d01-window-snap-resume-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+程序会先重验旧失败工作区，再让本地模型修复；启动时旧问题重现一次属预期。
+成功应为D01-window-snap、passed、acceptance_passed=true及product_commit；
+原失败状态不改写，旧来源工作区不改动。失败或无进展则保留新Trace，不反复重新生成。
+源码记忆完整时工具现在为write_file、replace_text、run_check；同版失败时移除run_check。
+本地62项测试通过，真实写入历史的离线策略重放通过；未在DGX生成修复或执行本次浏览器验证。
+详细记录见dev-log/2026-12-18-snap-drag-repair.md。
+
 ## 2026-12-18回传：窗口控制续修通过
 
 运行20261217T170140354008Z-aafc8e3c已passed并自动发布，正式提交为

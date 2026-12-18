@@ -43,8 +43,20 @@ TOOLS = [
     schema('list_files', '列出当前产物文件。', {}),
     schema('read_file', '按1起始行号读取产物文件，最多80行；超长内容会截断。', {'path': {'type': 'string'}, 'start_line': {'type': 'integer', 'minimum': 1}}),
     schema('write_file', '用完整UTF-8内容创建或替换一个产物文件，路径相对product；不要Markdown围栏。', {'path': {'type': 'string'}, 'content': {'type': 'string'}}),
+    schema('replace_text', '小范围修改优先用此工具：当前版本SHA256须匹配，old文本须在文件中唯一出现；只替换这一处。',
+           {'path': {'type': 'string'}, 'expected_sha256': {'type': 'string'},
+            'old': {'type': 'string'}, 'new': {'type': 'string'}}),
     schema('run_check', '运行当前阶段的固定浏览器验收，返回真实结果和截图路径。失败后修复再测。', {}),
 ]
+
+
+def replace_once(text, old, new):
+    if not isinstance(old, str) or not old or not isinstance(new, str):
+        raise ValueError('old须为非空文本，new须为文本')
+    matches = text.count(old)
+    if matches != 1:
+        raise ValueError(f'old文本必须唯一匹配，实际{matches}处；请使用包含上下文的准确片段')
+    return text.replace(old, new, 1)
 
 
 class CodingTools:
@@ -87,7 +99,7 @@ class CodingTools:
         sources = self.sources()
         hashes = self.hashes()
         fully_present = bool(hashes) and {s['path'] for s in sources if s['complete']} == set(hashes)
-        result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'run_check')]
+        result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'replace_text', 'run_check')]
         if self.failed_unchanged():
             result = [tool for tool in result if tool['function']['name'] != 'run_check']
         return result
@@ -160,14 +172,25 @@ class CodingTools:
                     'content': chunk, 'returned_lines': len(selected),
                     'truncated': next_line <= len(lines),
                     'next_start_line': next_line if next_line <= len(lines) else None}
-        if name == 'write_file':
+        if name in ('write_file', 'replace_text'):
             target = self.path(args['path'])
             if target.suffix.lower() not in ('.html', '.css', '.js', '.json', '.txt'):
                 raise ValueError('此阶段只允许html/css/js/json/txt')
-            content = args['content']
+            before_bytes = target.read_bytes() if target.is_file() else None
+            before_hash = hashlib.sha256(before_bytes).hexdigest() if before_bytes is not None else None
+            if name == 'replace_text':
+                if before_bytes is None or args['expected_sha256'] != before_hash:
+                    raise ValueError('expected_sha256与当前文件版本不符，未修改文件')
+                content = replace_once(before_bytes.decode('utf-8'), args['old'], args['new'])
+            else:
+                content = args['content']
             if not isinstance(content, str) or len(content.encode('utf-8')) > 200000:
                 raise ValueError('content必须是小于200KB的字符串')
             target.parent.mkdir(parents=True, exist_ok=True)
+            if before_bytes == content.encode('utf-8'):
+                return {'path': args['path'], 'bytes': len(before_bytes), 'sha256': before_hash,
+                        'before_sha256': before_hash, 'changed': False,
+                        'warning': '内容与当前版本完全相同，没有改动；请具体修复或验收，不要重复提交同一内容'}
             temp = None
             try:
                 with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
@@ -178,7 +201,8 @@ class CodingTools:
                 if temp is not None and temp.exists():
                     temp.unlink()
             return {'path': args['path'], 'bytes': target.stat().st_size,
-                    'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}
+                    'sha256': hashlib.sha256(target.read_bytes()).hexdigest(),
+                    'before_sha256': before_hash, 'changed': True}
         self.checks += 1
         self.last_check = None
         self.last_check_hashes = None
@@ -219,11 +243,12 @@ class CodingTools:
         action = {'tool': name, 'status': status}
         if isinstance(args, dict) and isinstance(args.get('path'), str):
             action['path'] = args['path'][:160]
-        if name == 'write_file' and status == 'ok':
+        if name in ('write_file', 'replace_text') and status == 'ok':
             self.written[args['path']] = self.written.get(args['path'], 0) + 1
             action['sha256'] = result['sha256']
             path = self.path(args['path']).relative_to(self.root).as_posix()
-            lines = args['content'].splitlines()
+            action['changed'] = result['changed']
+            lines = self.path(args['path']).read_text(encoding='utf-8').splitlines()
             self.source_memory[path] = {'sha256': result['sha256'], 'total_lines': len(lines),
                                         'lines': dict(enumerate(lines, 1))}
         if name == 'read_file' and status == 'ok':
@@ -247,6 +272,8 @@ class CodingTools:
                     cache['lines'][number] = line
         if 'error' in result and result['error']:
             action['error'] = str(result['error'])[:240]
+        if result.get('warning'):
+            action['warning'] = str(result['warning'])[:240]
         if name == 'run_check':
             action['passed'] = result.get('passed', False)
         self.recent_actions.append(action)

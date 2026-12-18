@@ -21,7 +21,7 @@ class SourceContextTests(unittest.TestCase):
             events = [e for e in trace.events if e['kind'] == 'tool']
             self.assertEqual(len(events), 2)
             self.assertTrue(all(e['origin'] == 'harness' and e['name'] == 'read_file' for e in events))
-            self.assertEqual({t['function']['name'] for t in tools.available_tools()}, {'write_file', 'run_check'})
+            self.assertEqual({t['function']['name'] for t in tools.available_tools()}, {'write_file', 'replace_text', 'run_check'})
 
     def test_missing_product_is_rejected_without_creating_it(self):
         with tempfile.TemporaryDirectory() as tmp:

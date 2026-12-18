@@ -171,7 +171,8 @@ class FinalizeTests(unittest.TestCase):
                     state = json.loads(messages[2]['content'].split('：', 1)[1])
                     assert state['source_memory'][0]['ranges'][0]['content'] == 'new'
                     assert state['latest_check']['current_step'] == 'fixture:minimize'
-                    function = {'name': 'write_file', 'arguments': '{"path":"fixture.txt","content":"repaired"}'}
+                    function = {'name': 'replace_text', 'arguments': json.dumps({'path': 'fixture.txt',
+                        'expected_sha256': state['source_memory'][0]['sha256'], 'old': 'new', 'new': 'repaired'})}
                 else:
                     function = {'name': 'run_check', 'arguments': '{}'}
                 return {'choices': [{'finish_reason': 'tool_calls', 'message': {'role': 'assistant',
@@ -194,7 +195,7 @@ class FinalizeTests(unittest.TestCase):
              patch('harness.coding_tools.run_acceptance', side_effect=fake_browser), redirect_stdout(io.StringIO()):
             self.assertEqual(run_d01.run(args, trace), 0)
         summary = json.loads((trace.root / 'summary.json').read_text(encoding='utf-8'))
-        self.assertEqual(seen[0], {'write_file'})
+        self.assertEqual(seen[0], {'write_file', 'replace_text'})
         self.assertIn('run_check', seen[1])
         self.assertEqual(summary['harness_read_calls'], 1)
         self.assertEqual(summary['harness_checkpoints'], 1)
