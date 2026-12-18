@@ -72,12 +72,31 @@
     });
   }
 
+  function clampToDesktop(win) {
+    var desktop = document.querySelector('[data-testid="desktop"]');
+    var taskbar = document.querySelector('[data-testid="taskbar"]');
+    if (!desktop) return;
+    var dRect = desktop.getBoundingClientRect();
+    var tRect = taskbar ? taskbar.getBoundingClientRect() : { height: 0 };
+    var availW = dRect.width;
+    var availH = dRect.height - tRect.height;
+    var w = win.offsetWidth;
+    var h = win.offsetHeight;
+    var left = win.offsetLeft;
+    var top = win.offsetTop;
+    if (left < 0) left = 0;
+    if (top < 0) top = 0;
+    if (left + w > availW) left = Math.max(0, availW - w);
+    if (top + h > availH) top = Math.max(0, availH - h);
+    win.style.left = left + 'px';
+    win.style.top = top + 'px';
+  }
+
   function bindDrag() {
     var titlebars = document.querySelectorAll('[data-testid="window-titlebar"]');
     titlebars.forEach(function (bar) {
       bar.addEventListener('mousedown', function (e) {
-        if (e.target.closest('[data-testid="window-close"]')) return;
-        if (e.target.closest('[data-testid="window-minimize"]')) return;
+        if (e.target.closest('.titlebar-buttons')) return;
         var win = bar.closest('.app-window');
         if (!win) return;
         var startX = e.clientX;
@@ -86,8 +105,11 @@
         var startTop = win.offsetTop;
 
         function onMove(ev) {
-          win.style.left = (startLeft + ev.clientX - startX) + 'px';
-          win.style.top = (startTop + ev.clientY - startY) + 'px';
+          var newLeft = startLeft + ev.clientX - startX;
+          var newTop = startTop + ev.clientY - startY;
+          win.style.left = newLeft + 'px';
+          win.style.top = newTop + 'px';
+          clampToDesktop(win);
         }
         function onUp() {
           document.removeEventListener('mousemove', onMove);
