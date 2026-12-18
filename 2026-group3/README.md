@@ -877,6 +877,92 @@ dock_states、focus_checks、appearances、只读api_calls与实际失败位置�
 改动见dev-log/2026-12-18-desktop-settings-preparation.md。
 本组D01-D04通过后仍需人工检查效果、归档、官方统一评测与优化对比，不能称整份期末作业已完成。
 
+## Step17续修：设置入口遮挡与缺失控制脚本
+
+完整材料已确认：theme.css把设置按钮放到右上角并设为z-index:10000，挡住右贴靠files窗口
+的最小化按钮；check-008明确报告settings-toggle拦截点击。HTML还引用了不存在的settings.js。
+保留当前dock.js、theme.css和四应用，把设置入口移到任务栏预留位置，补设置交互与持久化。
+诊断见dev-log/2026-12-18-desktop-settings-diagnosis.md；不需要新上传包。
+
+先在原服务器环境预检该失败工作区：
+
+```bash
+source ~/venvs/vllm/bin/activate
+cd ~/final-project-desktop
+python -m harness.context_smoke \
+  --stage desktop-settings \
+  --resume-run 20261218T094935044622Z-c2d9e8f7
+```
+
+看到context_preflight_pass后，在原tmux开发终端执行一次：
+
+```bash
+mkdir -p traces/console
+set -o pipefail
+python -m harness.run_task \
+  --stage desktop-settings \
+  --resume-run 20261218T094935044622Z-c2d9e8f7 \
+  --repair-note '完整材料确认两处问题：theme.css中settings-toggle-wrap位于右上角且z-index为10000，挡住右贴靠files窗口的最小化按钮。把设置入口移到taskbar预留位置并调整容器定位，面板在任务栏上方展开，保留默认关闭，确保不遮挡窗口控件。HTML引用settings.js但文件不存在，请创建该脚本，补齐面板开关、主题和背景切换、独立localStorage保存恢复，不清空虚拟文件。保留dock.js、现有样式和四应用，仅做必要修改后完整验收；不要用强制点击或放宽测试绕过遮挡。' \
+  --request-timeout 600 \
+  --max-output-tokens 1536 \
+  --max-seconds 2400 \
+  2>&1 | tee "traces/console/d04-desktop-settings-resume-$(date -u +%Y%m%d-%H%M%S).log"
+```
+
+初始检查将重现遮挡后进入续修，原运行和正式成品保留；通过才发布提交。
+本次只更新本地诊断/说明，没有修改网页实现或固定验收。实际远程修复结果待运行。
+
+## D01-D04功能阶段通过后的成品归档
+
+D04按组员终端回传通过，运行20261218T104625236066Z-c343a577，提交
+0da8fc4bf13d8b6df28cee20876df19a413ea211；当前成功Trace、正式成品和截图待本地复核。
+这表示本组固定功能验收已有通过记录，后续仍需人工复核、统一评测、优化对比和报告演示。
+不把已通过部分反复从零生成，也不把人员续修和事后发布写成全程无人工介入的成功。
+
+在服务器项目根目录导出当前Git历史，再打包当前成品和最后成功运行用于复核：
+
+```bash
+cd ~/final-project-desktop
+git bundle create desktop-main-history.bundle --all
+git bundle verify desktop-main-history.bundle
+tar \
+  --exclude='*.zip' \
+  --exclude='__pycache__' \
+  -czf desktop-main-success-materials.tar.gz \
+  desktop-main-history.bundle \
+  product \
+  traces/d04-desktop-settings/20261218T104625236066Z-c343a577
+ls -lh desktop-main-success-materials.tar.gz
+```
+
+这是成品复核/备份材料，不是最终提交包。Git bundle保留仓库提交历史，当前Trace含原始调用、
+验收JSON、截图和来源信息；诊断包跳过浏览器ZIP以减小体积，不删除服务器原始文件。
+完整旧Trace与官方评测材料仍需保留，最终提交范围另按课程要求整理。
+
+## 成品包独立复核（2026-12-18）
+
+已核对用户提供的最后成功包：Git bundle完整、28次提交，14个product文件与0da8fc4...提交
+及成功工作区逐字节一致；来源链和运行时源码可验证，最后7层固定检查全部passed且无页面/
+控制台错误，文件刷新恢复和事件统计一致。审核目录为outputs/desktop-main-review，详见其中
+成品核对记录.md与verification-result.json。本次没有改动product，没有本地浏览器复跑或官方评分。
+
+截图显示界面是可操作的基础版，计算器按键和记事本编辑布局仍有展示改进空间。
+后续保留本提交作功能基线，再接入统一评测、服务层流式指标与同负载优化对比。
+课程OdysseyBench 5题已有odyssey-lite，可直接DGX运行；PROJECT_PLAN已修正平台描述。
+
+## Step18：统一评测先接Odyssey-lite
+
+已在本地准备办公任务工具、历史检索、流式原生工具调用和逐题运行器，保留现有桌面成品。
+课程官方19个附件随step18上传包一起提供，固定源码版本且逐文件校验，不需要DGX重新联网下载。
+Agent仅能访问准备后的单题资料，独立评分配置不进入工具或提示词。AppWorld下一阶段接入。
+
+完整命令、Metrics口径与结果含义见docs/ODYSSEY_QUICKSTART.md。
+先安装requirements-office.txt，再运行133项测试与harness.office_smoke；协议通过后准备
+odyssey-smoke-01并执行limit=1。model_completed不是答对，正式五题基线使用全新目录，
+Agent结束后由操作员独立调用课程judge.py。不得复用已执行目录冒充新基线。
+本地五题输入解析通过，但真实远程模型任务和正式分数尚未测量。
+详细修改记录见dev-log/2026-12-18-odyssey-adapter-preparation.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

@@ -11,6 +11,8 @@ node_modules/
 models/
 weights/
 .cache/
+vendor/odyssey-lite/
+*.bundle
 *.zip
 *.tar
 *.tar.gz
