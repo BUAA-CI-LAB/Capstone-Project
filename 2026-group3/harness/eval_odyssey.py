@@ -52,10 +52,13 @@ def evaluate(args, runner=run_task, code_version=prepare_git):
     full_output_usage = bool(output_counts) and all(type(value) is int for value in output_counts)
     totals = [row['total_tokens'] for row in rows]
     summary = {'source_commit': source_commit, 'model': args.model, 'base_url': args.base_url,
+               'profile': getattr(args, 'profile', 'baseline'),
                'workspace': str(workspace), 'started_utc': utc, 'ended_utc': utc_now(), 'wall_s': elapsed,
                'tasks_attempted': len(rows), 'status_counts': dict(Counter(row['status'] for row in rows)),
                'official_score': None, 'llm_calls': sum(row['llm_calls'] for row in rows),
                'tool_calls': sum(row['tool_calls'] for row in rows),
+               'harness_tool_calls': sum(row.get('harness_tool_calls', 0) for row in rows),
+               'model_tool_calls': sum(row.get('model_tool_calls', row['tool_calls']) for row in rows),
                'total_tokens': sum(totals) if all(type(value) is int for value in totals) else None,
                'ttft_s': distribution([r['ttft_s'] for r in requests if r['ttft_s'] is not None]),
                'tpot_s': distribution([r['tpot_s'] for r in requests if r['tpot_s'] is not None]),
@@ -74,6 +77,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
+    parser.add_argument('--profile', choices=('baseline', 'optimized'), default='baseline',
+                        help='baseline preserves original strategy; optimized adds bounded contextual retrieval and persistent evidence')
     parser.add_argument('--task-id')
     parser.add_argument('--limit', type=int)
     parser.add_argument('--max-calls', type=int, default=24)

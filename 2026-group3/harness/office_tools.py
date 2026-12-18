@@ -12,6 +12,7 @@ import operator
 import os
 from pathlib import Path, PurePosixPath
 import re
+from statistics import median
 import tempfile
 import time
 
@@ -41,7 +42,7 @@ OFFICE_TOOLS = [
 ]
 
 
-def arithmetic(expression):
+def arithmetic(expression, *, allow_median=False):
     if not isinstance(expression, str) or len(expression) > 2000:
         raise ValueError('arithmetic input too large')
     tree = ast.parse(expression, mode='eval')
@@ -50,6 +51,8 @@ def arithmetic(expression):
     binary = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
               ast.Div: operator.truediv, ast.Mod: operator.mod, ast.Pow: operator.pow}
     functions = {'sum': sum, 'min': min, 'max': max, 'round': round, 'mean': lambda xs: sum(xs) / len(xs)}
+    if allow_median:
+        functions['median'] = median
     def evaluate(node):
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             return node.value
@@ -262,11 +265,11 @@ class OfficeTools:
             raise ValueError('tool/output extension mismatch')
         return self._write(path, output.getvalue())
 
-    def call(self, name, args):
+    def call(self, name, args, *, origin='model'):
         self.calls += 1
         started = time.monotonic()
         before = self.hashes()
-        self.trace.event('tool_start', name=name, arguments=args, origin='model')
+        self.trace.event('tool_start', name=name, arguments=args, origin=origin)
         try:
             result = self.execute(name, args)
             status = 'ok'
@@ -274,6 +277,6 @@ class OfficeTools:
             result, status = {'error': f'{type(exc).__name__}: {exc}'}, 'error'
         after = self.hashes()
         changed = {path: digest for path, digest in after.items() if before.get(path) != digest}
-        self.trace.event('tool', name=name, arguments=args, result=result, status=status, origin='model',
+        self.trace.event('tool', name=name, arguments=args, result=result, status=status, origin=origin,
                          latency_s=time.monotonic() - started, changed_files=changed)
         return result

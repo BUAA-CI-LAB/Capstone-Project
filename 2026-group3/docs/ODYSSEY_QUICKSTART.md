@@ -30,7 +30,8 @@ python -m unittest discover -s tests -v
 ```
 
 依赖只有openpyxl、python-docx、pypdf，不安装或升级torch/vLLM，不要求新模型或Office软件。
-依赖检查应列出三个版本，133项测试应OK。第三方kit已随包附上，准备器验证已有文件后直接用，
+依赖检查应列出三个版本。Step18原版为133项测试；Step19含优化版时为154项，均应OK。
+优化版复测见[ODYSSEY_OPTIMIZED.md](ODYSSEY_OPTIMIZED.md)。第三方kit已随包附上，准备器验证已有文件后直接用，
 不需要DGX联网下载课程数据。已有文件如哈希不符会报错，不静默覆盖。
 
 ## 2. 先验证流式原生工具调用

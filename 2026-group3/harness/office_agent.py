@@ -49,10 +49,15 @@ def load_task(task_dir):
     return task
 
 
-def messages(task, plan, history, tools, rounds, keep):
+def messages(task, plan, history, tools, rounds, keep, *, execution_state=None):
     state = {'file_hashes': tools.hashes(), 'history_overview': history.overview(),
              'model_working_notes': tools.notes, 'history_rounds_omitted': max(0, len(rounds) - keep)}
-    return [{'role': 'system', 'content': SYSTEM},
+    system = SYSTEM
+    if execution_state is not None:
+        from .office_optimized import OPTIMIZED_SYSTEM
+        system += OPTIMIZED_SYSTEM
+        state.update(execution_state)
+    return [{'role': 'system', 'content': system},
             {'role': 'user', 'content': json.dumps({'task': task, 'plan': plan, 'state': state}, ensure_ascii=False)}] + [m for group in (rounds[-keep:] if keep else []) for m in group]
 
 
@@ -61,6 +66,9 @@ def run_task(task_dir, trace, args, source_commit):
     task_dir = Path(task_dir).resolve()
     result = {'task': 'Odyssey-lite', 'run_id': trace.run_id, 'status': 'error', 'needs_manual_review': True,
               'score': None, 'note': 'Agent execution only; model_completed is NOT an official pass. Independent judge runs later.'}
+    profile = getattr(args, 'profile', 'baseline')
+    optimized = profile == 'optimized'
+    result['profile'] = profile
     client = StreamModelClient(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
     client.context_preflight = True
     tools = None
@@ -77,7 +85,11 @@ def run_task(task_dir, trace, args, source_commit):
         with (task_dir / '.agent-run.lock').open('x', encoding='utf-8') as lock:
             lock.write(trace.run_id)
         history = History(task_dir / 'chat_history.json')
-        tools = OfficeTools(task_dir, trace, history)
+        if optimized:
+            from .office_optimized import OptimizedOfficeTools
+            tools = OptimizedOfficeTools(task_dir, trace, history)
+        else:
+            tools = OfficeTools(task_dir, trace, history)
         initial = tools.hashes()
         trace.save_json('task-input.json', task)
         shutil.copyfile(task_dir / 'chat_history.json', trace.root / 'chat_history.json')
@@ -91,14 +103,29 @@ def run_task(task_dir, trace, args, source_commit):
                          'task_directory': str(task_dir), 'history_sha256': hashlib.sha256((task_dir / 'chat_history.json').read_bytes()).hexdigest(),
                          'initial_file_hashes': initial, 'packages': packages, 'python': sys.version, 'platform': platform.platform(),
                          'limits': {k: getattr(args, k) for k in ('max_calls', 'max_tools', 'max_seconds', 'request_timeout', 'max_output_tokens')},
-                         'context_policy': 'lexical dialogue search; model evidence notes; <=6 complete tool rounds, compact oldest on actual token overflow',
+                         'profile': profile,
+                         'context_policy': ('pre-plan contextual retrieval; exact persistent evidence; <=2 recent tool rounds; bounded retrieval and budget reservation'
+                                            if optimized else 'lexical dialogue search; model evidence notes; <=6 complete tool rounds, compact oldest on actual token overflow'),
                          'grade_access': 'No grader/input-label paths exposed; no Shell/Python-exec tool.'})
         client.snapshot_metrics('before')
         sampler = MetricsSampler(client, trace.root / 'metrics')
         sampler.start()
+        if optimized:
+            tools.bootstrap(task['intent'], args.max_tools)
+            trace.event('retrieval_bootstrap', origin='harness', tool_calls=tools.calls,
+                        note='Included in the unchanged total tool budget; exact permitted history only.')
         client.timeout = min(args.request_timeout, remaining())
         plan_input = {'task': task, 'files': initial, 'history': history.overview()}
-        response = client.chat([{'role': 'system', 'content': 'Give a <=80-word plan to retrieve evidence, perform the current task with office tools and verify outputs. Do not answer without evidence.'},
+        planner_system = 'Give a <=80-word plan to retrieve evidence, perform the current task with office tools and verify outputs. Do not answer without evidence.'
+        if optimized:
+            declarations = tools.declarations(args.max_calls - client.calls)
+            plan_input.update(tools.state(args.max_calls - client.calls, args.max_tools - tools.calls))
+            plan_input['available_tools'] = [{'name': t['function']['name'], 'description': t['function']['description']} for t in declarations]
+            planner_system = ('Use only the listed tools and exact retrieved evidence. In <=150 words identify source-cited user constraints '
+                              '(paths/format/column order/date/recipient/subject when relevant), then plan source reading, artifact creation and read-back. '
+                              'Explicit requested dates override the clock date. Do not invent missing requirements or browse all chat. '
+                              'No Shell, pandas, Python or SMTP tool exists. Draft a plan; do not claim the task done.')
+        response = client.chat([{'role': 'system', 'content': planner_system},
                                 {'role': 'user', 'content': json.dumps(plan_input, ensure_ascii=False)}], max_tokens=384)
         choice = response['choices'][0]
         plan = choice['message'].get('content')
@@ -109,19 +136,27 @@ def run_task(task_dir, trace, args, source_commit):
         result['status'] = 'budget_exhausted'
         result['stop_reason'] = 'model/tool budget exhausted before a final answer'
         while client.calls < args.max_calls and tools.calls < args.max_tools:
-            keep = min(6, len(rounds))
+            keep = min(2 if optimized else 6, len(rounds))
             while True:
                 client.timeout = min(args.request_timeout, remaining())
-                prompt = messages(task, plan, history, tools, rounds, keep)
+                declarations = tools.declarations(args.max_calls - client.calls) if optimized else OFFICE_TOOLS
+                execution = tools.state(args.max_calls - client.calls, args.max_tools - tools.calls) if optimized else None
+                prompt = messages(task, plan, history, tools, rounds, keep, execution_state=execution)
                 print(f'模型请求{client.calls + 1}，工具已用{tools.calls}/{args.max_tools}', flush=True)
                 try:
-                    response = client.chat(prompt, tools=OFFICE_TOOLS, tool_choice='auto', max_tokens=args.max_output_tokens)
+                    response = client.chat(prompt, tools=declarations, tool_choice='auto', max_tokens=args.max_output_tokens)
                     break
                 except ModelError as exc:
-                    if 'context_token_limit:' in str(exc) and keep > 1:
-                        keep -= 1
+                    if 'context_token_limit:' in str(exc):
+                        if keep > (0 if optimized else 1):
+                            keep -= 1
+                        elif optimized and tools.compact():
+                            pass
+                        else:
+                            raise
                         trace.event('context_compaction', reason='actual token overflow, generation not sent', kept_tool_rounds=keep,
-                                    omitted_rounds=len(rounds) - keep, evidence_notes_preserved=True)
+                                    omitted_rounds=len(rounds) - keep, evidence_notes_preserved=True,
+                                    evidence_view_level=tools.memory_level if optimized else None)
                         continue
                     raise
             choice = response['choices'][0]
@@ -172,8 +207,11 @@ def run_task(task_dir, trace, args, source_commit):
             final = {}
             result.update(status='error', stop_reason='final_snapshot_error: ' + str(exc))
         trace.save_json('final-file-hashes.json', final)
+        tool_events = [event for event in trace.events if event['kind'] == 'tool']
         result.update(latency_s=time.monotonic() - started, llm_calls=client.calls, tokenize_calls=client.tokenize_calls,
                       tool_calls=tools.calls if tools else 0, total_tokens=client.total_tokens(),
+                      harness_tool_calls=sum(e.get('origin') == 'harness' for e in tool_events),
+                      model_tool_calls=sum(e.get('origin', 'model') == 'model' for e in tool_events),
                       truncated_requests=sum(event['kind'] == 'truncated_generation' for event in trace.events),
                       request_errors=sum(event['kind'] == 'llm_error' for event in trace.events),
                       changed_files={name: digest for name, digest in final.items() if initial.get(name) != digest},

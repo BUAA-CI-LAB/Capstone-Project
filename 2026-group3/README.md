@@ -957,11 +957,24 @@ ls -lh desktop-main-success-materials.tar.gz
 Agent仅能访问准备后的单题资料，独立评分配置不进入工具或提示词。AppWorld下一阶段接入。
 
 完整命令、Metrics口径与结果含义见docs/ODYSSEY_QUICKSTART.md。
-先安装requirements-office.txt，再运行133项测试与harness.office_smoke；协议通过后准备
+Step18先安装requirements-office.txt，再运行当时133项测试与harness.office_smoke；协议通过后准备
 odyssey-smoke-01并执行limit=1。model_completed不是答对，正式五题基线使用全新目录，
 Agent结束后由操作员独立调用课程judge.py。不得复用已执行目录冒充新基线。
-本地五题输入解析通过，但真实远程模型任务和正式分数尚未测量。
+现已收到真实协议检查、单题小规模运行和五题基线：独立评分1/5通过，
+两题模型正常结束、三题读取历史耗尽24次调用。详见dev-log/2026-12-18-odyssey-baseline-review.md。
 详细修改记录见dev-log/2026-12-18-odyssey-adapter-preparation.md。
+
+## Step19：Odyssey优化版复测
+
+保持默认baseline策略，显式`--profile optimized`启用规划前历史检索、带相邻问答的检索、
+真实证据持续缓存、历史限额与执行预算管理，以及通用median工具支持。
+自动检索也计入原来的48次工具额度，不提高24次模型请求等原有总预算。
+新目录`runs/odyssey-optimized-r1`运行同五题，独立评分后用操作员比较器核对固定条件。
+
+完整上传、154项测试、五题运行、评分、比较与打包命令见
+[优化版运行说明](docs/ODYSSEY_OPTIMIZED.md)。
+本地测试与五题输入读取通过，真实优化版得分待DGX复测；AppWorld仍待接入。
+修改文件记录见[Step19开发日志](dev-log/2026-12-18-odyssey-optimization.md)。
 
 ## 资料依据
 
