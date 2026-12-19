@@ -13,6 +13,7 @@ from .coding_tools import REPO, schema
 from .stream_client import StreamModelClient
 from .service_sampling import MetricsSampler
 from .appworld_memory import MEMORY_TOOLS, ACCURACY_SYSTEM, ExecutionMemory
+from .appworld_guard import ProgressGuard, GUIDANCE, REVIEW
 
 
 TOOLS = [schema('execute_python', 'Execute one Python cell in the stateful AppWorld environment. Print only relevant results.',
@@ -122,8 +123,10 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
     client = client_factory(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
     client.context_preflight = True
     store = ObservationStore(trace, args.profile)
-    accuracy = args.profile == 'accuracy'
+    guarded = args.profile == 'guarded'
+    accuracy = args.profile in ('accuracy', 'guarded')
     memory = ExecutionMemory(store, trace) if accuracy else None
+    guard = ProgressGuard(memory, trace) if guarded else None
     result = {'task_id': task_id, 'run_id': trace.run_id, 'profile': args.profile, 'status': 'error',
               'completed_api': False, 'official_score': None}
     worker = sampler = None
@@ -149,16 +152,23 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
         rounds = []
         system = SYSTEM + ACCURACY_SYSTEM if accuracy else SYSTEM
         declarations = TOOLS + MEMORY_TOOLS if accuracy else TOOLS
+        if guard:
+            system += GUIDANCE
+            declarations = declarations + [REVIEW]
         empty_replies = 0
         result.update(status='budget_exhausted', stop_reason='model/tool call budget exhausted')
         while client.calls < args.max_calls and tool_calls < args.max_tools:
-            keep = min(6, len(rounds))
+            keep = min(1 if guard and guard.compact else 6, len(rounds))
             memory_level = 0
             while True:
                 state = {'remaining_model_calls': args.max_calls - client.calls,
                     'remaining_tool_calls': args.max_tools - tool_calls, 'observations': store.index(),
                     'older_rounds_omitted': len(rounds) - keep, 'python_variables_persist': True}
-                if memory:
+                if guard:
+                    state.update(guard.state(memory_level))
+                    if state['remaining_model_calls'] <= 5:
+                        state['budget_reminder'] = 'Prioritize verification, review_submission and submission. Never fabricate unresolved results.'
+                elif memory:
                     state.update(memory.state(memory_level))
                 prompt = [{'role': 'system', 'content': system}, {'role': 'user', 'content': json.dumps({'task':task,'state':state},ensure_ascii=False)}]
                 if keep:
@@ -197,11 +207,22 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                 args_json = call['function']['arguments']
                 trace.event('tool_start', name=name, arguments_json=args_json, origin='model', tool_number=tool_calls)
                 status = 'ok'
+                full_output = None
+                blocked = None
+                arguments = None
                 try:
                     arguments = json.loads(args_json)
-                    if name == 'execute_python' and isinstance(arguments, dict) and set(arguments) == {'code'} and isinstance(arguments['code'], str):
+                    if guard:
+                        blocked = guard.check(name, arguments)
+                    if blocked:
+                        status = 'deferred'
+                        observation = guard.denied(*blocked, tool_calls)
+                    elif guard and name == 'review_submission' and isinstance(arguments, dict) and set(arguments) == {'evidence_ids', 'checklist'}:
+                        observation = guard.review_submission(**arguments)
+                    elif name == 'execute_python' and isinstance(arguments, dict) and set(arguments) == {'code'} and isinstance(arguments['code'], str):
                         executions += 1
                         raw = worker.execute(arguments['code'], min(remaining(), 130))
+                        full_output = raw['output']
                         status = raw['status']
                         observation = {'status': status, **store.add(raw['output']), 'completed': raw['completed']}
                         result['completed_api'] = raw['completed']
@@ -213,6 +234,8 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                         observation = memory.search(arguments['query'])
                     elif memory and name == 'remember_progress' and isinstance(arguments, dict) and set(arguments) == {'notes'}:
                         observation = memory.remember(arguments['notes'])
+                    elif guard and name == 'apis.supervisor.complete_task':
+                        raise ValueError('Call review_submission first, then execute_python with code containing the standalone completion call.')
                     else:
                         raise ValueError('Unknown tool or malformed arguments')
                 except (ValueError, TypeError, KeyError) as exc:
@@ -222,7 +245,10 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                                 latency_s=time.monotonic() - tool_start, tool_number=tool_calls)
                     tool_errors += 1
                     raise
-                tool_errors += int(status != 'ok')
+                if guard and not blocked:
+                    visible = full_output if full_output is not None else json.dumps(observation, sort_keys=True)
+                    guard.observe(name, arguments, status, visible, tool_calls)
+                tool_errors += int(status not in ('ok', 'deferred'))
                 trace.event('tool', name=name, status=status, result=observation, latency_s=time.monotonic() - tool_start,
                             origin='model', tool_number=tool_calls)
                 group.append({'role': 'tool', 'tool_call_id': call['id'], 'content': json.dumps(observation, ensure_ascii=False)})
@@ -232,6 +258,9 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
             rounds.append(group)
             if result['completed_api']:
                 result['status'] = 'model_completed'; result.pop('stop_reason', None); break
+            if guard and guard.denials >= 3:
+                result.update(status='stalled', stop_reason='Three consecutive deferred actions without a different strategy')
+                break
     except KeyboardInterrupt:
         result.update(status='interrupted', stop_reason='user_interrupted')
     except Exception as exc:
@@ -246,6 +275,10 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                 trace.event('worker_close_error', error_type=type(exc).__name__)
                 result.update(status='error', stop_reason='AppWorld worker close failed')
         client.snapshot_metrics('after')
+        if guard:
+            result.update(repeat_warnings=sum(e['kind']=='repeat_detected' for e in trace.events),
+                          deferred_calls=sum(e['kind']=='progress_guard' for e in trace.events),
+                          submission_reviews=sum(e['kind']=='submission_review' for e in trace.events))
         result.update(latency_s=time.monotonic()-started, llm_calls=client.calls, tokenize_calls=client.tokenize_calls,
                       tool_calls=tool_calls, execute_calls=executions, tool_errors=tool_errors,
                       total_tokens=client.total_tokens(), model_request_metrics=client.timings,

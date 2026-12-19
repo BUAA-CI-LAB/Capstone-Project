@@ -154,5 +154,125 @@ class AppWorldTests(unittest.TestCase):
             dataset,ids=prepare_appworld.development_subset(root,2)
         self.assertEqual(dataset,'capstone_group3_dev2'); self.assertEqual(ids,['dev_fixture_1','dev_fixture_2'])
 
+    @staticmethod
+    def cell(text, done=False, status='ok'):
+        return {'status':status,'output':text,'completed':done}
+
+    def review(self, ids):
+        return self.response('review_submission', {'evidence_ids':ids,'checklist':'Compared printed result to the requested count.'})
+
+    def submit(self):
+        return self.response(args={'code':'apis.supervisor.complete_task(answer=answer)'})
+
+    def test_guard_stops_identical_replays_before_running_again(self):
+        commands=[self.response(),self.response(args={'code':'print( 1 ) # again'})]+[self.response()]*3
+        row,sent,trace=self.run_mock(commands,[self.cell('1'),self.cell('1')],profile='guarded')
+        self.assertEqual(row['status'],'stalled')
+        self.assertEqual((row['llm_calls'],row['tool_calls'],row['execute_calls'],len(sent)),(5,5,2,2))
+        self.assertEqual((row['repeat_warnings'],row['deferred_calls'],row['tool_errors']),(1,3,0))
+        self.assertIn('loop',json.loads(self.prompts[2][1]['content'])['state']['progress_check'])
+
+    def test_guard_checks_full_observation_and_not_just_length(self):
+        outputs=[self.cell('x'*3700+str(i)) for i in range(4)]
+        row,sent,_=self.run_mock([self.response()]*4,outputs,profile='guarded',max_calls=4)
+        self.assertEqual(len(sent),4)
+        self.assertEqual((row['repeat_warnings'],row['deferred_calls']),(0,0))
+
+    def test_guard_alternating_cycle_and_recovery(self):
+        a,b=self.response(), self.response(args={'code':'print(2)'})
+        calls=[a,b,a,b,a,self.response(args={'code':'answer=3; print(answer)'}),self.review([5]),self.submit()]
+        outputs=[self.cell(x) for x in ('1','2','1','2','3')]+[self.cell('done',True)]
+        row,sent,trace=self.run_mock(calls,outputs,profile='guarded')
+        self.assertEqual(row['status'],'model_completed')
+        self.assertEqual((len(sent),row['deferred_calls'],row['submission_reviews']),(6,1,1))
+        self.assertEqual([e['period'] for e in trace.events if e['kind']=='repeat_detected'],[2])
+        self.assertIsNone(row['official_score'])
+
+    def test_guard_blocks_early_completion_and_mixed_writes(self):
+        mixed=self.response(args={'code':'apis.demo.change(); apis.supervisor.complete_task()'})
+        calls=[mixed,self.submit(),self.response(),self.review([1]),self.submit()]
+        row,sent,trace=self.run_mock(calls,[self.cell('verified'),self.cell('done',True)],profile='guarded')
+        self.assertEqual(row['status'],'model_completed')
+        self.assertEqual(row['deferred_calls'],2)
+        self.assertEqual(sent,['print(1)','apis.supervisor.complete_task(answer=answer)'])
+
+    def test_guard_rejects_invented_failed_and_stale_evidence(self):
+        calls=[self.response(),self.review([1]),self.response(),self.review([999]),self.review([2]),
+               self.response(args={'code':'print(3)'}),self.submit(),self.review([2]),self.review([2,3]),self.submit()]
+        row,sent,_=self.run_mock(calls,[self.cell('bad',status='execution_error'),self.cell('2'),
+                                self.cell('3'),self.cell('done',True)],profile='guarded',max_calls=10)
+        self.assertEqual((row['submission_reviews'],row['deferred_calls'],row['tool_errors']),(2,1,4))
+        self.assertEqual(row['status'],'model_completed')
+
+    def test_guard_review_is_not_submission(self):
+        row,sent,_=self.run_mock([self.response(),self.review([1])],[self.cell('1')],profile='guarded',max_calls=2)
+        self.assertEqual(row['status'],'budget_exhausted')
+        self.assertFalse(row['completed_api'])
+        self.assertEqual(row['submission_reviews'],1)
+
+    def test_guard_older_variable_index_maintained_without_notes(self):
+        calls=[self.response(args={'code':f'v{i} = {i}'}) for i in range(12)]
+        row,_,_=self.run_mock(calls,[self.cell('') for i in calls],profile='guarded',max_calls=12)
+        state=json.loads(self.prompts[-1][1]['content'])['state']
+        self.assertEqual(state['earlier_references'],[[1,['v0'],[]]])
+        self.assertEqual(row['repeat_warnings'],0)
+
+    def test_guard_dev_selection_uses_distinct_scenarios(self):
+        import sys, types
+        root=self.root; (root/'data/datasets').mkdir(parents=True)
+        module=types.ModuleType('appworld')
+        def load(name):
+            if name=='dev': return [prepare_appworld.CONFIG['task_ids'][0].rsplit('_',1)[0]+'_99','a_1','a_2','b_1','c_1']
+            return (root/'data/datasets'/f'{name}.txt').read_text().splitlines()
+        module.load_task_ids=load
+        with patch.dict(sys.modules,{'appworld':module}):
+            dataset,ids=prepare_appworld.development_subset(root,3,distinct=True)
+        self.assertEqual(dataset,'capstone_group3_devmix3')
+        self.assertEqual(ids,['a_1','b_1','c_1'])
+
+    def test_guard_legacy_profiles_remain_ungated(self):
+        for profile in ('baseline','optimized','accuracy'):
+            row,sent,_=self.run_mock([self.submit()],[self.cell('done',True)],profile=profile)
+            self.assertEqual(row['status'],'model_completed')
+            self.assertNotIn('deferred_calls',row)
+
+    def test_guard_batch_logs_grades_exports_and_refuses_overwrite(self):
+        import tarfile
+        from evaluation import run_guarded as runner
+        repo=self.root/'repo'; root=self.root/'world'
+        for stage,dataset,size in [('dev','capstone_group3_devmix3',3),('course',prepare_appworld.CONFIG['dataset'],5)]:
+            calls=[]
+            def command(cmd,log):
+                calls.append(cmd)
+                if len(calls)==1:
+                    label=cmd[cmd.index('--label')+1]
+                    directory=repo/'runs'/label
+                    directory.mkdir(parents=True)
+                    (directory/'summary.json').write_text(json.dumps({'dataset':dataset,'tasks_attempted':size,'status_counts':{}}))
+                    (directory/'tasks.jsonl').write_text('')
+                    (directory/'secret.txt').write_text('RAW')
+                else:
+                    label=cmd[2]
+                    grades=root/'experiments/outputs'/label/'evaluations'
+                    grades.mkdir(parents=True)
+                    ids=prepare_appworld.CONFIG['task_ids'] if stage=='course' else ['a_1','b_1','c_1']
+                    summary=repo/'runs'/label/'summary.json'
+                    summary.write_text(json.dumps({'dataset':dataset,'task_ids':ids}))
+                    if stage=='dev':
+                        (root/'data/datasets').mkdir(parents=True)
+                        (root/'data/datasets'/(dataset+'.txt')).write_text(chr(10).join(ids))
+                    (grades/(dataset+'.json')).write_text(json.dumps({'aggregate':{},'individual':{i:{'success':False} for i in ids}}))
+            with patch.object(runner,'REPO',repo),patch.object(runner,'logged',side_effect=command), \
+                 patch.object(runner.shutil,'which',return_value='appworld'),patch.object(runner,'urlopen') as model,redirect_stdout(io.StringIO()):
+                model.return_value.__enter__.return_value.read.return_value='{"data":[{"id":"group3-desktop-fp8"}]}'
+                runner.batch(stage,root,'r1')
+                with self.assertRaises(FileExistsError): runner.batch(stage,root,'r1')
+            self.assertEqual(len(calls),2)
+            self.assertEqual(calls[1][3],dataset)
+            label=calls[1][2]
+            with tarfile.open(repo/(label+'-results.tar.gz')) as package:
+                self.assertIn('runs/'+label+'-export/official-results.json',package.getnames())
+                self.assertFalse(any('secret' in n for n in package.getnames()))
+
 
 if __name__=='__main__': unittest.main()

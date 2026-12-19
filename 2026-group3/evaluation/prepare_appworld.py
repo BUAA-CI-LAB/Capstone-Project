@@ -39,16 +39,27 @@ def check(root):
             'task_ids': ids, 'split_membership': found, 'dev_smoke_task_id': membership['dev'][0]}
 
 
-def development_subset(root, count=2):
+def development_subset(root, count=2, *, distinct=False):
     """Choose a reproducible dev-only calibration subset disjoint from course tasks."""
     from appworld import load_task_ids
     if type(count) is not int or count < 1:
         raise ValueError('Development count must be positive')
     eligible = [task for task in load_task_ids('dev') if task not in CONFIG['task_ids']]
+    if distinct:
+        seen = set(task.rsplit('_', 1)[0] for task in CONFIG['task_ids'])
+        candidates = []
+        for task in eligible:
+            scenario = task.rsplit('_', 1)[0]
+            if scenario not in seen:
+                candidates.append(task)
+                seen.add(scenario)
+        eligible = candidates
     ids = eligible[:count]
     if len(ids) != count:
         raise ValueError('Not enough independent development tasks')
     dataset = f'capstone_group3_dev{count}'
+    if distinct:
+        dataset = f'capstone_group3_devmix{count}'
     path = root / 'data/datasets' / (dataset + '.txt')
     expected = '\n'.join(ids) + '\n'
     if path.exists():

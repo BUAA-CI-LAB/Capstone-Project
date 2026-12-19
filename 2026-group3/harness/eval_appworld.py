@@ -21,7 +21,8 @@ def evaluate(args):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', args.label):
         raise ValueError('Use a simple new experiment label')
     check(args.root)
-    dataset, task_ids = (development_subset(args.root, args.dev_count) if args.dataset == 'dev' else (CONFIG['dataset'], CONFIG['task_ids']))
+    dataset, task_ids = (development_subset(args.root, args.dev_count, distinct=args.dataset=='dev-mix')
+                         if args.dataset != 'course' else (CONFIG['dataset'], CONFIG['task_ids']))
     official = args.root / 'experiments/outputs' / args.label
     output = REPO / 'runs' / args.label
     if official.exists() or output.exists():
@@ -64,6 +65,11 @@ def evaluate(args):
         'limits': {k: getattr(args,k) for k in ('max_calls','max_tools','max_seconds','request_timeout','max_output_tokens')},
         'temperature': 0, 'thinking': False, 'observation_page_chars': 10000 if args.profile=='baseline' else 3500,
         'note': 'Official grading is separate. Client arrival latency; tool count counts Python cells and observation pages, not individual app API calls.'}
+    if args.profile == 'guarded':
+        summary['guard_counts'] = {k: sum(row[k] for row in rows) for k in
+                                   ('repeat_warnings', 'deferred_calls', 'submission_reviews', 'tool_errors')}
+        summary['note'] = ('Official grading is separate. Tools include reviews and deferred calls. '
+                           'Deferred attempts are not counted as execution errors. Reviews validate references only.')
     (output / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return summary
@@ -73,8 +79,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--label', required=True)
-    parser.add_argument('--profile', choices=('baseline', 'optimized', 'accuracy'), required=True)
-    parser.add_argument('--dataset', choices=('course', 'dev'), default='course')
+    parser.add_argument('--profile', choices=('baseline', 'optimized', 'accuracy', 'guarded'), required=True)
+    parser.add_argument('--dataset', choices=('course', 'dev', 'dev-mix'), default='course')
     parser.add_argument('--dev-count', type=int, default=2)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')

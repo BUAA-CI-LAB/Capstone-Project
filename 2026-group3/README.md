@@ -996,6 +996,10 @@ world.execute执行，完成状态与官方评分分别记录。固定五题由�
 建议增加任务预算；先在与课程五题不重叠的dev子集验证，再按固定配置独立评测。167项本地测试通过。
 完整命令见[成功率优先运行说明](docs/APPWORLD_ACCURACY.md)。
 
+## Step23 AppWorld 复测
+
+在 Step22 基础上增加 guarded 模式和独立的开发集、正式集运行入口。沿用原准确率版预算，记录循环提醒、暂缓动作及提交复核。详见[运行与结果回传](docs/APPWORLD_GUARDED.md)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

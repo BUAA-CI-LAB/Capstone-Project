@@ -11,11 +11,11 @@ from harness.coding_tools import REPO
 
 TASK_FIELDS = ('task_id','run_id','profile','status','completed_api','official_score','latency_s','llm_calls',
                'tokenize_calls','tool_calls','execute_calls','tool_errors','total_tokens','model_request_metrics',
-               'truncated_requests','request_errors','metrics_sampler','trace')
+               'truncated_requests','request_errors','metrics_sampler','trace','repeat_warnings','deferred_calls','submission_reviews')
 EVENT_FIELDS = ('kind','run_id','utc','monotonic_s','step','status','name','origin','tool_number',
                 'latency_s','timeout_s','max_output_tokens','request_id','finish_reason','usage','ttft_s','ttft_content_s',
                 'ttft_tool_s','tpot_s','itl_chunk_s','output_tokens','meaningful_chunks','output_tok_per_s','prompt_tokens',
-                'max_model_len','output_reserve','phase','kept_rounds','retained_observations','http_status','streaming')
+                'max_model_len','output_reserve','phase','kept_rounds','retained_observations','http_status','streaming','period')
 
 
 def export(root, label, target, repo=REPO):
@@ -26,7 +26,7 @@ def export(root, label, target, repo=REPO):
     task_ids=summary.get('task_ids', CONFIG['task_ids'])
     if dataset==CONFIG['dataset']:
         if task_ids!=CONFIG['task_ids']: raise ValueError('Unexpected course task list')
-    elif re.fullmatch(r'capstone_group3_dev[1-9][0-9]*',dataset):
+    elif re.fullmatch(r'capstone_group3_dev(?:mix)?[1-9][0-9]*',dataset):
         registered=(root/'data/datasets'/(dataset+'.txt')).read_text(encoding='utf-8').splitlines()
         if registered!=task_ids or set(task_ids)&set(CONFIG['task_ids']): raise ValueError('Unexpected development task list')
     else:
