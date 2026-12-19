@@ -1,0 +1,238 @@
+"""Own Harness: streamed model calls and stateful AppWorld execution, separate from grading."""
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import sys
+import threading
+import time
+
+from .client import ModelError
+from .coding_tools import REPO, schema
+from .stream_client import StreamModelClient
+from .service_sampling import MetricsSampler
+
+
+TOOLS = [schema('execute_python', 'Execute one Python cell in the stateful AppWorld environment. Print only relevant results.',
+                {'code': {'type': 'string'}}),
+         schema('read_observation', 'Read a previous Python cell output by its observation_id and character offset.',
+                {'observation_id': {'type': 'integer', 'minimum': 1}, 'offset': {'type': 'integer', 'minimum': 0}})]
+
+SYSTEM = '''You solve the current supervisor's task inside the official AppWorld simulated apps.
+Use execute_python to run small Python cells. Variables persist across cells; inspect results before changes.
+Discover apps with print(apis.api_docs.show_app_descriptions()). Discover an app's APIs with
+print(apis.api_docs.show_api_descriptions(app_name='...')). Inspect parameters with
+print(apis.api_docs.show_api_doc(app_name='...', api_name='...')). Use direct apis.app.api_name(...) calls.
+These are documented discovery methods; choose the relevant apps and calls yourself. No task-specific solutions are supplied.
+For authentication, use the simulated supervisor APIs to obtain the necessary account data and store credentials in Python variables.
+Do not print passwords or tokens; keep them in variables. Query the API docs before using unfamiliar endpoints or response keys.
+Account for pagination, relevant time ranges and user identity. Use the simulated time from datetime.now().
+Files and contacts in tasks refer to simulated apps. Use their APIs, never the host filesystem or external network.
+Only ordinary in-memory Python computation and documented app APIs are allowed. No OS, shell, internal objects, grading or reference data.
+Use print() to return compact listings, counts, selected fields and error information. Long results may be paginated;
+read_observation can retrieve exact remaining output from previous cells. Full results are retained locally.
+Plan briefly, solve autonomously and verify changes through actual APIs. Avoid repeating a write merely because an old message was omitted.
+When done, use the real apis.supervisor.complete_task() API from execute_python. For an answer-seeking task,
+provide the requested value via answer=... using the expected type. If unable to solve, report limitations accurately.
+Do not claim completion in chat instead of using the API. The Harness checks actual task completion and an independent official grader runs later.'''
+
+
+class WorldProcess:
+    def __init__(self, root, experiment, task_id, trace, max_tools):
+        self.lines = queue.Queue()
+        self.log = (trace.root / 'worker.stderr.log').open('w', encoding='utf-8')
+        env = {k: v for k, v in os.environ.items() if not any(s in k.upper() for s in ('TOKEN', 'API_KEY', 'PASSWORD', 'SECRET'))}
+        env.update(APPWORLD_ROOT=str(root), PYTHONIOENCODING='utf-8')
+        command = [sys.executable, str(REPO / 'harness/appworld_worker.py'), '--root', str(root),
+                   '--experiment', experiment, '--task-id', task_id, '--max-interactions', str(max_tools)]
+        try:
+            self.process = subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=self.log, text=True, encoding='utf-8', bufsize=1)
+        except BaseException:
+            self.log.close()
+            raise
+        def receive():
+            try:
+                for line in self.process.stdout:
+                    self.lines.put(line)
+            finally:
+                self.lines.put(None)
+        self.reader = threading.Thread(target=receive, daemon=True)
+        self.reader.start()
+
+    def receive(self, timeout):
+        try:
+            line = self.lines.get(timeout=timeout)
+        except queue.Empty as exc:
+            raise TimeoutError('AppWorld worker response timed out') from exc
+        if line is None:
+            raise RuntimeError('AppWorld worker exited; inspect worker.stderr.log')
+        body = json.loads(line)
+        if body.get('status') == 'worker_error':
+            raise RuntimeError('AppWorld worker failed: ' + body.get('error_type', 'unknown'))
+        return body
+
+    def execute(self, code, timeout):
+        self.process.stdin.write(json.dumps({'action': 'execute', 'code': code}, ensure_ascii=False) + '\n')
+        self.process.stdin.flush()
+        return self.receive(timeout)
+
+    def close(self):
+        try:
+            if self.process.poll() is None:
+                try:
+                    self.process.stdin.write('{"action":"close"}\n'); self.process.stdin.flush()
+                    self.process.wait(timeout=15)
+                except (OSError, subprocess.TimeoutExpired):
+                    self.process.kill(); self.process.wait(timeout=5)
+        finally:
+            self.process.stdin.close(); self.process.stdout.close()
+            self.log.close()
+
+
+class ObservationStore:
+    def __init__(self, trace, profile):
+        self.trace = trace
+        self.limit = 10000 if profile == 'baseline' else 3500
+        self.outputs = {}
+
+    def add(self, output):
+        index = len(self.outputs) + 1
+        self.outputs[index] = output
+        self.trace.save_json(f'observation-{index:03d}.json', {'observation_id': index, 'output': output})
+        return self.read(index, 0)
+
+    def read(self, index, offset):
+        if type(index) is not int or index not in self.outputs or type(offset) is not int or offset < 0:
+            raise ValueError('Invalid observation ID or offset')
+        source = self.outputs[index]
+        text = source[offset:offset + self.limit]
+        end = offset + len(text)
+        return {'observation_id': index, 'offset': offset, 'text': text, 'total_chars': len(source),
+                'next_offset': end if end < len(source) else None}
+
+    def index(self):
+        return [{'observation_id': i, 'total_chars': len(s)} for i, s in self.outputs.items()]
+
+
+def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, client_factory=StreamModelClient):
+    started = time.monotonic()
+    client = client_factory(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
+    client.context_preflight = True
+    store = ObservationStore(trace, args.profile)
+    result = {'task_id': task_id, 'run_id': trace.run_id, 'profile': args.profile, 'status': 'error',
+              'completed_api': False, 'official_score': None}
+    worker = sampler = None
+    tool_calls = executions = tool_errors = 0
+    def remaining():
+        seconds = args.max_seconds - (time.monotonic() - started)
+        if seconds <= 0:
+            raise TimeoutError('task time budget exhausted')
+        return seconds
+    try:
+        trace.save_json('manifest.json', {'source_commit': source_commit, 'task_id': task_id, 'model': args.model,
+                         'base_url': args.base_url, 'profile': args.profile, 'experiment': args.label,
+                         'observation_page_chars': store.limit, 'temperature': 0, 'thinking': False,
+                         'limits': {k: getattr(args, k) for k in ('max_calls', 'max_tools', 'max_seconds', 'request_timeout', 'max_output_tokens')}})
+        worker = worker_factory(args.root, args.label, task_id, trace, args.max_tools)
+        ready = worker.receive(min(remaining(), 180))
+        if ready.get('status') != 'ready':
+            raise RuntimeError('AppWorld initialization failed')
+        task = ready['task']
+        trace.save_json('task-input.json', task)
+        client.snapshot_metrics('before')
+        sampler = MetricsSampler(client, trace.root / 'metrics'); sampler.start()
+        rounds = []
+        empty_replies = 0
+        result.update(status='budget_exhausted', stop_reason='model/tool call budget exhausted')
+        while client.calls < args.max_calls and tool_calls < args.max_tools:
+            keep = min(6, len(rounds))
+            while True:
+                prompt = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': json.dumps({
+                    'task': task, 'state': {'remaining_model_calls': args.max_calls - client.calls,
+                    'remaining_tool_calls': args.max_tools - tool_calls, 'observations': store.index(),
+                    'older_rounds_omitted': len(rounds) - keep, 'python_variables_persist': True}}, ensure_ascii=False)}]
+                if keep:
+                    prompt.extend(message for group in rounds[-keep:] for message in group)
+                client.timeout = min(args.request_timeout, remaining())
+                try:
+                    response = client.chat(prompt, tools=TOOLS, tool_choice='auto', max_tokens=args.max_output_tokens)
+                    break
+                except ModelError as exc:
+                    if 'context_token_limit:' in str(exc) and keep:
+                        keep -= 1
+                        trace.event('context_compaction', kept_rounds=keep, retained_observations=len(store.outputs))
+                        continue
+                    raise
+            choice = response['choices'][0]; message = choice['message']
+            calls = message.get('tool_calls') or []
+            if choice.get('finish_reason') == 'length':
+                trace.event('truncated_generation', step=client.calls, tools_not_executed=True)
+                rounds.append([{'role': 'user', 'content': 'Truncated response. No code executed. Send one shorter complete tool call.'}]); continue
+            if not calls:
+                empty_replies += 1
+                trace.event('no_tool_reply', step=client.calls, empty=not bool(message.get('content')))
+                if empty_replies >= 3:
+                    result.update(status='incomplete', stop_reason='three consecutive replies without a tool call'); break
+                rounds.append([{'role': 'user', 'content': 'Task completion API has not been confirmed. Continue with a valid execute_python or read_observation tool call.'}]); continue
+            empty_replies = 0
+            group = [message]
+            if len(calls) + tool_calls > args.max_tools:
+                break
+            for call in calls:
+                remaining(); tool_calls += 1
+                name = call['function']['name']; tool_start = time.monotonic()
+                args_json = call['function']['arguments']
+                trace.event('tool_start', name=name, arguments_json=args_json, origin='model', tool_number=tool_calls)
+                status = 'ok'
+                try:
+                    arguments = json.loads(args_json)
+                    if name == 'execute_python' and isinstance(arguments, dict) and set(arguments) == {'code'} and isinstance(arguments['code'], str):
+                        executions += 1
+                        raw = worker.execute(arguments['code'], min(remaining(), 130))
+                        status = raw['status']
+                        observation = {'status': status, **store.add(raw['output']), 'completed': raw['completed']}
+                        result['completed_api'] = raw['completed']
+                    elif name == 'read_observation' and isinstance(arguments, dict) and set(arguments) == {'observation_id', 'offset'}:
+                        observation = store.read(arguments['observation_id'], arguments['offset'])
+                    else:
+                        raise ValueError('Unknown tool or malformed arguments')
+                except (ValueError, TypeError, KeyError) as exc:
+                    status = 'error'; observation = {'error': str(exc)}
+                except (TimeoutError, RuntimeError, OSError) as exc:
+                    trace.event('tool', name=name, status='error', result={'error_type': type(exc).__name__},
+                                latency_s=time.monotonic() - tool_start, tool_number=tool_calls)
+                    tool_errors += 1
+                    raise
+                tool_errors += int(status != 'ok')
+                trace.event('tool', name=name, status=status, result=observation, latency_s=time.monotonic() - tool_start,
+                            origin='model', tool_number=tool_calls)
+                group.append({'role': 'tool', 'tool_call_id': call['id'], 'content': json.dumps(observation, ensure_ascii=False)})
+                print(f'{task_id}: request {client.calls}, tool {tool_calls} {name}, {status}', flush=True)
+                if result['completed_api']:
+                    break
+            rounds.append(group)
+            if result['completed_api']:
+                result['status'] = 'model_completed'; result.pop('stop_reason', None); break
+    except KeyboardInterrupt:
+        result.update(status='interrupted', stop_reason='user_interrupted')
+    except Exception as exc:
+        result.update(status='timeout' if isinstance(exc, TimeoutError) else 'error',
+                      stop_reason=f'{type(exc).__name__}: {exc}')
+    finally:
+        if sampler:
+            result['metrics_sampler'] = sampler.stop()
+        if worker:
+            try: worker.close()
+            except Exception as exc:
+                trace.event('worker_close_error', error_type=type(exc).__name__)
+                result.update(status='error', stop_reason='AppWorld worker close failed')
+        client.snapshot_metrics('after')
+        result.update(latency_s=time.monotonic()-started, llm_calls=client.calls, tokenize_calls=client.tokenize_calls,
+                      tool_calls=tool_calls, execute_calls=executions, tool_errors=tool_errors,
+                      total_tokens=client.total_tokens(), model_request_metrics=client.timings,
+                      truncated_requests=sum(e['kind']=='truncated_generation' for e in trace.events),
+                      request_errors=sum(e['kind']=='llm_error' for e in trace.events))
+        trace.summary(result)
+    return result

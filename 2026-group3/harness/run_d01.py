@@ -133,6 +133,8 @@ def prepare_git():
         raise ValueError('product有未提交内容；先保留并处理，不覆盖用户改动')
     git('add', '--', 'harness', 'tasks', 'docs', 'tests', 'dev-log', 'README.md', '.gitignore',
         'requirements-browser.txt', 'requirements-office.txt', 'config', 'evaluation', 'serving/observed_deployment.json')
+    if (REPO / 'requirements-appworld.txt').exists():
+        git('add', '--', 'requirements-appworld.txt')
     if git('diff', '--cached', '--quiet', check=False).returncode == 1:
         return commit('chore: record harness and acceptance before Agent run')
     return git('rev-parse', 'HEAD').stdout.strip()

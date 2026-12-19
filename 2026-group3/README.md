@@ -982,6 +982,14 @@ Agent结束后由操作员独立调用课程judge.py。不得复用已执行目�
 在原预算内继续调用工具，并记录恢复来源及规划截断。156项本地测试通过。
 下一次使用新目录odyssey-optimized-r2，命令见[复测说明](docs/ODYSSEY_PLANNER_RECOVERY.md)。
 
+## Step21：AppWorld五题接入
+
+Odyssey最终优化r2已官方5/5通过。AppWorld接入采用官方0.1.3.post1独立CPU环境，
+复用本组流式推理客户端、预算、Trace与服务Metrics采样。模型生成Python交给官方
+world.execute执行，完成状态与官方评分分别记录。固定五题由操作员独立判定。
+两种配置比较工具观察分页上限10000/3500字符。164项本地测试通过，真实环境待DGX冒烟。
+完整命令见[AppWorld运行说明](docs/APPWORLD_QUICKSTART.md)，修改见dev-log/2026-12-19-appworld-adapter.md。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)
