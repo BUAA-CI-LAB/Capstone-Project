@@ -12,6 +12,7 @@ from .client import ModelError
 from .coding_tools import REPO, schema
 from .stream_client import StreamModelClient
 from .service_sampling import MetricsSampler
+from .appworld_memory import MEMORY_TOOLS, ACCURACY_SYSTEM, ExecutionMemory
 
 
 TOOLS = [schema('execute_python', 'Execute one Python cell in the stateful AppWorld environment. Print only relevant results.',
@@ -121,6 +122,8 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
     client = client_factory(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
     client.context_preflight = True
     store = ObservationStore(trace, args.profile)
+    accuracy = args.profile == 'accuracy'
+    memory = ExecutionMemory(store, trace) if accuracy else None
     result = {'task_id': task_id, 'run_id': trace.run_id, 'profile': args.profile, 'status': 'error',
               'completed_api': False, 'official_score': None}
     worker = sampler = None
@@ -144,25 +147,33 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
         client.snapshot_metrics('before')
         sampler = MetricsSampler(client, trace.root / 'metrics'); sampler.start()
         rounds = []
+        system = SYSTEM + ACCURACY_SYSTEM if accuracy else SYSTEM
+        declarations = TOOLS + MEMORY_TOOLS if accuracy else TOOLS
         empty_replies = 0
         result.update(status='budget_exhausted', stop_reason='model/tool call budget exhausted')
         while client.calls < args.max_calls and tool_calls < args.max_tools:
             keep = min(6, len(rounds))
+            memory_level = 0
             while True:
-                prompt = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': json.dumps({
-                    'task': task, 'state': {'remaining_model_calls': args.max_calls - client.calls,
+                state = {'remaining_model_calls': args.max_calls - client.calls,
                     'remaining_tool_calls': args.max_tools - tool_calls, 'observations': store.index(),
-                    'older_rounds_omitted': len(rounds) - keep, 'python_variables_persist': True}}, ensure_ascii=False)}]
+                    'older_rounds_omitted': len(rounds) - keep, 'python_variables_persist': True}
+                if memory:
+                    state.update(memory.state(memory_level))
+                prompt = [{'role': 'system', 'content': system}, {'role': 'user', 'content': json.dumps({'task':task,'state':state},ensure_ascii=False)}]
                 if keep:
                     prompt.extend(message for group in rounds[-keep:] for message in group)
                 client.timeout = min(args.request_timeout, remaining())
                 try:
-                    response = client.chat(prompt, tools=TOOLS, tool_choice='auto', max_tokens=args.max_output_tokens)
+                    response = client.chat(prompt, tools=declarations, tool_choice='auto', max_tokens=args.max_output_tokens)
                     break
                 except ModelError as exc:
-                    if 'context_token_limit:' in str(exc) and keep:
-                        keep -= 1
-                        trace.event('context_compaction', kept_rounds=keep, retained_observations=len(store.outputs))
+                    if 'context_token_limit:' in str(exc) and (keep or (memory and memory_level < 3)):
+                        if keep:
+                            keep -= 1
+                        else:
+                            memory_level += 1
+                        trace.event('context_compaction', kept_rounds=keep, retained_observations=len(store.outputs), memory_level=memory_level)
                         continue
                     raise
             choice = response['choices'][0]; message = choice['message']
@@ -194,8 +205,14 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                         status = raw['status']
                         observation = {'status': status, **store.add(raw['output']), 'completed': raw['completed']}
                         result['completed_api'] = raw['completed']
+                        if memory:
+                            memory.record(arguments['code'], status, observation)
                     elif name == 'read_observation' and isinstance(arguments, dict) and set(arguments) == {'observation_id', 'offset'}:
                         observation = store.read(arguments['observation_id'], arguments['offset'])
+                    elif memory and name == 'search_observations' and isinstance(arguments, dict) and set(arguments) == {'query'}:
+                        observation = memory.search(arguments['query'])
+                    elif memory and name == 'remember_progress' and isinstance(arguments, dict) and set(arguments) == {'notes'}:
+                        observation = memory.remember(arguments['notes'])
                     else:
                         raise ValueError('Unknown tool or malformed arguments')
                 except (ValueError, TypeError, KeyError) as exc:

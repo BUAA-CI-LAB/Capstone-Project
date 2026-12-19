@@ -39,6 +39,29 @@ def check(root):
             'task_ids': ids, 'split_membership': found, 'dev_smoke_task_id': membership['dev'][0]}
 
 
+def development_subset(root, count=2):
+    """Choose a reproducible dev-only calibration subset disjoint from course tasks."""
+    from appworld import load_task_ids
+    if type(count) is not int or count < 1:
+        raise ValueError('Development count must be positive')
+    eligible = [task for task in load_task_ids('dev') if task not in CONFIG['task_ids']]
+    ids = eligible[:count]
+    if len(ids) != count:
+        raise ValueError('Not enough independent development tasks')
+    dataset = f'capstone_group3_dev{count}'
+    path = root / 'data/datasets' / (dataset + '.txt')
+    expected = '\n'.join(ids) + '\n'
+    if path.exists():
+        if path.read_text(encoding='utf-8').splitlines() != ids:
+            raise ValueError('Existing development dataset list differs')
+    else:
+        with path.open('x', encoding='utf-8') as stream:
+            stream.write(expected)
+    if load_task_ids(dataset) != ids:
+        raise ValueError('Development list differs from official reader')
+    return dataset, ids
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)

@@ -22,14 +22,23 @@ def export(root, label, target, repo=REPO):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}',label): raise ValueError('Invalid label')
     run=repo/'runs'/label
     summary=json.loads((run/'summary.json').read_text(encoding='utf-8'))
-    judge=root/'experiments/outputs'/label/'evaluations'/(CONFIG['dataset']+'.json')
+    dataset=summary.get('dataset', CONFIG['dataset'])
+    task_ids=summary.get('task_ids', CONFIG['task_ids'])
+    if dataset==CONFIG['dataset']:
+        if task_ids!=CONFIG['task_ids']: raise ValueError('Unexpected course task list')
+    elif re.fullmatch(r'capstone_group3_dev[1-9][0-9]*',dataset):
+        registered=(root/'data/datasets'/(dataset+'.txt')).read_text(encoding='utf-8').splitlines()
+        if registered!=task_ids or set(task_ids)&set(CONFIG['task_ids']): raise ValueError('Unexpected development task list')
+    else:
+        raise ValueError('Unknown evaluation dataset')
+    judge=root/'experiments/outputs'/label/'evaluations'/(dataset+'.json')
     # Only success booleans and aggregate metrics are extracted. Detailed
     # evaluation conditions, stack traces and task database state stay local.
     official=json.loads(judge.read_text(encoding='utf-8'))
     individual=official['individual']
-    if set(individual)!=set(CONFIG['task_ids']): raise ValueError('Official grade task set differs')
+    if set(individual)!=set(task_ids): raise ValueError('Official grade task set differs')
     grades=[]
-    for task in CONFIG['task_ids']:
+    for task in task_ids:
         value=individual[task].get('success',individual[task].get('passes_fully'))
         if type(value) is not bool: raise ValueError('Missing official success flag for '+task)
         grades.append({'task_id':task,'passed':value})

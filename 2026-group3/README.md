@@ -990,6 +990,12 @@ world.execute执行，完成状态与官方评分分别记录。固定五题由�
 两种配置比较工具观察分页上限10000/3500字符。164项本地测试通过，真实环境待DGX冒烟。
 完整命令见[AppWorld运行说明](docs/APPWORLD_QUICKSTART.md)，修改见dev-log/2026-12-19-appworld-adapter.md。
 
+## Step22：AppWorld成功率优先
+
+基线与分页优化均为2/5。新增独立accuracy配置，使用持久执行记录、工作笔记及真实观察检索，
+建议增加任务预算；先在与课程五题不重叠的dev子集验证，再按固定配置独立评测。167项本地测试通过。
+完整命令见[成功率优先运行说明](docs/APPWORLD_ACCURACY.md)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

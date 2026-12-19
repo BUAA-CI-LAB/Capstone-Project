@@ -9,7 +9,7 @@ import re
 import shutil
 import time
 
-from evaluation.prepare_appworld import CONFIG, check
+from evaluation.prepare_appworld import CONFIG, check, development_subset
 from .appworld_agent import run_task
 from .coding_tools import REPO
 from .run_d01 import prepare_git
@@ -21,6 +21,7 @@ def evaluate(args):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', args.label):
         raise ValueError('Use a simple new experiment label')
     check(args.root)
+    dataset, task_ids = (development_subset(args.root, args.dev_count) if args.dataset == 'dev' else (CONFIG['dataset'], CONFIG['task_ids']))
     official = args.root / 'experiments/outputs' / args.label
     output = REPO / 'runs' / args.label
     if official.exists() or output.exists():
@@ -33,7 +34,7 @@ def evaluate(args):
     shutil.copytree(REPO / 'harness', output / 'source/harness', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     started, start_utc = time.monotonic(), utc_now()
     rows = []
-    for task_id in CONFIG['task_ids']:
+    for task_id in task_ids:
         trace = Trace(output / 'agent/traces' / task_id)
         print('Trace:', trace.root, flush=True)
         row = run_task(args, task_id, trace, source_commit)
@@ -48,7 +49,7 @@ def evaluate(args):
     requests = [r for row in rows for r in row['model_request_metrics']]
     counts = [r['output_tokens'] for r in requests]
     totals = [row['total_tokens'] for row in rows]
-    summary = {'dataset': CONFIG['dataset'], 'task_ids': CONFIG['task_ids'], 'label': args.label,
+    summary = {'dataset': dataset, 'task_ids': task_ids, 'label': args.label,
         'profile': args.profile, 'source_commit': source_commit, 'model': args.model, 'base_url': args.base_url,
         'appworld_version': version('appworld'), 'python': os.sys.version.split()[0],
         'started_utc': start_utc, 'ended_utc': utc_now(), 'wall_s': elapsed,
@@ -72,7 +73,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--label', required=True)
-    parser.add_argument('--profile', choices=('baseline', 'optimized'), required=True)
+    parser.add_argument('--profile', choices=('baseline', 'optimized', 'accuracy'), required=True)
+    parser.add_argument('--dataset', choices=('course', 'dev'), default='course')
+    parser.add_argument('--dev-count', type=int, default=2)
     parser.add_argument('--base-url', default='http://127.0.0.1:8103/v1')
     parser.add_argument('--model', default='group3-desktop-fp8')
     parser.add_argument('--max-calls', type=int, default=24)
@@ -81,10 +84,10 @@ def main():
     parser.add_argument('--request-timeout', type=float, default=600)
     parser.add_argument('--max-output-tokens', type=int, default=2048)
     args = parser.parse_args(); args.root = args.root.resolve()
-    if min(args.max_calls,args.max_tools,args.max_seconds,args.request_timeout,args.max_output_tokens) <= 0:
+    if min(args.max_calls,args.max_tools,args.max_seconds,args.request_timeout,args.max_output_tokens,args.dev_count) <= 0:
         parser.error('Budgets must be positive')
     summary = evaluate(args)
-    return 0 if summary['tasks_attempted'] == len(CONFIG['task_ids']) else 1
+    return 0 if summary['tasks_attempted'] == len(summary['task_ids']) else 1
 
 
 if __name__ == '__main__':
