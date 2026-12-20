@@ -116,6 +116,19 @@ class StreamingTests(unittest.TestCase):
             response = self.client.chat([])
         self.assertEqual(response['choices'][0]['finish_reason'], 'length')
 
+    def test_partial_tool_header_on_length_is_discarded_only_when_enabled(self):
+        cut=[delta({'tool_calls':[{'index':0,'function':{'arguments':'partial'}}]},'length')]
+        with self.opening(cut), self.assertRaisesRegex(ModelError,'incomplete_streamed_tool_call'):
+            self.client.chat([])
+        self.client.discard_cut_tools=True
+        with self.opening(cut):
+            choice=self.client.chat([])['choices'][0]
+        self.assertEqual(choice['finish_reason'],'length')
+        self.assertNotIn('tool_calls',choice['message'])
+        self.assertIn(b'partial',(self.trace.root/'llm-002.response.sse').read_bytes())
+        with self.opening(cut,done=False), self.assertRaisesRegex(ModelError,'incomplete_stream'):
+            self.client.chat([])
+
     def test_single_arrival_cannot_claim_zero_decode_time_per_token(self):
         events = [delta({'content': 'buffered full output'}, 'stop'),
                   {'choices': [], 'usage': {'prompt_tokens': 10, 'completion_tokens': 4, 'total_tokens': 14}}]

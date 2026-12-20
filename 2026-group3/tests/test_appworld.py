@@ -41,7 +41,7 @@ class AppWorldTests(unittest.TestCase):
             self.assertEqual(''.join(parts),data)
             self.assertEqual(json.loads((trace.root/'observation-001.json').read_text())['output'],data)
 
-    def run_mock(self, responses, outputs, profile='optimized', max_calls=8):
+    def run_mock(self, responses, outputs, profile='optimized', max_calls=8, max_seconds=30):
         trace=Trace(self.root/'traces'); sent=[]; prompts=[]
         class Worker:
             def __init__(self,*args): pass
@@ -54,7 +54,7 @@ class AppWorldTests(unittest.TestCase):
             def total_tokens(self): return self.calls*10
             def snapshot_metrics(self,phase): pass
         args=SimpleNamespace(root=self.root,label='fixture',profile=profile,model='fixture',base_url='http://fixture/v1',
-                             max_calls=max_calls,max_tools=max_calls+5,max_seconds=30,request_timeout=10,max_output_tokens=256)
+                             max_calls=max_calls,max_tools=max_calls+5,max_seconds=max_seconds,request_timeout=10,max_output_tokens=256)
         with patch('harness.appworld_agent.MetricsSampler') as sampler,redirect_stdout(io.StringIO()):
             sampler.return_value.stop.return_value={'stopped':True}
             row=run_task(args,'fixture',trace,'commit',worker_factory=Worker,client_factory=Client)
@@ -236,11 +236,97 @@ class AppWorldTests(unittest.TestCase):
             self.assertEqual(row['status'],'model_completed')
             self.assertNotIn('deferred_calls',row)
 
+    def combined(self, ids, code='apis.supervisor.complete_task(answer=answer)'):
+        return self.response('review_and_submit',{'code':code, 'evidence_ids':ids,
+                             'checklist':'Compared computed result with the requested count and scope.'})
+
+    def test_adaptive_last_request_can_review_and_submit_real_cell(self):
+        calls=[self.response(args={'code':'answer=4; print(answer)'}),self.combined([1])]
+        row,sent,trace=self.run_mock(calls,[self.cell('4'),self.cell('done',True)],profile='adaptive',max_calls=2)
+        self.assertEqual(row['status'],'model_completed')
+        self.assertEqual(sent[-1],'apis.supervisor.complete_task(answer=answer)')
+        self.assertEqual((row['submission_reviews'],row['combined_submissions'],row['execute_calls']),(1,1,2))
+        self.assertEqual((row['llm_calls'],row['tool_calls']),(2,2))
+        self.assertIsNone(row['official_score'])
+        state=json.loads(self.prompts[-1][1]['content'])['state']['budget_plan']
+        self.assertEqual((state['turns_available_at_most'],state['last_cell_id']),(1,1))
+
+    def test_adaptive_rejects_mixed_side_effects_and_missing_evidence(self):
+        calls=[self.response(),self.combined([99]),self.combined([1],'apis.demo.change(); apis.supervisor.complete_task()'),
+               self.combined([1],'apis.supervisor.complete_task(answer=apis.demo.change())'),
+               self.combined([1],'print(5)'),self.combined([1])]
+        row,sent,_=self.run_mock(calls,[self.cell('1'),self.cell('done',True)],profile='adaptive',max_calls=6)
+        self.assertEqual(row['tool_errors'],4)
+        self.assertEqual(sent,['print(1)','apis.supervisor.complete_task(answer=answer)'])
+        self.assertEqual(row['submission_reviews'],1)
+
+    def test_adaptive_no_completion_on_valid_review_alone(self):
+        row,sent,_=self.run_mock([self.response(),self.combined([1])],
+                  [self.cell('1'),self.cell('bad answer',status='execution_error')],profile='adaptive',max_calls=2)
+        self.assertEqual(row['status'],'budget_exhausted')
+        self.assertFalse(row['completed_api'])
+        self.assertEqual(row['tool_errors'],1)
+        self.assertEqual(row['combined_submissions'],1)
+
+    def test_adaptive_never_replays_a_truncated_submission(self):
+        cut=self.combined([1],'apis.supervisor.complete_task(answer=999)')
+        cut['choices'][0]['finish_reason']='length'
+        calls=[self.response(),cut,self.combined([1])]
+        row,sent,_=self.run_mock(calls,[self.cell('1'),self.cell('done',True)],profile='adaptive',max_calls=3)
+        self.assertEqual((row['truncated_requests'],row['resumed_after_length'],row['combined_submissions']),(1,1,1))
+        self.assertNotIn('999',str(sent))
+        self.assertNotIn('999',str(self.prompts[-1]))
+        self.assertEqual(row['submission_reviews'],1)
+
+    def test_adaptive_early_cut_activates_recovery_without_extra_budget(self):
+        from harness.appworld_adaptive import BudgetPlan
+        trace=Trace(self.root/'budgets')
+        plan=BudgetPlan(trace)
+        plan.update(48,72,3600,1)
+        self.assertFalse(plan.active)
+        plan.cut()
+        plan.update(47,72,3100,2)
+        self.assertTrue(plan.active)
+        self.assertEqual(trace.events[-1]['status'],'length')
+        plan.progress('read_observation','ok',2)
+        plan.progress('execute_python','execution_error',3)
+        self.assertTrue(plan.recovering)
+        plan.progress('execute_python','ok',4)
+        self.assertFalse(plan.recovering)
+        self.assertEqual(trace.events[-1]['kind'],'resume_after_length')
+
+    def test_adaptive_time_or_calls_activate_once(self):
+        from harness.appworld_adaptive import BudgetPlan
+        for calls,tools,seconds in [(12,64,1000),(22,12,1000),(28,42,299)]:
+            trace=Trace(self.root/'time')
+            plan=BudgetPlan(trace)
+            plan.update(calls,tools,seconds,1)
+            plan.update(1,1,10,2)
+            self.assertEqual(len(trace.events),1)
+            self.assertEqual(trace.events[0]['step'],1)
+
+    def test_adaptive_keeps_ordinary_review_and_submit(self):
+        calls=[self.response(),self.review([1]),self.submit()]
+        row,sent,_=self.run_mock(calls,[self.cell('1'),self.cell('done',True)],profile='adaptive',max_calls=3)
+        self.assertEqual(row['combined_submissions'],0)
+        self.assertTrue(row['completed_api'])
+
+    def test_adaptive_and_guarded_share_initial_prompt_with_normal_budget(self):
+        outputs=[self.cell('printed'),self.cell('done',True)]
+        # Force the early time budget above the phase threshold in both runs.
+        self.run_mock([self.response(),self.review([1]),self.submit()],list(outputs),profile='guarded',max_calls=48,max_seconds=3600)
+        before=self.prompts
+        row,_,_=self.run_mock([self.response(),self.review([1]),self.submit()],outputs,profile='adaptive',max_calls=48,max_seconds=3600)
+        self.assertEqual(self.prompts,before)
+        self.assertEqual(row['budget_phases'],0)
+
     def test_guard_batch_logs_grades_exports_and_refuses_overwrite(self):
         import tarfile
         from evaluation import run_guarded as runner
         repo=self.root/'repo'; root=self.root/'world'
-        for stage,dataset,size in [('dev','capstone_group3_devmix3',3),('course',prepare_appworld.CONFIG['dataset'],5)]:
+        for profile,stage,dataset,size in [('guarded','dev','capstone_group3_devmix3',3),
+                ('guarded','course',prepare_appworld.CONFIG['dataset'],5),('adaptive','dev','capstone_group3_devmix3',3),
+                ('adaptive','course',prepare_appworld.CONFIG['dataset'],5)]:
             calls=[]
             def command(cmd,log):
                 calls.append(cmd)
@@ -259,17 +345,19 @@ class AppWorldTests(unittest.TestCase):
                     summary=repo/'runs'/label/'summary.json'
                     summary.write_text(json.dumps({'dataset':dataset,'task_ids':ids}))
                     if stage=='dev':
-                        (root/'data/datasets').mkdir(parents=True)
+                        (root/'data/datasets').mkdir(parents=True,exist_ok=True)
                         (root/'data/datasets'/(dataset+'.txt')).write_text(chr(10).join(ids))
                     (grades/(dataset+'.json')).write_text(json.dumps({'aggregate':{},'individual':{i:{'success':False} for i in ids}}))
             with patch.object(runner,'REPO',repo),patch.object(runner,'logged',side_effect=command), \
                  patch.object(runner.shutil,'which',return_value='appworld'),patch.object(runner,'urlopen') as model,redirect_stdout(io.StringIO()):
                 model.return_value.__enter__.return_value.read.return_value='{"data":[{"id":"group3-desktop-fp8"}]}'
-                runner.batch(stage,root,'r1')
-                with self.assertRaises(FileExistsError): runner.batch(stage,root,'r1')
+                runner.batch(stage,root,'r1',profile)
+                with self.assertRaises(FileExistsError): runner.batch(stage,root,'r1',profile)
             self.assertEqual(len(calls),2)
             self.assertEqual(calls[1][3],dataset)
             label=calls[1][2]
+            self.assertEqual(calls[0][calls[0].index('--profile')+1],profile)
+            self.assertEqual(label,'appworld-'+profile+('-dev' if stage=='dev' else '')+'-r1')
             with tarfile.open(repo/(label+'-results.tar.gz')) as package:
                 self.assertIn('runs/'+label+'-export/official-results.json',package.getnames())
                 self.assertFalse(any('secret' in n for n in package.getnames()))

@@ -11,11 +11,13 @@ from harness.coding_tools import REPO
 
 TASK_FIELDS = ('task_id','run_id','profile','status','completed_api','official_score','latency_s','llm_calls',
                'tokenize_calls','tool_calls','execute_calls','tool_errors','total_tokens','model_request_metrics',
-               'truncated_requests','request_errors','metrics_sampler','trace','repeat_warnings','deferred_calls','submission_reviews')
+               'truncated_requests','request_errors','metrics_sampler','trace','repeat_warnings','deferred_calls','submission_reviews',
+               'budget_phases','resumed_after_length','combined_submissions')
 EVENT_FIELDS = ('kind','run_id','utc','monotonic_s','step','status','name','origin','tool_number',
                 'latency_s','timeout_s','max_output_tokens','request_id','finish_reason','usage','ttft_s','ttft_content_s',
                 'ttft_tool_s','tpot_s','itl_chunk_s','output_tokens','meaningful_chunks','output_tok_per_s','prompt_tokens',
-                'max_model_len','output_reserve','phase','kept_rounds','retained_observations','http_status','streaming','period')
+                'max_model_len','output_reserve','phase','kept_rounds','retained_observations','http_status','streaming','period',
+                'calls_left','tools_left')
 
 
 def export(root, label, target, repo=REPO):

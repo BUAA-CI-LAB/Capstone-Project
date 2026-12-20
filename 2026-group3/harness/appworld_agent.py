@@ -14,6 +14,7 @@ from .stream_client import StreamModelClient
 from .service_sampling import MetricsSampler
 from .appworld_memory import MEMORY_TOOLS, ACCURACY_SYSTEM, ExecutionMemory
 from .appworld_guard import ProgressGuard, GUIDANCE, REVIEW
+from .appworld_adaptive import BudgetPlan, FINAL_TOOL, LATE_GUIDANCE
 
 
 TOOLS = [schema('execute_python', 'Execute one Python cell in the stateful AppWorld environment. Print only relevant results.',
@@ -123,8 +124,11 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
     client = client_factory(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
     client.context_preflight = True
     store = ObservationStore(trace, args.profile)
-    guarded = args.profile == 'guarded'
-    accuracy = args.profile in ('accuracy', 'guarded')
+    plan = BudgetPlan(trace) if args.profile == 'adaptive' else None
+    if plan:
+        client.discard_cut_tools = True
+    guarded = args.profile in ('guarded', 'adaptive')
+    accuracy = guarded or args.profile == 'accuracy'
     memory = ExecutionMemory(store, trace) if accuracy else None
     guard = ProgressGuard(memory, trace) if guarded else None
     result = {'task_id': task_id, 'run_id': trace.run_id, 'profile': args.profile, 'status': 'error',
@@ -159,6 +163,11 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
         result.update(status='budget_exhausted', stop_reason='model/tool call budget exhausted')
         while client.calls < args.max_calls and tool_calls < args.max_tools:
             keep = min(1 if guard and guard.compact else 6, len(rounds))
+            if plan:
+                plan.update(args.max_calls-client.calls, args.max_tools-tool_calls, remaining(), client.calls+1)
+            late = plan is not None and plan.active
+            current_system = system + LATE_GUIDANCE if late else system
+            current_tools = declarations + [FINAL_TOOL] if late else declarations
             memory_level = 0
             while True:
                 state = {'remaining_model_calls': args.max_calls - client.calls,
@@ -166,16 +175,19 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                     'older_rounds_omitted': len(rounds) - keep, 'python_variables_persist': True}
                 if guard:
                     state.update(guard.state(memory_level))
-                    if state['remaining_model_calls'] <= 5:
+                    if late:
+                        state['budget_plan'] = plan.instruction(guard, state['remaining_model_calls'],
+                                                                state['remaining_tool_calls'], remaining())
+                    elif state['remaining_model_calls'] <= 5:
                         state['budget_reminder'] = 'Prioritize verification, review_submission and submission. Never fabricate unresolved results.'
                 elif memory:
                     state.update(memory.state(memory_level))
-                prompt = [{'role': 'system', 'content': system}, {'role': 'user', 'content': json.dumps({'task':task,'state':state},ensure_ascii=False)}]
+                prompt = [{'role': 'system', 'content': current_system}, {'role': 'user', 'content': json.dumps({'task':task,'state':state},ensure_ascii=False)}]
                 if keep:
                     prompt.extend(message for group in rounds[-keep:] for message in group)
                 client.timeout = min(args.request_timeout, remaining())
                 try:
-                    response = client.chat(prompt, tools=declarations, tool_choice='auto', max_tokens=args.max_output_tokens)
+                    response = client.chat(prompt, tools=current_tools, tool_choice='auto', max_tokens=args.max_output_tokens)
                     break
                 except ModelError as exc:
                     if 'context_token_limit:' in str(exc) and (keep or (memory and memory_level < 3)):
@@ -190,7 +202,8 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
             calls = message.get('tool_calls') or []
             if choice.get('finish_reason') == 'length':
                 trace.event('truncated_generation', step=client.calls, tools_not_executed=True)
-                rounds.append([{'role': 'user', 'content': 'Truncated response. No code executed. Send one shorter complete tool call.'}]); continue
+                reminder = plan.cut() if plan else 'Truncated response. No code executed. Send one shorter complete tool call.'
+                rounds.append([{'role': 'user', 'content': reminder}]); continue
             if not calls:
                 empty_replies += 1
                 trace.event('no_tool_reply', step=client.calls, empty=not bool(message.get('content')))
@@ -210,17 +223,27 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                 full_output = None
                 blocked = None
                 arguments = None
+                action = name
                 try:
                     arguments = json.loads(args_json)
+                    if plan and name == 'review_and_submit':
+                        arguments = plan.validate_final(arguments, guard)
+                        action = 'execute_python'
                     if guard:
-                        blocked = guard.check(name, arguments)
+                        blocked = guard.check(action, arguments)
+                        if late and blocked and blocked[0] == 'unreviewed':
+                            blocked = ('unreviewed', 'Nothing was submitted. If evidence is complete, call '
+                                       'review_and_submit with evidence_ids, checklist and standalone completion code. '
+                                       'Otherwise check the missing requirement first.')
                     if blocked:
                         status = 'deferred'
                         observation = guard.denied(*blocked, tool_calls)
                     elif guard and name == 'review_submission' and isinstance(arguments, dict) and set(arguments) == {'evidence_ids', 'checklist'}:
                         observation = guard.review_submission(**arguments)
-                    elif name == 'execute_python' and isinstance(arguments, dict) and set(arguments) == {'code'} and isinstance(arguments['code'], str):
+                    elif action == 'execute_python' and isinstance(arguments, dict) and set(arguments) == {'code'} and isinstance(arguments['code'], str):
                         executions += 1
+                        if name == 'review_and_submit':
+                            trace.event('combined_submission', step=client.calls, tool_number=tool_calls)
                         raw = worker.execute(arguments['code'], min(remaining(), 130))
                         full_output = raw['output']
                         status = raw['status']
@@ -247,7 +270,9 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                     raise
                 if guard and not blocked:
                     visible = full_output if full_output is not None else json.dumps(observation, sort_keys=True)
-                    guard.observe(name, arguments, status, visible, tool_calls)
+                    guard.observe(action, arguments, status, visible, tool_calls)
+                if plan:
+                    plan.progress(name, status, client.calls)
                 tool_errors += int(status not in ('ok', 'deferred'))
                 trace.event('tool', name=name, status=status, result=observation, latency_s=time.monotonic() - tool_start,
                             origin='model', tool_number=tool_calls)
@@ -275,6 +300,10 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                 trace.event('worker_close_error', error_type=type(exc).__name__)
                 result.update(status='error', stop_reason='AppWorld worker close failed')
         client.snapshot_metrics('after')
+        if plan:
+            result.update(budget_phases=sum(e['kind']=='budget_phase' for e in trace.events),
+                          resumed_after_length=sum(e['kind']=='resume_after_length' for e in trace.events),
+                          combined_submissions=sum(e['kind']=='combined_submission' for e in trace.events))
         if guard:
             result.update(repeat_warnings=sum(e['kind']=='repeat_detected' for e in trace.events),
                           deferred_calls=sum(e['kind']=='progress_guard' for e in trace.events),

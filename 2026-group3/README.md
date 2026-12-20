@@ -1000,6 +1000,10 @@ world.execute执行，完成状态与官方评分分别记录。固定五题由�
 
 在 Step22 基础上增加 guarded 模式和独立的开发集、正式集运行入口。沿用原准确率版预算，记录循环提醒、暂缓动作及提交复核。详见[运行与结果回传](docs/APPWORLD_GUARDED.md)。
 
+## Step24 AppWorld 预算管理与截断恢复
+
+在 Step23 工程上启用 `--profile adaptive`。常规阶段沿用 guarded，接近预算上限或发生截断时调整提示并允许一次请求完成证据复核和提交。详见[升级、开发集验证和正式复测](docs/APPWORLD_ADAPTIVE.md)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

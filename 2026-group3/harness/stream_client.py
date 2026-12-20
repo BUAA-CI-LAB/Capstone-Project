@@ -111,6 +111,10 @@ class StreamModelClient(ModelClient):
             elapsed = self.clock() - started
             if not done or not finish:
                 raise ModelError('incomplete_stream: missing DONE or finish_reason')
+            # Opt-in: a properly terminated length response may cut a tool
+            # header in half. Preserve raw SSE, but never dispatch its fragments.
+            if finish == 'length' and getattr(self, 'discard_cut_tools', False):
+                calls.clear()
             if calls and any(not call['id'] or not call['function']['name'] for call in calls.values()):
                 raise ModelError('incomplete_streamed_tool_call')
             message = {'role': 'assistant', 'content': text or None}

@@ -25,12 +25,14 @@ def logged(command, log):
             raise subprocess.CalledProcessError(process.returncode, command)
 
 
-def batch(stage, root, trial):
+def batch(stage, root, trial, profile='guarded'):
+    if profile not in ('guarded', 'adaptive'):
+        raise ValueError('Unknown AppWorld profile')
     if stage not in ('dev', 'course') or not re.fullmatch(r'r[1-9][0-9]{0,3}', trial):
         raise ValueError('Use dev or course, and a fresh trial such as r1 or r2')
     dev = stage == 'dev'
     dataset = 'capstone_group3_devmix3' if dev else CONFIG['dataset']
-    label = ('appworld-guarded-dev-' if dev else 'appworld-guarded-') + trial
+    label = f'appworld-{profile}-' + ('dev-' if dev else '') + trial
     run = REPO/'runs'/label
     target = REPO/'runs'/(label+'-export')
     archive = REPO/(label+'-results.tar.gz')
@@ -47,7 +49,7 @@ def batch(stage, root, trial):
     console.parent.mkdir(parents=True, exist_ok=True)
     with console.open('x', encoding='utf-8') as log:
         logged([sys.executable,'-u','-m','harness.eval_appworld','--root',str(root),'--label',label,
-                '--profile','guarded','--dataset','dev-mix' if dev else 'course','--dev-count','3',
+                '--profile',profile,'--dataset','dev-mix' if dev else 'course','--dev-count','3',
                 '--max-calls','48','--max-tools','72','--max-seconds','3600',
                 '--request-timeout','600','--max-output-tokens','2048'], log)
         summary = json.loads((run/'summary.json').read_text(encoding='utf-8'))
@@ -67,5 +69,6 @@ if __name__ == '__main__':
     parser.add_argument('stage', choices=('dev','course'))
     parser.add_argument('--root', type=Path, default=Path.home()/'appworld-capstone')
     parser.add_argument('--trial', default='r1')
+    parser.add_argument('--profile', choices=('guarded', 'adaptive'), default='guarded')
     args = parser.parse_args()
-    batch(args.stage, args.root.resolve(), args.trial)
+    batch(args.stage, args.root.resolve(), args.trial, args.profile)
