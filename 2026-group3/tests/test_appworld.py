@@ -45,7 +45,7 @@ class AppWorldTests(unittest.TestCase):
         trace=Trace(self.root/'traces'); sent=[]; prompts=[]
         class Worker:
             def __init__(self,*args): pass
-            def receive(self,timeout): return {'status':'ready','task':{'instruction':'Synthetic test','supervisor':{}}}
+            def receive(self,timeout): return {'status':'ready','task':{'instruction':'Synthetic test','supervisor':{}},'public_catalog':{'demo':['login','list_items']}}
             def execute(self,code,timeout): sent.append(code); return outputs.pop(0)
             def close(self): pass
         class Client:
@@ -319,6 +319,21 @@ class AppWorldTests(unittest.TestCase):
         row,_,_=self.run_mock([self.response(),self.review([1]),self.submit()],outputs,profile='adaptive',max_calls=48,max_seconds=3600)
         self.assertEqual(self.prompts,before)
         self.assertEqual(row['budget_phases'],0)
+
+    def test_documented_catalog_and_authentication_recovery(self):
+        requests=[self.response('list_available_apis',{'app':'demo'}),
+                  self.response(args={'code':"print(apis.api_docs.show_api_doc(app_name='demo',api_name='login'))"}),
+                  self.response(args={'code':'print(apis.demo.list_items())'}),
+                  self.response(args={'code':'print(apis.demo.list_items(access_token=token))'}),
+                  self.combined([3])]
+        row,sent,_=self.run_mock(requests,[self.cell('doc'),self.cell('Response status code is 401',status='execution_error'),
+                 self.cell('verified'),self.cell('done',True)],profile='documented',max_calls=5)
+        state=json.loads(self.prompts[3][1]['content'])['state']
+        self.assertEqual(state['api_document_observations'],{'demo.login':1})
+        self.assertIn('authentication',state['last_api_error']['hint'])
+        self.assertEqual(row['status'],'model_completed')
+        self.assertEqual(row['execute_calls'],4)
+        self.assertEqual(row['tool_errors'],1)
 
     def test_guard_batch_logs_grades_exports_and_refuses_overwrite(self):
         import tarfile

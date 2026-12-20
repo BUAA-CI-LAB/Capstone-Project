@@ -15,6 +15,7 @@ from .service_sampling import MetricsSampler
 from .appworld_memory import MEMORY_TOOLS, ACCURACY_SYSTEM, ExecutionMemory
 from .appworld_guard import ProgressGuard, GUIDANCE, REVIEW
 from .appworld_adaptive import BudgetPlan, FINAL_TOOL, LATE_GUIDANCE
+from .appworld_documented import PublicDocs, CATALOG, GUIDANCE as DOC_GUIDANCE
 
 
 TOOLS = [schema('execute_python', 'Execute one Python cell in the stateful AppWorld environment. Print only relevant results.',
@@ -124,10 +125,11 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
     client = client_factory(args.base_url, args.model, trace, os.environ.get('DESKTOP_API_KEY', 'EMPTY'))
     client.context_preflight = True
     store = ObservationStore(trace, args.profile)
-    plan = BudgetPlan(trace) if args.profile == 'adaptive' else None
+    documented = args.profile == 'documented'
+    plan = BudgetPlan(trace) if args.profile in ('adaptive','documented') else None
     if plan:
         client.discard_cut_tools = True
-    guarded = args.profile in ('guarded', 'adaptive')
+    guarded = args.profile in ('guarded', 'adaptive', 'documented')
     accuracy = guarded or args.profile == 'accuracy'
     memory = ExecutionMemory(store, trace) if accuracy else None
     guard = ProgressGuard(memory, trace) if guarded else None
@@ -150,6 +152,7 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
         if ready.get('status') != 'ready':
             raise RuntimeError('AppWorld initialization failed')
         task = ready['task']
+        docs = PublicDocs(ready['public_catalog']) if documented else None
         trace.save_json('task-input.json', task)
         client.snapshot_metrics('before')
         sampler = MetricsSampler(client, trace.root / 'metrics'); sampler.start()
@@ -159,6 +162,9 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
         if guard:
             system += GUIDANCE
             declarations = declarations + [REVIEW]
+        if docs:
+            system += DOC_GUIDANCE
+            declarations = declarations + [CATALOG]
         empty_replies = 0
         result.update(status='budget_exhausted', stop_reason='model/tool call budget exhausted')
         while client.calls < args.max_calls and tool_calls < args.max_tools:
@@ -182,6 +188,8 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                         state['budget_reminder'] = 'Prioritize verification, review_submission and submission. Never fabricate unresolved results.'
                 elif memory:
                     state.update(memory.state(memory_level))
+                if docs:
+                    state.update(docs.state(memory_level))
                 prompt = [{'role': 'system', 'content': current_system}, {'role': 'user', 'content': json.dumps({'task':task,'state':state},ensure_ascii=False)}]
                 if keep:
                     prompt.extend(message for group in rounds[-keep:] for message in group)
@@ -251,6 +259,10 @@ def run_task(args, task_id, trace, source_commit, worker_factory=WorldProcess, c
                         result['completed_api'] = raw['completed']
                         if memory:
                             memory.record(arguments['code'], status, observation)
+                        if docs:
+                            docs.record(arguments['code'], status, full_output, observation['observation_id'])
+                    elif docs and name == 'list_available_apis' and isinstance(arguments, dict) and set(arguments) == {'app'} and isinstance(arguments['app'], str):
+                        observation = docs.list(arguments['app'])
                     elif name == 'read_observation' and isinstance(arguments, dict) and set(arguments) == {'observation_id', 'offset'}:
                         observation = store.read(arguments['observation_id'], arguments['offset'])
                     elif memory and name == 'search_observations' and isinstance(arguments, dict) and set(arguments) == {'query'}:

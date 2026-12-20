@@ -81,7 +81,10 @@ def main():
             allowed = {(app, api) for app, docs in world.task.api_docs.items() for api in docs}
             if ('api_docs', 'show_app_descriptions') not in allowed or ('supervisor', 'complete_task') not in allowed:
                 raise ValueError('Unexpected official API-doc format; do not start model execution')
-        send({'status': 'ready', 'task': task_input, 'available_api_count': len(allowed)})
+        catalog = {}
+        for app, api in sorted(allowed):
+            catalog.setdefault(app, []).append(api)
+        send({'status': 'ready', 'task': task_input, 'available_api_count': len(allowed), 'public_catalog': catalog})
         for line in sys.stdin:
             request = json.loads(line)
             if request.get('action') == 'close':

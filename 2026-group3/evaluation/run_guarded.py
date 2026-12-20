@@ -26,7 +26,7 @@ def logged(command, log):
 
 
 def batch(stage, root, trial, profile='guarded'):
-    if profile not in ('guarded', 'adaptive'):
+    if profile not in ('guarded', 'adaptive', 'documented'):
         raise ValueError('Unknown AppWorld profile')
     if stage not in ('dev', 'course') or not re.fullmatch(r'r[1-9][0-9]{0,3}', trial):
         raise ValueError('Use dev or course, and a fresh trial such as r1 or r2')
@@ -48,9 +48,10 @@ def batch(stage, root, trial, profile='guarded'):
             raise RuntimeError('Expected group3-desktop-fp8 on local port 8103')
     console.parent.mkdir(parents=True, exist_ok=True)
     with console.open('x', encoding='utf-8') as log:
+        calls, tools = ('64','96') if profile == 'documented' else ('48','72')
         logged([sys.executable,'-u','-m','harness.eval_appworld','--root',str(root),'--label',label,
                 '--profile',profile,'--dataset','dev-mix' if dev else 'course','--dev-count','3',
-                '--max-calls','48','--max-tools','72','--max-seconds','3600',
+                '--max-calls',calls,'--max-tools',tools,'--max-seconds','3600',
                 '--request-timeout','600','--max-output-tokens','2048'], log)
         summary = json.loads((run/'summary.json').read_text(encoding='utf-8'))
         if (summary['dataset']!=dataset or summary['tasks_attempted']!=(3 if dev else len(CONFIG['task_ids']))
@@ -69,6 +70,6 @@ if __name__ == '__main__':
     parser.add_argument('stage', choices=('dev','course'))
     parser.add_argument('--root', type=Path, default=Path.home()/'appworld-capstone')
     parser.add_argument('--trial', default='r1')
-    parser.add_argument('--profile', choices=('guarded', 'adaptive'), default='guarded')
+    parser.add_argument('--profile', choices=('guarded', 'adaptive', 'documented'), default='guarded')
     args = parser.parse_args()
     batch(args.stage, args.root.resolve(), args.trial, args.profile)

@@ -1004,6 +1004,10 @@ world.execute执行，完成状态与官方评分分别记录。固定五题由�
 
 在 Step23 工程上启用 `--profile adaptive`。常规阶段沿用 guarded，接近预算上限或发生截断时调整提示并允许一次请求完成证据复核和提交。详见[升级、开发集验证和正式复测](docs/APPWORLD_ADAPTIVE.md)。
 
+## Step25 AppWorld API 文档与认证恢复
+
+新增 documented 模式，提供公开 API 名称目录、文档观察索引及认证/参数错误提示。开发集与正式集运行命令见 [Step25 运行说明](docs/APPWORLD_DOCUMENTED.md)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)
