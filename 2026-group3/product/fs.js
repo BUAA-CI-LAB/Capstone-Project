@@ -169,12 +169,54 @@
     saveStore(store);
   }
 
+  function move(source, destination) {
+    source = normalizePath(source);
+    destination = normalizePath(destination);
+    if (source === '/') {
+      throw new Error('不能移动根目录');
+    }
+    var store = loadStore();
+    if (!nodeExists(store, source)) {
+      throw new Error('源路径不存在: ' + source);
+    }
+    var destParent = parentPath(destination);
+    if (!isDirectory(store, destParent)) {
+      throw new Error('目标父目录不存在或不是目录: ' + destParent);
+    }
+    if (nodeExists(store, destination)) {
+      throw new Error('目标已存在，不能覆盖: ' + destination);
+    }
+    if (destination === source) {
+      throw new Error('源和目标相同');
+    }
+    var srcPrefix = source + '/';
+    var destPrefix = destination + '/';
+    if (destination === source || destination.indexOf(srcPrefix) === 0) {
+      throw new Error('不能移入自身或子孙目录');
+    }
+    var keys = Object.keys(store.nodes);
+    var moved = {};
+    var newNodes = {};
+    for (var k in store.nodes) {
+      if (k === source || k.indexOf(srcPrefix) === 0) {
+        var newPath = destination + k.slice(source.length);
+        moved[k] = newPath;
+        newNodes[newPath] = store.nodes[k];
+      } else {
+        newNodes[k] = store.nodes[k];
+      }
+    }
+    store.nodes = newNodes;
+    saveStore(store);
+  }
+
   global.Desktop = global.Desktop || {};
   global.Desktop.fs = {
     list: list,
     mkdir: mkdir,
     writeFile: writeFile,
     readFile: readFile,
-    remove: remove
+    remove: remove,
+    move: move
   };
 })(window);

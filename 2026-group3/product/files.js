@@ -134,7 +134,80 @@
     }
   }
 
+  function renameSelected() {
+    if (!selected) {
+      setStatus('error', '请先选中一个项目');
+      return;
+    }
+    var name = $('files-name').value.trim();
+    if (!validName(name)) {
+      setStatus('error', '名称无效：不能为空、不能含斜杠、不能是 . 或 ..');
+      return;
+    }
+    var parent = selected.path === '/' ? '/' : selected.path.slice(0, selected.path.lastIndexOf('/'));
+    if (parent === '') parent = '/';
+    var dest = joinPath(parent, name);
+    if (dest === selected.path) {
+      setStatus('ok', '名称未改变');
+      return;
+    }
+    try {
+      window.Desktop.fs.move(selected.path, dest);
+      setStatus('ok', '已重命名为 ' + name);
+      $('files-name').value = '';
+      selected = null;
+      render();
+    } catch (e) {
+      setStatus('error', e.message);
+    }
+  }
+
+  function moveSelected() {
+    if (!selected) {
+      setStatus('error', '请先选中一个项目');
+      return;
+    }
+    var destDir = $('files-destination').value.trim();
+    if (!destDir || destDir[0] !== '/') {
+      setStatus('error', '目标目录必须是绝对路径');
+      return;
+    }
+    var dest = joinPath(destDir, selected.name);
+    try {
+      window.Desktop.fs.move(selected.path, dest);
+      setStatus('ok', '已移动到 ' + dest);
+      $('files-destination').value = '';
+      selected = null;
+      render();
+    } catch (e) {
+      setStatus('error', e.message);
+    }
+  }
+
   function init() {
+    var toolbar = document.querySelector('.files-toolbar');
+    if (toolbar) {
+      var renameBtn = document.createElement('button');
+      renameBtn.id = 'files-rename';
+      renameBtn.setAttribute('data-testid', 'files-rename');
+      renameBtn.textContent = '重命名';
+      toolbar.appendChild(renameBtn);
+
+      var destInput = document.createElement('input');
+      destInput.id = 'files-destination';
+      destInput.setAttribute('data-testid', 'files-destination');
+      destInput.type = 'text';
+      destInput.placeholder = '目标目录绝对路径';
+      toolbar.appendChild(destInput);
+
+      var moveBtn = document.createElement('button');
+      moveBtn.id = 'files-move';
+      moveBtn.setAttribute('data-testid', 'files-move');
+      moveBtn.textContent = '移动';
+      toolbar.appendChild(moveBtn);
+    }
+    $('files-rename').addEventListener('click', renameSelected);
+    $('files-move').addEventListener('click', moveSelected);
     $('files-go').addEventListener('click', function () {
       navigateTo($('files-path').value.trim());
     });
