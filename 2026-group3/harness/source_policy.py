@@ -1,12 +1,18 @@
 """Stage-specific initial reads; dependencies remain available through read_file."""
 STABLE_DEPENDENCIES = frozenset({'windows.js', 'app.js', 'resize.js', 'snap.js', 'fs.js'})
 FILE_STAGES = frozenset({'file-move', 'file-text', 'file-media'})
-WORKSPACE_STAGES = frozenset({'todos','focus','restore','transfer'})
+WORKSPACE_STAGES = frozenset({'focus-layout','todos','focus','restore','transfer'})
 UI_STAGES = WORKSPACE_STAGES | frozenset({'ui-shell', 'ui-apps'}) | FILE_STAGES
 APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'}) | UI_STAGES
 
 
 def source_selection(stage, hashes):
+    if stage == 'focus-layout':
+        selected = [x for x in ('focus.js', 'focus.css') if x in hashes]
+        if 'focus.js' not in selected and 'ui-menu.js' in hashes:
+            selected.append('ui-menu.js')
+        return dict(stage=stage, selected_paths=selected, not_preloaded_paths=sorted(set(hashes)-set(selected)),
+                    note='只预载番茄钟相关文件，其余按需读取。')
     if stage == 'restore':
         selected = sorted(set(hashes) & {'ui-menu.js', 'windows.js', 'snap.js', 'session.js', 'workspace.js'})
         return dict(stage=stage, selected_paths=selected, not_preloaded_paths=sorted(set(hashes)-set(selected)),
