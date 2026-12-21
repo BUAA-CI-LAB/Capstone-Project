@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 from .stages import stage_spec
-from .source_policy import APP_STAGES
+from .source_policy import APP_STAGES, UI_STAGES
 from .shell_tools import shell_command
 
 REPO = Path(__file__).resolve().parents[1]
@@ -77,6 +77,36 @@ class CodingTools:
         self.reads = {}
         self.source_memory = {}
         self.recent_actions = []
+        self.ui_shell_version = None
+        self.ui_shell_queries = {}
+        self.ui_shell_observation = None
+        self.ui_shell_limited = False
+
+    def sync_ui_shell_version(self, hashes):
+        if self.stage in UI_STAGES and hashes != self.ui_shell_version:
+            self.ui_shell_version = hashes
+            self.ui_shell_queries.clear()
+            self.ui_shell_observation = None
+            self.ui_shell_limited = False
+
+    def note_ui_shell(self, args, result):
+        command = args.get('command', '') if isinstance(args, dict) else ''
+        if not isinstance(command, str):
+            return
+        normalized = ' '.join(command.split())
+        # The shell utility already maps these spellings to the same ls -la.
+        if normalized in ('ls', 'ls -l', 'ls -a', 'ls -la', 'ls -al',
+                          'ls .', 'ls -l .', 'ls -a .', 'ls -la .', 'ls -al .'):
+            normalized = 'ls .'
+        self.ui_shell_queries[normalized] = self.ui_shell_queries.get(normalized, 0) + 1
+        self.ui_shell_observation = {'command': command, 'exit_code': result.get('exit_code'),
+                                     'stdout': str(result.get('stdout', ''))[:1200],
+                                     'stderr': str(result.get('stderr', ''))[:400],
+                                     'error': result.get('error')}
+        if self.ui_shell_queries[normalized] >= 2:
+            self.ui_shell_limited = True
+            self.trace.event('shell_loop_guard', command=normalized, repeats=self.ui_shell_queries[normalized],
+                             action='omit_run_shell_until_product_changes')
 
     def sources(self):
         """Only text actually read/written by tools, invalidated by file version."""
@@ -119,6 +149,9 @@ class CodingTools:
             result = narrowed
         if self.failed_unchanged():
             result = [tool for tool in result if tool['function']['name'] != 'run_check']
+        self.sync_ui_shell_version(hashes)
+        if self.stage in UI_STAGES and self.ui_shell_limited:
+            result = [tool for tool in result if tool['function']['name'] != 'run_shell']
         return result
 
     def failed_unchanged(self):
@@ -128,12 +161,18 @@ class CodingTools:
     def progress(self):
         """Facts persist outside model history; a write is not a semantic completion."""
         hashes = self.hashes()
-        return {'files': [{'path': name, 'sha256': digest, 'writes_this_run': self.written.get(name, 0),
+        progress = {'files': [{'path': name, 'sha256': digest, 'writes_this_run': self.written.get(name, 0),
                            'read_ranges_this_version': self.reads.get(name, {}).get('ranges', [])
                            if self.reads.get(name, {}).get('sha256') == digest else []}
                           for name, digest in hashes.items()],
                 'recent_actions': self.recent_actions[-6:], 'check_runs': self.checks,
                 'note': '文件存在或写入成功不代表功能完成；以当前文件的浏览器验收为准'}
+        self.sync_ui_shell_version(hashes)
+        if self.stage in UI_STAGES and self.ui_shell_observation is not None:
+            progress['latest_shell_observation'] = self.ui_shell_observation
+            if self.ui_shell_limited:
+                progress['shell_feedback'] = '相同版本已重复执行等价Shell命令。文件清单和上次输出已提供；请查询缺失源码或直接修复，再验收。实际文件变更后Shell恢复。'
+        return progress
 
     def path(self, name):
         if not isinstance(name, str) or not name or '\\' in name:
@@ -251,6 +290,9 @@ class CodingTools:
         before = self.hashes()
         self.trace.event('tool_start', name=name, arguments=args, origin=origin)
         try:
+            self.sync_ui_shell_version(before)
+            if name == 'run_shell' and origin == 'model' and self.stage in UI_STAGES and self.ui_shell_limited:
+                raise ValueError('shell_loop_guard: 同版本重复Shell查询已提供结果，请根据现有源码推进修改')
             if name == 'run_check' and origin == 'model' and self.failed_unchanged():
                 raise ValueError('repair_required_before_recheck: 同一版本已验收失败，请先修改代码，再重新验收')
             if name == 'read_file' and origin == 'model' and self.stage in APP_STAGES and isinstance(args, dict):
@@ -262,6 +304,8 @@ class CodingTools:
         except (ValueError, OSError, TypeError) as exc:
             result, status = {'error': f'{type(exc).__name__}: {exc}'}, 'error'
         after = self.hashes()
+        if name == 'run_shell' and origin == 'model' and self.stage in UI_STAGES and not self.ui_shell_limited:
+            self.note_ui_shell(args, result)
         changed = [name for name in after if before.get(name) != after[name]]
         action = {'tool': name, 'status': status}
         if isinstance(args, dict) and isinstance(args.get('path'), str):

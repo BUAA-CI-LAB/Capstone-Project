@@ -5,6 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from harness import check_ui_shell, check_ui_apps
+from harness.coding_tools import CodingTools
+from harness.trace import Trace
 from harness.source_policy import APP_STAGES, source_selection
 from harness.stages import stage_spec, acceptance_timeout
 
@@ -57,6 +59,38 @@ class StudyOSUITests(unittest.TestCase):
         bg = check_ui_apps.composite(check_ui_apps.rgba('rgba(0, 0, 0, 0)'), white)
         self.assertEqual(bg, white)
         self.assertLess(check_ui_apps.contrast_ratio(check_ui_apps.rgba('rgb(180, 180, 180)'), white), 4.5)
+
+    def test_ui_repeated_shell_listing_is_remembered_and_disabled_until_product_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='ui-shell')
+            (tools.root / 'index.html').write_text('fixture', encoding='utf-8')
+            with patch('harness.coding_tools.shell_command', return_value={
+                'exit_code': 0, 'stdout': 'index.html\n', 'stderr': ''
+            }) as shell:
+                for command in ('ls', 'ls -la'):
+                    self.assertEqual(tools.call('run_shell', {'command': command}, 5)['exit_code'], 0)
+                self.assertNotIn('run_shell', {t['function']['name'] for t in tools.available_tools()})
+                self.assertIn('write_file', {t['function']['name'] for t in tools.available_tools()})
+                self.assertEqual(tools.progress()['latest_shell_observation']['stdout'], 'index.html\n')
+                self.assertIn('shell_loop_guard', tools.call('run_shell', {'command': 'ls'}, 5)['error'])
+                self.assertEqual(shell.call_count, 2)
+                tools.call('write_file', {'path': 'index.html', 'content': 'modified'}, 5)
+                self.assertIn('run_shell', {t['function']['name'] for t in tools.available_tools()})
+                self.assertNotIn('latest_shell_observation', tools.progress())
+                self.assertEqual(tools.call('run_shell', {'command':'ls'}, 5)['exit_code'], 0)
+                self.assertEqual(shell.call_count, 3)
+            self.assertTrue(any(event['kind'] == 'shell_loop_guard' for event in tools.trace.events))
+
+    def test_shell_guard_does_not_change_non_ui_stages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='smoke')
+            with patch('harness.coding_tools.shell_command', return_value={'exit_code': 0, 'stdout': ''}) as shell:
+                for _ in range(3):
+                    tools.call('run_shell', {'command': 'ls'}, 5)
+                self.assertEqual(shell.call_count, 3)
+                self.assertIn('run_shell', {t['function']['name'] for t in tools.available_tools()})
 
 
 if __name__ == '__main__':
