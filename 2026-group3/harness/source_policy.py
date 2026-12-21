@@ -1,11 +1,16 @@
 """Stage-specific initial reads; dependencies remain available through read_file."""
 STABLE_DEPENDENCIES = frozenset({'windows.js', 'app.js', 'resize.js', 'snap.js', 'fs.js'})
 FILE_STAGES = frozenset({'file-move', 'file-text', 'file-media'})
-UI_STAGES = frozenset({'ui-shell', 'ui-apps'}) | FILE_STAGES
+WORKSPACE_STAGES = frozenset({'todos','focus','restore','transfer'})
+UI_STAGES = WORKSPACE_STAGES | frozenset({'ui-shell', 'ui-apps'}) | FILE_STAGES
 APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'}) | UI_STAGES
 
 
 def source_selection(stage, hashes):
+    if stage in WORKSPACE_STAGES:
+        selected = sorted(p for p in hashes if p in ('ui-menu.js','todo.js','focus.js','session.js','transfer.js','workspace.js'))
+        return dict(stage=stage, selected_paths=selected, not_preloaded_paths=sorted(set(hashes)-set(selected)),
+                    note='已预载新增工作区相关脚本，其他源码可按需读取。')
     if stage in FILE_STAGES:
         selected = sorted(p for p in hashes if p in ('fs.js', 'files.js', 'documents.js')
                           or p.startswith('files-'))
@@ -26,3 +31,4 @@ def source_selection(stage, hashes):
     selected = sorted(set(hashes) - set(omitted))
     return {'stage': stage, 'selected_paths': selected, 'not_preloaded_paths': omitted,
             'note': '只控制初始读取；未预载依赖仍列出真实哈希，可由模型read_file按需读取，非源码摘要或性能实验。'}
+

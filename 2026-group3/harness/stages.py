@@ -10,6 +10,8 @@ class Stage(NamedTuple):
 
 
 STAGES = {
+    **{name: Stage('S04-' + name, 'S04-' + name + '.md', 'harness.check_' + name, 's04-' + name)
+       for name in ('todos', 'focus', 'restore', 'transfer')},
     'smoke': Stage('D01-smoke', 'D01-smoke.md', 'harness.check_d01', 'd01-smoke'),
     'two-windows': Stage('D01-two-windows', 'D01-two-windows.md', 'harness.check_two_windows', 'd01-two-windows'),
     'window-controls': Stage('D01-window-controls', 'D01-window-controls.md', 'harness.check_window_controls', 'd01-window-controls'),
@@ -35,6 +37,7 @@ def stage_spec(stage):
 def acceptance_timeout(stage):
     # S02 runs D04 plus additional browser contexts at two viewport sizes.
     stage_spec(stage)
-    if stage in ('file-move', 'file-text', 'file-media'):
+    if stage in ('todos', 'focus', 'restore', 'transfer', 'file-move', 'file-text', 'file-media'):
         return 180
     return 120 if stage in ('ui-shell', 'ui-apps') else 60
+

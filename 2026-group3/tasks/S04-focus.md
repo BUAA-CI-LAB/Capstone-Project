@@ -1,0 +1,2 @@
+# 桌面番茄钟
+继承 todos，离线直接打开。单独在 ui-menu.js 尾部加入独立初始化或另用 focus.js 并引用。桌面左下角任务栏上方，低层级，不挡窗口、应用菜单和待办。控件均用 data-testid。提供 focus-mode 原生 select，选项值 work(默认25分钟专注)、break(5分钟休息)，切换时重置倒计时。focus-time 显示纯 MM:SS。focus-start 开始或继续，focus-pause 暂停，focus-reset 重置当前模式。运行中重复开始不叠加。以 Date.now 截止时间计算，每秒或更快更新。到零停止，显示 00:00，专注完成时累计一次，休息不计，focus-count 显示累计完成次数纯数字。只持久化累计次数到 localStorage studyos.focusCount，刷新后读回，重新待机。检查通过浏览器虚拟时钟模拟时间，按真实按钮测试。保留已有应用。write_file 参数 path、content；replace_text 参数 path、old、new、expected_sha256。修改后 run_check。
