@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>桌面</title>
+  <title>StudyOS 桌面</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="ui-shell.css">
 </head>
 <body>
   <div id="desktop" data-testid="desktop" data-theme="light" data-wallpaper="blue">
+    <div class="studyos-brand" data-testid="studyos-brand">StudyOS</div>
     <div id="settings-panel" data-testid="settings-panel" class="hidden">
       <label>主题
         <select id="theme-select" data-testid="theme-select">
@@ -168,6 +170,13 @@
         计算器
       </button>
       <button id="settings-toggle" data-testid="settings-toggle">设置</button>
+      <button id="launcher-menu-toggle" data-testid="launcher-menu-toggle" aria-expanded="false">应用</button>
+      <div id="launcher-menu" data-testid="launcher-menu" class="hidden">
+        <button class="launcher-menu-item" data-testid="launcher-menu-item" data-app-id="notes">记事本</button>
+        <button class="launcher-menu-item" data-testid="launcher-menu-item" data-app-id="files">文件管理器</button>
+        <button class="launcher-menu-item" data-testid="launcher-menu-item" data-app-id="terminal">终端</button>
+        <button class="launcher-menu-item" data-testid="launcher-menu-item" data-app-id="calculator">计算器</button>
+      </div>
     </div>
   </div>
 
@@ -182,5 +191,6 @@
   <script src="calculator.js"></script>
   <script src="dock.js"></script>
   <script src="settings.js"></script>
+  <script src="ui-menu.js"></script>
 </body>
 </html>
