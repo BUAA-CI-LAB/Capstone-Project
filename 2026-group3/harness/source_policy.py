@@ -1,9 +1,17 @@
 """Stage-specific initial reads; dependencies remain available through read_file."""
 STABLE_DEPENDENCIES = frozenset({'windows.js', 'app.js', 'resize.js', 'snap.js', 'fs.js'})
-APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'})
+UI_STAGES = frozenset({'ui-shell', 'ui-apps'})
+APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'}) | UI_STAGES
 
 
 def source_selection(stage, hashes):
+    if stage in UI_STAGES:
+        # HTML, CSS and the menu script are sufficient for visual work.
+        # Omitted JS dependencies retain hashes and remain readable on demand.
+        selected = sorted(path for path in hashes if path.endswith(('.html', '.css')) or path == 'ui-menu.js')
+        return {'stage': stage, 'selected_paths': selected,
+                'not_preloaded_paths': sorted(set(hashes) - set(selected)),
+                'note': 'UI阶段预载HTML、CSS和ui-menu.js，其他实现可按需读取。'}
     dependencies = (STABLE_DEPENDENCIES | {'files.js', 'notes.js', 'terminal.js', 'calculator.js'} if stage == 'desktop-settings'
                     else STABLE_DEPENDENCIES | {'files.js', 'notes.js'} if stage == 'terminal-calculator'
                     else STABLE_DEPENDENCIES if stage == 'files-notes' else frozenset())

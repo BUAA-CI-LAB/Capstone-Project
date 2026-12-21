@@ -9,7 +9,7 @@ import time
 from .client import ModelClient
 from .trace import Trace
 from .coding_tools import CodingTools, TOOLS, REPO
-from .stages import STAGES, stage_spec
+from .stages import STAGES, stage_spec, acceptance_timeout
 from .source_policy import source_selection, APP_STAGES
 
 SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实工具开发并修复。
@@ -300,7 +300,7 @@ def run(args, trace):
             count += 1
             automatic_checks += 1
             reason = '续修前重新验收继承的工作区' if resume_run else '新阶段开始前验收现有成品'
-            checkpoint(tools, trace, rounds, reason, min(60, remaining()))
+            checkpoint(tools, trace, rounds, reason, min(acceptance_timeout(stage), remaining()))
         client.timeout = min(args.request_timeout, remaining())
         if tools.accepted():
             plan = '继承工作区已由Harness重新验收通过，直接保存并提交。'
@@ -362,7 +362,8 @@ def run(args, trace):
                         trace.event('tool', origin='model', name=name, arguments=arguments, status='error',
                                     result=observation, files_changed=[])
                     else:
-                        observation = tools.call(name, arguments, timeout=min(60, remaining()))
+                        tool_timeout = acceptance_timeout(stage) if name == 'run_check' else 60
+                        observation = tools.call(name, arguments, timeout=min(tool_timeout, remaining()))
                 print(f'模型请求{client.calls}，工具{count}：{name}；{str(observation)[:180]}', flush=True)
                 observations.append(observation)
                 group.append({'role': 'tool', 'tool_call_id': call['id'],
@@ -372,7 +373,7 @@ def run(args, trace):
             if check_policy.due() and count < args.max_tools and not tools.failed_unchanged():
                 count += 1
                 automatic_checks += 1
-                checkpoint(tools, trace, rounds, '两个有效修改或修改后停滞，执行固定验收', min(60, remaining()))
+                checkpoint(tools, trace, rounds, '两个有效修改或修改后停滞，执行固定验收', min(acceptance_timeout(stage), remaining()))
                 check_policy.checked()
                 read_guard = ReadLoopGuard()
                 if tools.accepted():
@@ -388,7 +389,7 @@ def run(args, trace):
         if not tools.accepted() and check_policy.pending_write and count < args.max_tools and not tools.failed_unchanged():
             count += 1
             automatic_checks += 1
-            checkpoint(tools, trace, rounds, '模型调用预算结束前检查已生成产物', min(60, remaining()))
+            checkpoint(tools, trace, rounds, '模型调用预算结束前检查已生成产物', min(acceptance_timeout(stage), remaining()))
             check_policy.checked()
         if not tools.accepted():
             result['status'] = 'budget_exhausted'

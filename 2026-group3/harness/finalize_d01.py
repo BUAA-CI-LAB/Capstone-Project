@@ -10,7 +10,7 @@ import time
 from .coding_tools import CodingTools, REPO, replace_once
 from .run_d01 import prepare_git, git, commit
 from .trace import Trace
-from .stages import STAGES, stage_spec
+from .stages import STAGES, stage_spec, acceptance_timeout
 
 
 def source_workspace(repo, run_id, trace, stage='two-windows', _visited=None):
@@ -115,7 +115,7 @@ def run(repo, run_id, trace, stage='two-windows'):
             raise ValueError('复制期间来源工作区发生变化，停止')
         trace.event('acceptance_checkpoint', origin='harness', reason='人员触发的已有工作区事后验收', source_run=run_id)
         result['tool_calls'] = 1
-        checked = tools.call('run_check', {}, timeout=60, origin='harness')
+        checked = tools.call('run_check', {}, timeout=acceptance_timeout(stage), origin='harness')
         if not tools.accepted():
             result['status'] = 'acceptance_failed'
             result['stop_reason'] = checked.get('error') or '验收未通过，不发布'

@@ -18,6 +18,8 @@ STAGES = {
     'files-notes': Stage('D03-files-notes', 'D03-files-notes.md', 'harness.check_files_notes', 'd03-files-notes'),
     'terminal-calculator': Stage('D03-terminal-calculator', 'D03-terminal-calculator.md', 'harness.check_terminal_calculator', 'd03-terminal-calculator'),
     'desktop-settings': Stage('D04-desktop-settings', 'D04-desktop-settings.md', 'harness.check_desktop_settings', 'd04-desktop-settings'),
+    'ui-shell': Stage('S02-ui-shell', 'S02-ui-shell.md', 'harness.check_ui_shell', 's02-ui-shell'),
+    'ui-apps': Stage('S02-ui-apps', 'S02-ui-apps.md', 'harness.check_ui_apps', 's02-ui-apps'),
 }
 
 
@@ -25,3 +27,9 @@ def stage_spec(stage):
     if stage not in STAGES:
         raise ValueError('未知验收阶段')
     return STAGES[stage]
+
+
+def acceptance_timeout(stage):
+    # S02 runs D04 plus additional browser contexts at two viewport sizes.
+    stage_spec(stage)
+    return 120 if stage in ('ui-shell', 'ui-apps') else 60
