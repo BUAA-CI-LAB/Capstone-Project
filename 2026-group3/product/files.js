@@ -184,9 +184,95 @@
     }
   }
 
+  function isTextFile(name) {
+    var lower = name.toLowerCase();
+    return lower.slice(-4) === '.txt' || lower.slice(-3) === '.md';
+  }
+
+  function importFile(file) {
+    if (!file || !file.name) {
+      setStatus('error', '无效文件');
+      return;
+    }
+    if (!isTextFile(file.name)) {
+      setStatus('error', '仅支持 .txt 或 .md 文件');
+      return;
+    }
+    if (!validName(file.name)) {
+      setStatus('error', '文件名非法');
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      setStatus('error', '文件超过 20 MiB');
+      return;
+    }
+    var target = joinPath(currentDir, file.name);
+    var reader = new FileReader();
+    reader.onerror = function () {
+      setStatus('error', '读取文件失败');
+    };
+    reader.onload = function () {
+      var text = String(reader.result);
+      try {
+        var items = window.Desktop.fs.list(currentDir);
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].name === file.name) {
+            setStatus('error', '已存在同名文件或目录：' + file.name);
+            return;
+          }
+        }
+        window.Desktop.fs.writeFile(target, text);
+        setStatus('ok', '已导入 ' + file.name);
+        render();
+      } catch (e) {
+        setStatus('error', e.message);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function downloadSelected() {
+    if (!selected) {
+      setStatus('error', '请先选中一个文件');
+      return;
+    }
+    if (selected.type === 'directory') {
+      setStatus('error', '目录不能下载');
+      return;
+    }
+    try {
+      var content = window.Desktop.fs.readFile(selected.path);
+      var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = selected.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus('ok', '已下载 ' + selected.name);
+    } catch (e) {
+      setStatus('error', e.message);
+    }
+  }
+
   function init() {
     var toolbar = document.querySelector('.files-toolbar');
     if (toolbar) {
+      var uploadInput = document.createElement('input');
+      uploadInput.id = 'files-upload';
+      uploadInput.setAttribute('data-testid', 'files-upload');
+      uploadInput.type = 'file';
+      uploadInput.accept = '.txt,.md';
+      toolbar.appendChild(uploadInput);
+
+      var downloadBtn = document.createElement('button');
+      downloadBtn.id = 'files-download';
+      downloadBtn.setAttribute('data-testid', 'files-download');
+      downloadBtn.textContent = '下载';
+      toolbar.appendChild(downloadBtn);
+
       var renameBtn = document.createElement('button');
       renameBtn.id = 'files-rename';
       renameBtn.setAttribute('data-testid', 'files-rename');
@@ -206,6 +292,25 @@
       moveBtn.textContent = '移动';
       toolbar.appendChild(moveBtn);
     }
+    $('files-upload').addEventListener('change', function () {
+      if (this.files && this.files[0]) {
+        importFile(this.files[0]);
+      }
+      this.value = '';
+    });
+    $('files-download').addEventListener('click', downloadSelected);
+    var listEl = $('files-list');
+    listEl.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    listEl.addEventListener('drop', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        importFile(e.dataTransfer.files[0]);
+      }
+    });
     $('files-rename').addEventListener('click', renameSelected);
     $('files-move').addEventListener('click', moveSelected);
     $('files-go').addEventListener('click', function () {
