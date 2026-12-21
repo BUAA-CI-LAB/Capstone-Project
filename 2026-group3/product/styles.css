@@ -143,3 +143,53 @@ html, body {
 .restore-btn.hidden {
   display: none;
 }
+
+.focus-panel {
+  position: fixed;
+  left: 24px;
+  bottom: 72px;
+  visibility: visible;
+  opacity: 1;
+  width: 310px;
+  min-height: 240px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1;
+  background: #10243B;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.focus-panel select {
+  width: 100%;
+  padding: 4px;
+}
+
+.focus-time {
+  color: #67E8F9;
+  background: #10243B;
+  font-size: 52px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  border-radius: 8px;
+  line-height: 1.1;
+}
+
+.focus-panel .focus-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.focus-panel .focus-buttons button {
+  flex: 1;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.focus-count {
+  text-align: center;
+  color: #E2E8F0;
+}
