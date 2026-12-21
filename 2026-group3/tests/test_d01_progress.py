@@ -121,7 +121,7 @@ class ProgressTests(unittest.TestCase):
         names = lambda: {t['function']['name'] for t in self.tools.available_tools()}
         self.assertIn('read_file', names())
         self.tools.call('read_file', {'path': 'a.txt', 'start_line': 1}, 1)
-        self.assertEqual(names(), {'write_file', 'replace_text', 'run_check'})
+        self.assertEqual(names(), {'write_file', 'replace_text', 'run_check', 'run_shell'})
         self.assertTrue(self.tools.sources()[0]['complete'])
         (self.tools.root / 'a.txt').write_text('changed externally', encoding='utf-8')
         self.assertEqual(self.tools.sources(), [])
@@ -142,13 +142,13 @@ class ProgressTests(unittest.TestCase):
         self.tools.last_check = {'passed': False, 'error': 'fixture failure'}
         self.tools.last_check_hashes = self.tools.hashes()
         names = lambda: {t['function']['name'] for t in self.tools.available_tools()}
-        self.assertEqual(names(), {'write_file', 'replace_text'})
+        self.assertEqual(names(), {'write_file', 'replace_text', 'run_shell'})
         with patch('harness.coding_tools.run_acceptance') as process:
             rejected = self.tools.call('run_check', {}, 1)
         process.assert_not_called()
         self.assertIn('repair_required_before_recheck', rejected['error'])
         self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'same'}, 1)
-        self.assertEqual(names(), {'write_file', 'replace_text'})
+        self.assertEqual(names(), {'write_file', 'replace_text', 'run_shell'})
         self.tools.call('write_file', {'path': 'fixture.txt', 'content': 'changed'}, 1)
         self.assertIn('run_check', names())
 

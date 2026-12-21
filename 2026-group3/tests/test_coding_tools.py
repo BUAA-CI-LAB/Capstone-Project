@@ -43,6 +43,25 @@ class CodingToolsTests(unittest.TestCase):
         self.assertEqual(self.trace.events[-1]['status'], 'error')
         self.assertEqual(self.trace.events[-1]['files_changed'], [])
 
+    def test_shell_tool_only_accepts_read_only_utility_syntax(self):
+        for command in ('rm test.txt','cat ../private.txt','ls ../','wc /etc/passwd','pwd; touch x',
+                        'head test.txt | cat','grep needle ../private.txt','ls -R'):
+            with self.subTest(command=command):
+                result=self.tools.call('run_shell',{'command':command},2)
+                self.assertIn('error',result)
+                self.assertEqual(self.trace.events[-1]['files_changed'],[])
+
+    def test_shell_tool_native_output_and_trace(self):
+        import os
+        if os.name!='posix':
+            self.skipTest('Native DGX utilities are tested on Linux')
+        self.tools.execute('write_file',{'path':'sample.txt','content':'alpha\nbeta\n'})
+        result=self.tools.call('run_shell',{'command':'grep beta sample.txt'},3)
+        self.assertEqual(result['exit_code'],0)
+        self.assertIn('2:beta',result['stdout'])
+        self.assertEqual(self.trace.events[-1]['exit_code'],0)
+        self.assertEqual(self.trace.events[-1]['files_changed'],[])
+
     def test_nonzero_checker_cannot_pass(self):
         def fake_process(args, **kwargs):
             import json

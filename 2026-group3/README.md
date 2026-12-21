@@ -1008,6 +1008,10 @@ world.execute执行，完成状态与官方评分分别记录。固定五题由�
 
 新增 documented 模式，提供公开 API 名称目录、文档观察索引及认证/参数错误提示。开发集与正式集运行命令见 [Step25 运行说明](docs/APPWORLD_DOCUMENTED.md)。
 
+## Step26 Shell 与实验材料核查
+
+新增受控只读 Shell 命令工具、模型调用小测、服务进程内存采样与 Trace 清点。操作见 [第一阶段核查指南](docs/SHELL_MEMORY_TRACE.md)。
+
 ## 资料依据
 
 - [课程期末项目仓库](https://github.com/BUAA-CI-LAB/Capstone-Project/tree/master/2026-capstone/final-project)

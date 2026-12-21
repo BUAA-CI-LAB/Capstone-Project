@@ -1,4 +1,4 @@
-"""Limited file capabilities and a fixed acceptance command, not arbitrary Shell."""
+"""Product file capabilities, bounded shell utilities and browser acceptance."""
 import hashlib
 import copy
 import json
@@ -11,6 +11,7 @@ import tempfile
 import time
 from .stages import stage_spec
 from .source_policy import APP_STAGES
+from .shell_tools import shell_command
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -50,6 +51,7 @@ TOOLS = [
            {'path': {'type': 'string'}, 'expected_sha256': {'type': 'string'},
             'old': {'type': 'string'}, 'new': {'type': 'string'}}),
     schema('run_check', '运行当前阶段的固定浏览器验收，返回真实结果和截图路径。失败后修复再测。', {}),
+    schema('run_shell', '在product工作目录执行只读命令：pwd、ls [相对目录]、wc 文件、head 文件、tail 文件、grep 字面关键词 文件。输出限长，写文件使用write_file/replace_text，浏览器验收使用run_check。', {'command': {'type':'string'}}),
 ]
 
 
@@ -98,7 +100,7 @@ class CodingTools:
         sources = self.sources()
         hashes = self.hashes()
         fully_present = bool(hashes) and {s['path'] for s in sources if s['complete']} == set(hashes)
-        result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'replace_text', 'run_check')]
+        result = [tool for tool in TOOLS if not fully_present or tool['function']['name'] in ('write_file', 'replace_text', 'run_check', 'run_shell')]
         # request_messages already includes the complete current file list and
         # hashes. This application stage kept spending model rounds relisting it.
         if self.stage in APP_STAGES:
@@ -168,6 +170,8 @@ class CodingTools:
             raise ValueError('未知工具或参数字段不符')
         if name == 'list_files':
             return {'files': list(self.hashes())}
+        if name == 'run_shell':
+            return shell_command(self.root, self.path, args['command'], timeout)
         if name == 'read_file':
             if type(args['start_line']) is not int or args['start_line'] < 1:
                 raise ValueError('start_line必须是正整数')
@@ -254,7 +258,7 @@ class CodingTools:
                 if path in {source['path'] for source in self.sources() if source['complete']}:
                     raise ValueError('source_already_in_memory: 此文件当前完整源码已在source_memory，请直接修改或根据实际错误验收，不重复读取')
             result = self.execute(name, args, timeout)
-            status = 'ok'
+            status = 'error' if name == 'run_shell' and result.get('error') else 'ok'
         except (ValueError, OSError, TypeError) as exc:
             result, status = {'error': f'{type(exc).__name__}: {exc}'}, 'error'
         after = self.hashes()

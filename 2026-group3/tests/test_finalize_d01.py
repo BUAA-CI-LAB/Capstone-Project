@@ -195,7 +195,7 @@ class FinalizeTests(unittest.TestCase):
              patch('harness.coding_tools.run_acceptance', side_effect=fake_browser), redirect_stdout(io.StringIO()):
             self.assertEqual(run_d01.run(args, trace), 0)
         summary = json.loads((trace.root / 'summary.json').read_text(encoding='utf-8'))
-        self.assertEqual(seen[0], {'write_file', 'replace_text'})
+        self.assertEqual(seen[0], {'write_file', 'replace_text', 'run_shell'})
         self.assertIn('run_check', seen[1])
         self.assertEqual(summary['harness_read_calls'], 1)
         self.assertEqual(summary['harness_checkpoints'], 1)

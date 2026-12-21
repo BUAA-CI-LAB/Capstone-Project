@@ -135,6 +135,8 @@ def prepare_git():
         'requirements-browser.txt', 'requirements-office.txt', 'config', 'evaluation', 'serving/observed_deployment.json')
     if (REPO / 'requirements-appworld.txt').exists():
         git('add', '--', 'requirements-appworld.txt')
+    if (REPO / 'serving/sample_memory.py').exists():
+        git('add', '--', 'serving/sample_memory.py')
     if git('diff', '--cached', '--quiet', check=False).returncode == 1:
         return commit('chore: record harness and acceptance before Agent run')
     return git('rev-parse', 'HEAD').stdout.strip()
