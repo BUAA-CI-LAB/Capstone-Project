@@ -152,7 +152,7 @@ class CodingTools:
             narrowed = []
             for tool in result:
                 if tool['function']['name'] == 'read_file':
-                    if not readable:
+                    if not readable or self.stage == 'restore':
                         continue
                     tool = copy.deepcopy(tool)
                     tool['function']['parameters']['properties']['path']['enum'] = readable

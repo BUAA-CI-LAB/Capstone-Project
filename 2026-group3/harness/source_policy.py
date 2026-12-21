@@ -7,6 +7,10 @@ APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'
 
 
 def source_selection(stage, hashes):
+    if stage == 'restore':
+        selected = sorted(set(hashes) & {'ui-menu.js', 'windows.js', 'snap.js', 'session.js', 'workspace.js'})
+        return dict(stage=stage, selected_paths=selected, not_preloaded_paths=sorted(set(hashes)-set(selected)),
+                    note='恢复阶段只预载入口与窗口接口，其他源码用只读Shell局部查询。')
     if stage in WORKSPACE_STAGES:
         selected = sorted(p for p in hashes if p in ('ui-menu.js','todo.js','focus.js','session.js','transfer.js','workspace.js'))
         return dict(stage=stage, selected_paths=selected, not_preloaded_paths=sorted(set(hashes)-set(selected)),
