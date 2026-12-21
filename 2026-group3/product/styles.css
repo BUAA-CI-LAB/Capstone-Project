@@ -193,3 +193,109 @@ html, body {
   text-align: center;
   color: #E2E8F0;
 }
+
+.todo-panel {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 340px;
+  max-height: calc(100vh - 120px);
+  padding: 16px;
+  background: #10243B;
+  border-radius: 14px;
+  z-index: 1;
+  color: #E2E8F0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.todo-panel::before {
+  content: "我的待办";
+  display: block;
+  color: #67E8F9;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.todo-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.todo-form input[type="text"] {
+  flex: 1 1 100%;
+  padding: 6px 8px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1E293B;
+  color: #F8FAFC;
+}
+
+.todo-form input[type="date"] {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1E293B;
+  color: #F8FAFC;
+}
+
+.todo-form button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #67E8F9;
+  color: #0F172A;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.todo-list {
+  list-style: none;
+  overflow-y: auto;
+  max-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #1E293B;
+  border-radius: 6px;
+  color: #E2E8F0;
+}
+
+.todo-item .todo-text {
+  flex: 1;
+  word-break: break-word;
+}
+
+.todo-item.done .todo-text {
+  text-decoration: line-through;
+  color: #94A3B8;
+}
+
+.todo-item button {
+  border: none;
+  background: #334155;
+  color: #E2E8F0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+[data-testid="focus-count"]::before {
+  content: "已完成 ";
+}
+
+[data-testid="focus-count"]::after {
+  content: " 次专注";
+}
