@@ -46,7 +46,7 @@ def schema(name, description, props):
 TOOLS = [
     schema('list_files', '列出当前产物文件。', {}),
     schema('read_file', '按1起始行号读取产物文件，最多80行；超长内容会截断。', {'path': {'type': 'string'}, 'start_line': {'type': 'integer', 'minimum': 1}}),
-    schema('write_file', '用完整UTF-8内容创建或替换一个产物文件，路径相对product；不要Markdown围栏。', {'path': {'type': 'string'}, 'content': {'type': 'string'}}),
+    schema('write_file', '用完整UTF-8内容创建或替换产物文件。参数只能是path（相对product的文件路径）和content（完整文件字符串）；两者必填，不要Markdown围栏。', {'path': {'type': 'string'}, 'content': {'type': 'string'}}),
     schema('replace_text', '小范围修改优先用此工具：当前版本SHA256须匹配，old文本须在文件中唯一出现；只替换这一处。',
            {'path': {'type': 'string'}, 'expected_sha256': {'type': 'string'},
             'old': {'type': 'string'}, 'new': {'type': 'string'}}),
@@ -62,6 +62,18 @@ def replace_once(text, old, new):
     if matches != 1:
         raise ValueError(f'old文本必须唯一匹配，实际{matches}处；请使用包含上下文的准确片段')
     return text.replace(old, new, 1)
+
+
+class ToolArgumentError(ValueError):
+    def __init__(self, name, args, expected):
+        self.expected = sorted(expected)
+        self.received = sorted(args) if isinstance(args, dict) else None
+        self.missing = sorted(set(expected) - set(args)) if isinstance(args, dict) else self.expected
+        self.unexpected = sorted(set(args) - set(expected)) if isinstance(args, dict) else []
+        super().__init__(f'{name} 参数字段不符；必须恰好提供 {self.expected}，'
+                         f'实际字段={self.received if self.received is not None else type(args).__name__}，'
+                         f'缺少={self.missing}，多余={self.unexpected}。'
+                         '请根据工具schema修正字段名及值；此次没有执行工具。')
 
 
 class CodingTools:
@@ -205,8 +217,10 @@ class CodingTools:
 
     def execute(self, name, args, timeout=60):
         specs = {t['function']['name']: t['function']['parameters']['properties'] for t in TOOLS}
-        if name not in specs or not isinstance(args, dict) or set(args) != set(specs[name]):
-            raise ValueError('未知工具或参数字段不符')
+        if name not in specs:
+            raise ValueError(f'未知工具：{name}')
+        if not isinstance(args, dict) or set(args) != set(specs[name]):
+            raise ToolArgumentError(name, args, specs[name])
         if name == 'list_files':
             return {'files': list(self.hashes())}
         if name == 'run_shell':
@@ -301,6 +315,11 @@ class CodingTools:
                     raise ValueError('source_already_in_memory: 此文件当前完整源码已在source_memory，请直接修改或根据实际错误验收，不重复读取')
             result = self.execute(name, args, timeout)
             status = 'error' if name == 'run_shell' and result.get('error') else 'ok'
+        except ToolArgumentError as exc:
+            result = {'error': str(exc), 'error_code': 'tool_argument_schema_mismatch',
+                      'expected_fields': exc.expected, 'received_fields': exc.received,
+                      'missing_fields': exc.missing, 'unexpected_fields': exc.unexpected}
+            status = 'error'
         except (ValueError, OSError, TypeError) as exc:
             result, status = {'error': f'{type(exc).__name__}: {exc}'}, 'error'
         after = self.hashes()

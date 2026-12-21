@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from harness import check_ui_shell, check_ui_apps
 from harness.coding_tools import CodingTools
+from harness.run_d01 import ArgumentRecovery
 from harness.trace import Trace
 from harness.source_policy import APP_STAGES, source_selection
 from harness.stages import stage_spec, acceptance_timeout
@@ -91,6 +92,31 @@ class StudyOSUITests(unittest.TestCase):
                     tools.call('run_shell', {'command': 'ls'}, 5)
                 self.assertEqual(shell.call_count, 3)
                 self.assertIn('run_shell', {t['function']['name'] for t in tools.available_tools()})
+
+    def test_wrong_write_fields_report_exact_difference_and_named_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = CodingTools(root / 'product', Trace(root / 'traces'), stage='ui-apps')
+            rejected = tools.call('write_file', {'file_path': 'ui-apps.css', 'content': 'fixture'}, 5)
+            self.assertEqual(rejected['error_code'], 'tool_argument_schema_mismatch')
+            self.assertEqual(rejected['missing_fields'], ['path'])
+            self.assertEqual(rejected['unexpected_fields'], ['file_path'])
+            self.assertEqual(tools.hashes(), {})
+            calls = [{'function': {'name': 'write_file'}}]
+            recovery = ArgumentRecovery()
+            recovery.observe(calls, [rejected])
+            messages, available, choice = recovery.request([], tools.available_tools(), tools.trace)
+            self.assertEqual(choice, {'type': 'function', 'function': {'name': 'write_file'}})
+            self.assertEqual([t['function']['name'] for t in available], ['write_file'])
+            self.assertIn('file_path', messages[-1]['content'])
+            self.assertIn('content, path', messages[-1]['content'])
+            recovery.observe(calls, [rejected])
+            with self.assertRaisesRegex(ValueError, 'repeated_tool_argument_error'):
+                recovery.observe(calls, [rejected])
+            accepted = tools.call('write_file', {'path': 'ui-apps.css', 'content': 'fixture'}, 5)
+            self.assertTrue(accepted['changed'])
+            recovery.observe(calls, [accepted])
+            self.assertEqual(recovery.request([], tools.available_tools(), tools.trace)[2], 'auto')
 
 
 if __name__ == '__main__':

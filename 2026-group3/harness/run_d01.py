@@ -10,7 +10,7 @@ from .client import ModelClient
 from .trace import Trace
 from .coding_tools import CodingTools, TOOLS, REPO
 from .stages import STAGES, stage_spec, acceptance_timeout
-from .source_policy import source_selection, APP_STAGES
+from .source_policy import source_selection, APP_STAGES, UI_STAGES
 
 SYSTEM = '''你是本地Coding Agent。先阅读任务，按计划调用真实工具开发并修复。
 你只可修改工具所指的工作区product。需求和验收只读，不得绕过或伪造验收。
@@ -77,6 +77,50 @@ class NoChangeGuard:
         if self.repeats >= 2:
             raise ValueError('same_content_write_without_progress: 连续两轮提交未变化内容，停止并保留Trace')
         return self.repeats
+
+
+class ArgumentRecovery:
+    """For the UI stages, retry a rejected mutation with its exact native schema."""
+    def __init__(self):
+        self.tool = None
+        self.attempts = 0
+        self.feedback = None
+
+    def observe(self, calls, observations):
+        failure = next((
+            (call.get('function', {}).get('name'), observation)
+            for call, observation in zip(calls, observations)
+            if call.get('function', {}).get('name') in ('write_file', 'replace_text')
+            and observation.get('error_code') == 'tool_argument_schema_mismatch'
+        ), None)
+        if failure is None:
+            self.tool = None
+            self.attempts = 0
+            self.feedback = None
+            return
+        name, observation = failure
+        self.attempts = self.attempts + 1 if self.tool == name else 1
+        self.tool = name
+        self.feedback = observation
+        if self.attempts >= 3:
+            raise ValueError('repeated_tool_argument_error: 三次同一写入工具参数错误，保留Trace；最后错误：'
+                             + observation['error'])
+
+    def request(self, messages, available, trace):
+        if not self.tool:
+            return messages, available, 'auto'
+        matching = [tool for tool in available if tool['function']['name'] == self.tool]
+        if len(matching) != 1:
+            raise ValueError('参数修复工具不在当前允许列表')
+        fields = ', '.join(self.feedback['expected_fields'])
+        prompt = (f'上次{self.tool}未执行，错误为：{self.feedback["error"]}\n'
+                  f'本轮重新生成一次{self.tool}调用，只能使用字段 {fields}。'
+                  '文件路径、源码或局部替换参数按当前真实需求生成，不要再使用上次错误字段名。')
+        trace.event('tool_argument_recovery', tool=self.tool, attempt=self.attempts,
+                    expected_fields=self.feedback['expected_fields'],
+                    received_fields=self.feedback['received_fields'])
+        return (messages + [{'role': 'user', 'content': prompt}], matching,
+                {'type': 'function', 'function': {'name': self.tool}})
 
 
 def checkpoint(tools, trace, rounds, reason, timeout):
@@ -319,6 +363,7 @@ def run(args, trace):
         read_guard = ReadLoopGuard()
         check_policy = CheckpointPolicy()
         no_change_guard = NoChangeGuard()
+        argument_recovery = ArgumentRecovery() if stage in UI_STAGES else None
         while client.calls < args.max_calls:
             remaining()
             if tools.accepted():
@@ -328,10 +373,13 @@ def run(args, trace):
             client.timeout = min(args.request_timeout, remaining())
             messages = request_messages(task, plan, tools, rounds, trace)
             available = tools.available_tools()
+            tool_choice = 'auto'
+            if argument_recovery:
+                messages, available, tool_choice = argument_recovery.request(messages, available, trace)
             allowed_names = {t['function']['name'] for t in available}
             print(f'正在请求模型{client.calls + 1}，本次等待上限{client.timeout:.0f}秒，'
                   f'输出上限{args.max_output_tokens} token……', flush=True)
-            response = client.chat(messages, tools=available, tool_choice='auto', max_tokens=args.max_output_tokens)
+            response = client.chat(messages, tools=available, tool_choice=tool_choice, max_tokens=args.max_output_tokens)
             choice = response['choices'][0]
             message = choice['message']
             if choice.get('finish_reason') == 'length':
@@ -379,6 +427,8 @@ def run(args, trace):
                 if tools.accepted():
                     break
             no_change_guard.observe(calls, observations)
+            if argument_recovery:
+                argument_recovery.observe(calls, observations)
             repeated = read_guard.observe(calls, tools.hashes())
             if repeated == 2:
                 trace.event('repeated_read_warning', identical_rounds=repeated)
