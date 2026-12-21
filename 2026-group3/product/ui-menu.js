@@ -142,6 +142,7 @@
     setTimeout(restore, 0);
   });
   window.addEventListener('pagehide', function () {
+    if (window.__studyosImporting) return;
     try { localStorage.setItem(KEY, JSON.stringify(capture())); } catch (e) {}
   });
 })(window);
