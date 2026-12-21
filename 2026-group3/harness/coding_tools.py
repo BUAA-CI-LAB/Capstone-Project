@@ -51,7 +51,7 @@ TOOLS = [
            {'path': {'type': 'string'}, 'expected_sha256': {'type': 'string'},
             'old': {'type': 'string'}, 'new': {'type': 'string'}}),
     schema('run_check', '运行当前阶段的固定浏览器验收，返回真实结果和截图路径。失败后修复再测。', {}),
-    schema('run_shell', '在product工作目录执行只读命令：pwd、ls [相对目录]、wc 文件、head 文件、tail 文件、grep 字面关键词 文件。输出限长，写文件使用write_file/replace_text，浏览器验收使用run_check。', {'command': {'type':'string'}}),
+    schema('run_shell', '在product工作目录执行只读命令：pwd、ls [-la] [相对目录]、wc [-l] 文件、head 文件、tail 文件、grep [-n] 字面关键词 文件（例如 grep -n needle sample.txt）。输出限长，写文件使用write_file/replace_text，浏览器验收使用run_check。', {'command': {'type':'string'}}),
 ]
 
 

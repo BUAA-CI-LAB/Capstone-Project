@@ -17,6 +17,13 @@ def shell_command(root, resolve, command, timeout):
     if not words:
         raise ValueError('Empty command')
     verb, args = words[0], words[1:]
+    # Accept ordinary spellings of the fixed, bounded operations as well.
+    if verb == 'grep' and args[:1] == ['-n']:
+        args = args[1:]
+    if verb == 'wc' and args[:1] == ['-l']:
+        args = args[1:]
+    if verb == 'ls' and args[:1] in (['-l'], ['-a'], ['-la'], ['-al']):
+        args = args[1:]
     if verb == 'pwd' and not args:
         argv = []
     elif verb == 'ls' and len(args) <= 1:
@@ -34,7 +41,7 @@ def shell_command(root, resolve, command, timeout):
             raise ValueError('Expected a regular product file')
         argv = ['-F', '-n', '-m', '50', '--', pattern, str(target)]
     else:
-        raise ValueError('Supported commands: pwd; ls [path]; wc file; head file; tail file; grep literal file. No pipes or redirects.')
+        raise ValueError('Supported commands: pwd; ls [path]; wc [-l] file; head file; tail file; grep [-n] literal file. No pipes or redirects.')
     executable = shutil.which(verb)
     if os.name == 'posix':
         executable = str(Path('/usr/bin') / verb)

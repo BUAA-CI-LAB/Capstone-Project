@@ -56,11 +56,24 @@ class CodingToolsTests(unittest.TestCase):
         if os.name!='posix':
             self.skipTest('Native DGX utilities are tested on Linux')
         self.tools.execute('write_file',{'path':'sample.txt','content':'alpha\nbeta\n'})
-        result=self.tools.call('run_shell',{'command':'grep beta sample.txt'},3)
+        result=self.tools.call('run_shell',{'command':'grep -n beta sample.txt'},3)
         self.assertEqual(result['exit_code'],0)
         self.assertIn('2:beta',result['stdout'])
         self.assertEqual(self.trace.events[-1]['exit_code'],0)
         self.assertEqual(self.trace.events[-1]['files_changed'],[])
+
+    def test_shell_grep_line_number_option_is_normalized(self):
+        import sys
+        from types import SimpleNamespace
+        self.tools.execute('write_file',{'path':'sample.txt','content':'alpha\nbeta\n'})
+        def execute(argv, **kwargs):
+            self.assertEqual(argv[1:7],['-F','-n','-m','50','--','beta'])
+            kwargs['stdout'].write(b'2:beta\n')
+            return SimpleNamespace(returncode=0)
+        with patch('harness.shell_tools.shutil.which',return_value=sys.executable), patch('harness.shell_tools.subprocess.run',side_effect=execute):
+            result=self.tools.call('run_shell',{'command':'grep -n beta sample.txt'},3)
+        self.assertEqual(result['exit_code'],0)
+        self.assertEqual(result['stdout'],'2:beta\n')
 
     def test_nonzero_checker_cannot_pass(self):
         def fake_process(args, **kwargs):
