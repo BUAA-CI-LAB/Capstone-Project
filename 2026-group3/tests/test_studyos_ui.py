@@ -108,6 +108,8 @@ class StudyOSUITests(unittest.TestCase):
             messages, available, choice = recovery.request([], tools.available_tools(), tools.trace)
             self.assertEqual(choice, {'type': 'function', 'function': {'name': 'write_file'}})
             self.assertEqual([t['function']['name'] for t in available], ['write_file'])
+            # A truncated or text-only retry skips observe() in the main loop.
+            self.assertEqual(recovery.request([], tools.available_tools(), tools.trace)[2], 'auto')
             self.assertIn('file_path', messages[-1]['content'])
             self.assertIn('content, path', messages[-1]['content'])
             recovery.observe(calls, [rejected])

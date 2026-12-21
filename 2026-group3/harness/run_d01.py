@@ -107,7 +107,7 @@ class ArgumentRecovery:
                              + observation['error'])
 
     def request(self, messages, available, trace):
-        if not self.tool:
+        if not self.tool or self.feedback is None:
             return messages, available, 'auto'
         matching = [tool for tool in available if tool['function']['name'] == self.tool]
         if len(matching) != 1:
@@ -119,6 +119,8 @@ class ArgumentRecovery:
         trace.event('tool_argument_recovery', tool=self.tool, attempt=self.attempts,
                     expected_fields=self.feedback['expected_fields'],
                     received_fields=self.feedback['received_fields'])
+        # Consume this retry even when the server returns no usable tool call.
+        self.feedback = None
         return (messages + [{'role': 'user', 'content': prompt}], matching,
                 {'type': 'function', 'function': {'name': self.tool}})
 
@@ -384,10 +386,14 @@ def run(args, trace):
             message = choice['message']
             if choice.get('finish_reason') == 'length':
                 trace.event('truncated_generation', step=client.calls)
+                if argument_recovery:
+                    print('输出截断，下一轮恢复自动工具选择。', flush=True)
                 rounds.append([{'role': 'user', 'content': '上次模型输出被截断，未执行其中工具。请每轮只写一个更小的文件，优先最小功能，不要长篇解释。'}])
                 continue
             calls = message.get('tool_calls') or []
             if not calls:
+                if argument_recovery:
+                    print('本轮没有工具调用，下一轮恢复自动工具选择。', flush=True)
                 rounds.append([{'role': 'assistant', 'content': message.get('content') or ''},
                                {'role': 'user', 'content': '尚未通过程序验收。请调用工具实际开发并运行run_check，自述完成不能替代验收。'}])
                 continue
