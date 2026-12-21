@@ -20,6 +20,9 @@ STAGES = {
     'desktop-settings': Stage('D04-desktop-settings', 'D04-desktop-settings.md', 'harness.check_desktop_settings', 'd04-desktop-settings'),
     'ui-shell': Stage('S02-ui-shell', 'S02-ui-shell.md', 'harness.check_ui_shell', 's02-ui-shell'),
     'ui-apps': Stage('S02-ui-apps', 'S02-ui-apps.md', 'harness.check_ui_apps', 's02-ui-apps'),
+    'file-move': Stage('S03-file-move', 'S03-file-move.md', 'harness.check_file_move', 's03-file-move'),
+    'file-text': Stage('S03-file-text', 'S03-file-text.md', 'harness.check_file_text', 's03-file-text'),
+    'file-media': Stage('S03-file-media', 'S03-file-media.md', 'harness.check_file_media', 's03-file-media'),
 }
 
 
@@ -32,4 +35,6 @@ def stage_spec(stage):
 def acceptance_timeout(stage):
     # S02 runs D04 plus additional browser contexts at two viewport sizes.
     stage_spec(stage)
+    if stage in ('file-move', 'file-text', 'file-media'):
+        return 180
     return 120 if stage in ('ui-shell', 'ui-apps') else 60
