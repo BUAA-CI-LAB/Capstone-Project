@@ -7,6 +7,10 @@ APP_STAGES = frozenset({'files-notes', 'terminal-calculator', 'desktop-settings'
 
 
 def source_selection(stage, hashes):
+    if stage == 'transfer':
+        selected = [x for x in ('workspace-transfer.js','ui-menu.js') if x in hashes]
+        return dict(stage=stage,selected_paths=selected,not_preloaded_paths=sorted(set(hashes)-set(selected)),
+                    note='迁移只预载迁移脚本和窗口恢复脚本。index.html 仅按需读取末尾。')
     if stage == 'study-widgets':
         selected = [p for p in ('styles.css', 'todo.js' if 'todo.js' in hashes else 'ui-menu.js') if p in hashes]
         return dict(stage=stage, selected_paths=selected, not_preloaded_paths=sorted(set(hashes)-set(selected)),
