@@ -19,7 +19,7 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
 .eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.18em;color:#7fa8ff;text-transform:uppercase}
 .title{margin:0 0 12px;font-size:40px;line-height:1.1;font-weight:800}
 .subtitle{margin:0;font-size:15px;line-height:1.6;color:#c3d0e8}
-.legend{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:10;background:rgba(11,18,32,.72);border:1px solid #22314f;border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
+.legend{display:none}
 .legend-title{display:block;font-size:12px;letter-spacing:.12em;color:#8ea3c9;margin-bottom:10px}
 .legend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .legend-list li{display:flex;align-items:center;gap:8px}
@@ -55,7 +55,9 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
 @media(max-width:640px){
 .title{font-size:28px}
 .hero{top:70px;max-width:calc(100% - 48px)}
-.legend{display:none}
 .foot{font-size:11px}
 .part-btn{white-space:nowrap}
+.part-nav{position:fixed;right:auto;left:0;bottom:auto;top:140px;transform:none;width:100%;z-index:15;padding:0 12px}
+.part-nav-list{flex-direction:row;flex-wrap:wrap;gap:4px}
 }
+#webgl-fallback ~ #part-nav, #webgl-fallback ~ #part-strip, #webgl-fallback ~ .progress-wrap { display: none; }

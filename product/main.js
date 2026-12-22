@@ -318,4 +318,5 @@ if (resetBtn) {
 }
 
 }
+
 init();
