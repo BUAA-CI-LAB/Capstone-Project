@@ -1,0 +1,36 @@
+{
+  "round": 9,
+  "module": "M2",
+  "folder": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/",
+  "browser": "runs/2026-12-11-ploopy-m2-trial09/browser/report.json",
+  "passed": true,
+  "requests": [
+    {
+      "id": "chatcmpl-c500044b",
+      "start": "2026-12-11T03:14:43.222109+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/serving.jsonl",
+      "step": 1,
+      "first_seen": 9
+    }
+  ],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/replay.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/main.js": "16692e6220eb469eb4a624241fcd08b811732bf7371ae62372fefb04e2ac6d89",
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/agent.jsonl": "3dbb7987dc2b39bf9f1f365b3efa02a5a923b15a0ce58523a79928d7db3de43f",
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/serving.jsonl": "39c608074eb95a9ae6ae102e952a03031ddaa9fee81d6aab5fa6fe3576d6a2e3",
+    "runs/2026-12-11-ploopy-m2-trial09/browser/report.json": "d5075f9d7ea7f271614265e702e8879f7d573662e358ace19ddb466315c28827",
+    "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/replay.json": "bbf27784cd37eb918a70d7481fb532f601b8999f1695c173c41d27c40fbef051"
+  },
+  "spark_files": {
+    "style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "main.js": "16692e6220eb469eb4a624241fcd08b811732bf7371ae62372fefb04e2ac6d89"
+  },
+  "spark_folder": "trial-09-m2-integration",
+  "archive_only": true
+}
