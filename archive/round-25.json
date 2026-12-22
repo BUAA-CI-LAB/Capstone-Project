@@ -1,0 +1,41 @@
+{
+  "round": 25,
+  "module": "M8",
+  "folder": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/",
+  "browser": "runs/2026-12-11-ploopy-m8-trial25/browser/report.json",
+  "passed": true,
+  "requests": [
+    {
+      "id": "chatcmpl-6ef644f0",
+      "start": "2026-12-11T07:25:32.523968+00:00",
+      "agent": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 25
+    },
+    {
+      "id": "chatcmpl-23a7494e",
+      "start": "2026-12-11T07:29:14.475250+00:00",
+      "agent": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/serving.jsonl",
+      "step": 2,
+      "first_seen": 25
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/index.html": "6843c6edceffaab982747dbeb1ad57071f999eb6d7478a0e77d386153dd68e87",
+    "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+    "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/main.js": "154b876b1b54608a4f3e298eca0c9ec3ac5af4eefdc968ca8b41c4ec76301ddd",
+    "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/serving.jsonl": "4997b406caeaaa7de72e4ff4cd51acb78a2cd79cd715a62a8738beafa14bd38b",
+    "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl": "b2deddd52a96e4c19bc0ca264c7f1dd5119c1905deef24401c3165f930c92c26",
+    "runs/2026-12-11-ploopy-m8-trial25/browser/report.json": "d69f69ce1ca7bf8c04f74d842d8399b3aff579ccc8a94a556b675fc4f031d40d"
+  },
+  "spark_files": {
+    "style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+    "index.html": "6843c6edceffaab982747dbeb1ad57071f999eb6d7478a0e77d386153dd68e87",
+    "main.js": "154b876b1b54608a4f3e298eca0c9ec3ac5af4eefdc968ca8b41c4ec76301ddd"
+  },
+  "spark_folder": "trial-25-m8-cues",
+  "archive_only": true
+}

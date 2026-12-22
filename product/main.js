@@ -76,6 +76,16 @@ const partInfo = {
 
 const sectionNames = ["总览", "头梁", "支撑区", "耳罩", "驱动组件", "展开总览"];
 const stageProgresses = [0, 0.16, 0.36, 0.56, 0.76, 1];
+const subtitleCues = [
+  "一副开源的平面磁性耳机。头梁在上、耳罩在下，先看它装配完成时的整体形态。",
+  "头梁分离，两侧滑块沿轨道滑动，展示可调节的附件结构。",
+  "支撑区连接头梁与左右耳侧，是承力与定位的关键区域。",
+  "耳罩对准驱动器并旋转卡入，完成声学组件的装配。",
+  "内部由柔性电路板、打印内外环与磁铁组成，构成平面磁驱动单元。",
+  "全部 41 个渲染节点已展开。向上滚动即可重新装配模型。"
+];
+const subtitleEl = document.querySelector(".hero .subtitle");
+if (subtitleEl) subtitleEl.setAttribute("aria-live", "polite");
 
 const loader = new GLTFLoader();
 loader.load(
@@ -147,7 +157,7 @@ loader.load(
     resize();
     updateScroll();
     
-    status.textContent = "模型已装配 · " + parts.length + " 个零件";
+    status.textContent = "模型已加载 · " + parts.length + " 个网格";
     loaderEl.style.display = "none";
     window.__site.ready = true;
   },
@@ -347,6 +357,7 @@ function updateSection() {
       if (i === section) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
     });
+    if (subtitleEl) subtitleEl.textContent = subtitleCues[section];
   }
 }
 
@@ -365,6 +376,7 @@ navLinks.forEach((link, i) => {
 
 window.addEventListener("scroll", updateSection);
 updateSection();
+if (subtitleEl) subtitleEl.textContent = subtitleCues[window.__site.section];
 
 renderer.domElement.style.touchAction = 'pan-y';
 
