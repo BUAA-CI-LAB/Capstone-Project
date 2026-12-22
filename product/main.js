@@ -48,8 +48,8 @@ let selectedPart = null;
 let currentSection = 0;
 
 const partInfo = {
-  "HEB - Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
-  "HEB - Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+  "HEB_-_Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+  "HEB_-_Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
   "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。耳罩在官方装配中对准并旋入驱动组件。" },
   "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。与另一侧耳罩对应，可单独高亮观察。" },
   "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" },
