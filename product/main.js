@@ -493,3 +493,44 @@ if (resetBtn) {
 }
 
 init();
+
+
+(() => {
+  const links = Array.from(document.querySelectorAll('.part-nav-link'));
+  const eyebrow = document.querySelector('.eyebrow');
+  const total = links.length;
+  const isWide = () => window.matchMedia('(min-width: 768px)').matches;
+
+  const sync = () => {
+    const idx = links.findIndex(l => l.getAttribute('aria-current') === 'step');
+    if (idx < 0) return;
+    const label = links[idx].textContent.trim();
+    const num = String(idx + 1).padStart(2, '0');
+    const hint = isWide() ? ' ← →' : '';
+    if (eyebrow) eyebrow.textContent = `${num} / ${String(total).padStart(2, '0')} · ${label}${hint}`;
+  };
+
+  const go = (dir) => {
+    const idx = links.findIndex(l => l.getAttribute('aria-current') === 'step');
+    if (idx < 0) return;
+    const next = idx + dir;
+    if (next < 0 || next >= total) return;
+    links[next].click();
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); links[0].click(); }
+    else if (e.key === 'End') { e.preventDefault(); links[total - 1].click(); }
+  });
+
+  const mo = new MutationObserver(sync);
+  links.forEach(l => mo.observe(l, { attributes: true, attributeFilter: ['aria-current'] }));
+  window.addEventListener('resize', sync);
+  sync();
+})();
+
