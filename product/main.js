@@ -42,8 +42,9 @@ controls.enableDamping = !prefersReducedMotion;
 controls.dampingFactor = 0.08;
 controls.enableZoom = false;
 controls.target.set(0, 0, 0);
-let initialCameraPos = new THREE.Vector3();
-let initialTarget = new THREE.Vector3();
+let modelRadius = 1;
+let modelCenter = new THREE.Vector3();
+const EXPLODE_MAX = 50;
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
 scene.add(hemi);
@@ -107,12 +108,9 @@ loader.load(
       }
     });
 
-    const dist = maxDim * 1.6;
-    camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
-    controls.target.copy(center);
-    camera.near = maxDim / 100;
-    camera.far = maxDim * 10;
-    camera.updateProjectionMatrix();
+    modelCenter.copy(center);
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    modelRadius = sphere.radius + EXPLODE_MAX;
     
     scene.add(model);
     
@@ -130,8 +128,6 @@ loader.load(
     }
     
     resize();
-    initialCameraPos.copy(camera.position);
-    initialTarget.copy(controls.target);
     updateScroll();
     
     status.textContent = "模型已装配 · " + parts.length + " 个零件";
@@ -156,9 +152,8 @@ function updateScroll() {
   if (progressFill) progressFill.style.width = (scrollProgress * 100) + "%";
   if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
   
-  const maxOffset = 50;
   meshData.forEach((d) => {
-    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * maxOffset);
+    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * EXPLODE_MAX);
   });
   
   if (model) {
@@ -169,7 +164,50 @@ function updateScroll() {
       d.partEntry.position = [tmpVec.x, tmpVec.y, tmpVec.z];
     });
   }
+  
+  applyScrollCamera();
   requestRender();
+}
+
+function applyScrollCamera() {
+  if (!model) return;
+  
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
+  const halfFov = Math.min(fovRad, hFovRad) * 0.5;
+  const dist = (modelRadius / Math.sin(halfFov)) * 1.1;
+  
+  const keys = [
+    { p: 0, yaw: -12, elev: 10 },
+    { p: 0.33, yaw: 16, elev: 15 },
+    { p: 0.68, yaw: 48, elev: 20 },
+    { p: 1, yaw: 30, elev: 12 }
+  ];
+  
+  let yaw, elev;
+  if (prefersReducedMotion) {
+    yaw = keys[0].yaw;
+    elev = keys[0].elev;
+  } else {
+    let i = 0;
+    while (i < keys.length - 1 && scrollProgress > keys[i + 1].p) i++;
+    const k0 = keys[i];
+    const k1 = keys[i + 1];
+    const t = (scrollProgress - k0.p) / (k1.p - k0.p);
+    yaw = k0.yaw + (k1.yaw - k0.yaw) * t;
+    elev = k0.elev + (k1.elev - k0.elev) * t;
+  }
+  
+  const yawRad = THREE.MathUtils.degToRad(yaw);
+  const elevRad = THREE.MathUtils.degToRad(elev);
+  
+  camera.position.set(
+    modelCenter.x + dist * Math.cos(elevRad) * Math.sin(yawRad),
+    modelCenter.y + dist * Math.sin(elevRad),
+    modelCenter.z + dist * Math.cos(elevRad) * Math.cos(yawRad)
+  );
+  controls.target.copy(modelCenter);
+  controls.update();
 }
 
 function resize() {
@@ -179,24 +217,13 @@ function resize() {
   camera.aspect = w / h;
   
   if (model) {
-    const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    
-    const fovRad = THREE.MathUtils.degToRad(camera.fov);
-    const distV = (maxDim * 0.5) / Math.tan(fovRad * 0.5);
-    const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
-    const distH = (maxDim * 0.5) / Math.tan(hFovRad * 0.5);
-    
-    const dist = Math.max(distV, distH) * 1.6;
-    camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
-    controls.target.copy(center);
+    const maxDim = modelRadius * 2;
     camera.near = maxDim / 100;
     camera.far = maxDim * 10;
   }
   
   camera.updateProjectionMatrix();
+  applyScrollCamera();
   requestRender();
 }
 window.addEventListener("resize", resize);
@@ -303,6 +330,7 @@ function requestRender() {
     controls.update();
     renderer.render(scene, camera);
     window.__site.cameraPosition = [camera.position.x, camera.position.y, camera.position.z];
+    window.__site.cameraTarget = [controls.target.x, controls.target.y, controls.target.z];
   });
 }
 controls.addEventListener('change', requestRender);
@@ -310,9 +338,7 @@ controls.addEventListener('change', requestRender);
 const resetBtn = document.getElementById("camera-reset");
 if (resetBtn) {
   resetBtn.addEventListener("click", () => {
-    camera.position.copy(initialCameraPos);
-    controls.target.copy(initialTarget);
-    controls.update();
+    applyScrollCamera();
     requestRender();
   });
 }
