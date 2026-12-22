@@ -257,3 +257,7 @@ body { background: #f5f2eb !important; color: #1a1a1a !important; }
 .loader-ring { border-color: #e0dcd3 !important; border-top-color: #e63946 !important; }
 .loader-text { color: #666 !important; }
 @media (max-width: 999px) { .part-nav-link::before { display: none !important; } } .part-btn { padding: 4px 6px !important; } .hero::after { display: none !important; }
+
+.progress-bar { position: relative; touch-action: none; overflow: visible; cursor: pointer; }
+.progress-bar::before { content: ''; position: absolute; top: -7px; bottom: -7px; left: 0; right: 0; }
+.progress-handle { position: absolute; width: 12px; height: 12px; background: #e34234; border-radius: 50%; top: 50%; transform: translateY(-50%); pointer-events: none; }

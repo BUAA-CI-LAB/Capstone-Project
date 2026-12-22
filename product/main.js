@@ -539,3 +539,85 @@ document.querySelector('.title').textContent = headings[idx];
   sync();
 })();
 
+
+(() => {
+  const bar = document.querySelector('.progress-bar');
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  if (!bar || !fill || !label) return;
+
+  const handle = document.createElement('div');
+  handle.className = 'progress-handle';
+  bar.appendChild(handle);
+
+  const getRange = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    return max > 0 ? max : 1;
+  };
+
+  const update = (frac) => {
+    const clamped = Math.max(0, Math.min(1, frac));
+    const pct = Math.round(clamped * 100);
+    fill.style.width = pct + '%';
+    handle.style.left = pct + '%';
+    label.textContent = pct + '%';
+    bar.setAttribute('aria-valuenow', pct);
+  };
+
+  const setFromX = (clientX) => {
+    const rect = bar.getBoundingClientRect();
+    const frac = (clientX - rect.left) / rect.width;
+    const target = frac * getRange();
+    window.scrollTo({ top: target, behavior: 'auto' });
+    update(frac);
+  };
+
+  let dragging = false;
+
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragging = true;
+    bar.setPointerCapture(e.pointerId);
+    setFromX(e.clientX);
+    e.preventDefault();
+  });
+
+  bar.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    setFromX(e.clientX);
+  });
+
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    bar.releasePointerCapture(e.pointerId);
+  };
+
+  bar.addEventListener('pointerup', endDrag);
+  bar.addEventListener('pointercancel', endDrag);
+
+  bar.addEventListener('keydown', (e) => {
+    const current = parseInt(bar.getAttribute('aria-valuenow') || '0', 10) / 100;
+    let next = current;
+    if (e.key === 'ArrowLeft') next = Math.max(0, current - 0.01);
+    else if (e.key === 'ArrowRight') next = Math.min(1, current + 0.01);
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = 1;
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    const target = next * getRange();
+    window.scrollTo({ top: target, behavior: 'auto' });
+    update(next);
+  });
+
+  const syncOnScroll = () => {
+    const max = getRange();
+    const frac = window.scrollY / max;
+    update(frac);
+  };
+
+  window.addEventListener('scroll', syncOnScroll, { passive: true });
+  syncOnScroll();
+})();
+(() => { const el = document.querySelector('.progress-bar'); if (!el) return; el.setAttribute('role', 'slider'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', '拆解进度'); })();
