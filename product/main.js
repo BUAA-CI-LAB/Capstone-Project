@@ -403,6 +403,49 @@ if (subtitleEl) subtitleEl.textContent = subtitleCues[window.__site.section];
 
 renderer.domElement.style.touchAction = 'pan-y';
 
+// M11: 3D Mesh Click Selection
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let pointerDownPos = null;
+let pointerDownTime = 0;
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+  pointerDownTime = performance.now();
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerDownPos) return;
+  const dx = e.clientX - pointerDownPos.x;
+  const dy = e.clientY - pointerDownPos.y;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const duration = performance.now() - pointerDownTime;
+  pointerDownPos = null;
+
+  if (dist > 5 || duration > 300) return;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+  const visibleMeshes = meshData.filter(d => d.mesh.visible).map(d => d.mesh);
+  const intersects = raycaster.intersectObjects(visibleMeshes, false);
+
+  if (intersects.length > 0) {
+    const hitMesh = intersects[0].object;
+    const meshEntry = meshData.find(d => d.mesh === hitMesh);
+    if (meshEntry) {
+      const partId = meshEntry.partEntry.name;
+      if (partInfo[partId]) {
+        selectPart(partId);
+        window.__site.lastPointerPart = partId;
+        window.__site.pointerPickCount = (window.__site.pointerPickCount || 0) + 1;
+      }
+    }
+  }
+});
+
 function requestRender() {
   if (renderQueued) return;
   renderQueued = true;
