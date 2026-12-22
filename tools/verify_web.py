@@ -43,6 +43,17 @@ for f in notes:
             if note['module'] in ('M15','M16','M17'):
                 files={n:git('show',note['base']+':product/'+n).decode('utf8') for n in note['artifacts']}
                 spec=json.loads(git('show',note['base']+':tasks/'+note['module']+'.json'))
+                if agent[0]['type']=='source_css':
+                    src=external/agent[0]['source']
+                    event=next(e for e in lines(src/'agent.jsonl') if e['type']=='llm' and e['request_id']==agent[0]['request'])
+                    assert event['complete'] and any(e['request_id']==event['request_id'] for e in lines(src/'serving.jsonl'))
+                    saved=(src/event['output_sse']).read_bytes()
+                    assert sha(saved)==agent[0]['sha256'] and b'[DONE]' in saved
+                    chain=[json.loads(z[6:]) for z in saved.splitlines() if z.startswith(b'data: {')]
+                    assert {z['id'] for z in chain}=={event['request_id']}
+                    first=json.loads(''.join(k['delta'].get('content') or '' for z in chain for k in z['choices']))
+                    first['style']+='\n'+reply['style']
+                    reply=first
                 assert reply['plan']==write['args']['plan']
                 assert len(spec)==len(write['args']['edits'])
                 for (key,(name,start,end)),edit in zip(spec.items(),write['args']['edits']):
