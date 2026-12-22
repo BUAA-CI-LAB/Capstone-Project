@@ -1,0 +1,118 @@
+"""CDP checks for locally served product. This module contains no webpage edits."""
+import argparse, base64, json, os, statistics, time
+from pathlib import Path
+from urllib.request import urlopen
+import importlib.util
+spec = importlib.util.spec_from_file_location("browser", Path(__file__).with_name("check-browser.py"))
+browser = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(browser)
+
+def verify(ws, port, args):
+    seq = 0
+    errors = []
+    def call(method, **params):
+        nonlocal seq
+        seq += 1
+        ws.send(json.dumps(dict(id=seq, method=method, params=params)))
+        while True:
+            m = json.loads(ws.recv())
+            if m.get("method") == "Runtime.exceptionThrown":
+                errors.append(str(m["params"]["exceptionDetails"].get("text"))[:180])
+            if m.get("method") == "Log.entryAdded" and m["params"]["entry"]["level"]=="error":
+                errors.append(m["params"]["entry"]["text"][:180])
+            if m.get("id") == seq:
+                if "error" in m: raise RuntimeError(str(m["error"])[:300])
+                return m["result"]
+    def ev(expr):
+        r=call("Runtime.evaluate",expression=expr,returnByValue=True,awaitPromise=True)
+        if "exceptionDetails" in r: raise RuntimeError(str(r["exceptionDetails"])[:260])
+        return r["result"].get("value")
+    def shot(name):
+        data = call('Page.captureScreenshot',format='png',fromSurface=True)
+        (args.output/name).write_bytes(base64.b64decode(data["data"]))
+    call("Page.enable")
+    call("Runtime.enable")
+    call("Log.enable")
+    call("Page.addScriptToEvaluateOnNewDocument", source="""
+    window.sampleDraws=[];
+    for(const K of [WebGLRenderingContext,WebGL2RenderingContext]){
+      for(const fn of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){
+        const old=K.prototype[fn];
+        K.prototype[fn]=function(...args){
+          if(window.measuring) sampleDraws.push(performance.now());
+          return old.apply(this,args);
+        }
+      }
+    }
+    """)
+    ws.settimeout(100)
+    probes=[]
+    for w,h in [(1440,900),(390,844)]:
+        call("Emulation.setDeviceMetricsOverride",width=w,height=h,mobile=w<500,deviceScaleFactor=1)
+        call("Page.navigate",url=f"http://127.0.0.1:{port}/?p=0&measure={w}")
+        time.sleep(.5)
+        browser.wait_for(lambda:ev(f"location.search.endsWith('={w}') && !!window.__site?.ready"),25)
+        time.sleep(.45)
+        shot(f'assembly-{w}.png')
+        rec=ev("""(async()=>{
+          const pause=()=>new Promise(res=>requestAnimationFrame(res));
+          const c=document.querySelector('canvas'), gl=c.getContext('webgl2')||c.getContext('webgl');
+          const ext=gl.getExtension('WEBGL_debug_renderer_info');
+          let before=gl.getError();
+          const limit=document.documentElement.scrollHeight-innerHeight;
+          const sample=()=>[window.__site.progress,window.__site.section,window.__site.cameraPosition];
+          const start=sample();
+          const scrollFrame=[],drawFrame=[];
+          for(let i=0;i<8;i++){scrollTo(0,i*limit/100);await pause()}
+          scrollTo(0,0);await pause();await pause();
+          window.measuring=true;sampleDraws.length=0;
+          let first=await pause(),last=first,n=0;
+          for(let i=1;i<=92;i++){
+            if(i<=90) scrollTo(0,limit*i/90);
+            const t=await pause();
+            scrollFrame.push(t-first);
+            if(sampleDraws.length>n){drawFrame.push(t-first);n=sampleDraws.length}
+            last=t;
+          }
+          window.measuring=false;
+          return {start,end:sample(),elapsed_ms:last-first,raf_ms:scrollFrame,
+            draw_ms:drawFrame,draw_calls:n,webgl:[before,gl.getError()],
+            renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown',
+            meshes:window.__site.parts.length,errors:window.__site.errors}
+        })()""")
+        shot(f'exploded-{w}.png')
+        t=rec['draw_ms']
+        gaps=sorted(v-u for u,v in zip(t,t[1:]))
+        rec.update(width=w,height=h,drawn_frames=len(t),fps=round(len(t)*1000/rec['elapsed_ms'],2),
+            p95_ms=round(gaps[(95*len(gaps)-1)//100],2) if gaps else None)
+        rec['passed']=len(t)>5 and rec['end'][0]>.99 and not any(rec['webgl']) and not rec['errors'] and rec["meshes"]==41
+        if w==1440 and args.mode in ('M12','M13'):
+            rec['treatment']=ev("""(()=>{let s=getComputedStyle(document.querySelector('.stage'));
+            return [s.backgroundImage,getComputedStyle(document.querySelector('.title')).fontSize,
+            getComputedStyle(document.querySelector('.eyebrow')).color]})()""")
+            rec['passed'] &= 'gradient' in rec['treatment'][0] and rec['treatment'][2] not in ('rgb(127, 168, 255)','rgb(142, 163, 201)')
+        if w==1440 and args.mode=='M13':
+            observed=[]
+            ev("scrollTo(0,0);document.activeElement.blur()")
+            time.sleep(.5)
+            for key in ['ArrowRight','ArrowRight','ArrowLeft','Home','End']:
+                for action in ['keyDown','keyUp']:
+                    call('Input.dispatchKeyEvent',type=action,key=key,code=key)
+                time.sleep(1.1)
+                observed.append(ev('window.__site.section'))
+            rec['keyboard']=observed
+            rec['passed'] &= observed==[1,2,1,0,5]
+        if w==1440 and args.video:
+            for i in range(121):
+                ev(f"scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*{i}/120)")
+                ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
+                shot(f'frame-{i:03}.png')
+        probes.append(rec)
+    return dict(passed=all(r['passed'] for r in probes) and not errors,errors=errors,views=probes)
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    for k in ['product','output','chrome']: ap.add_argument('--'+k,type=Path,required=True)
+    ap.add_argument('--mode',default='baseline')
+    ap.add_argument('--video',action='store_true')
+    browser.verify=verify
+    raise SystemExit(browser.check(ap.parse_args()))

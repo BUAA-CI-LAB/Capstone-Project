@@ -1,0 +1,14 @@
+host: 127.0.0.1
+port: 8000
+served-model-name: Qwen3.8-27B
+trust-remote-code: true
+tensor-parallel-size: 1
+gpu-memory-utilization: 0.45
+kv-cache-memory-bytes: 5368709120
+max-model-len: 32768
+enable-auto-tool-choice: true
+tool-call-parser: qwen3_coder
+reasoning-parser: qwen3
+max-num-seqs: 1
+max-num-batched-tokens: 1024
+enforce-eager: true

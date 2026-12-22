@@ -1,0 +1,32 @@
+轮次,模块,记录,与前一轮相比的文件变化,浏览器判定,请求编号
+1,M1,含请求记录,index.html、style.css、main.js,未通过,"chatcmpl-d01c63bf, chatcmpl-f3701a15, chatcmpl-a3cbbd95, chatcmpl-38f5efdc, chatcmpl-e3a2613c, chatcmpl-2f3be2c3, chatcmpl-6f1ea195, chatcmpl-fe485108, chatcmpl-68093556, chatcmpl-4e69293a, chatcmpl-f085cefb, chatcmpl-d6ee7a31"
+2,M1,含请求记录,main.js,未通过,"chatcmpl-5910206a, chatcmpl-657db40a"
+3,M1,含请求记录,style.css,通过,chatcmpl-24c06968
+4,M2,含请求记录,main.js,未通过,chatcmpl-c4f14624
+5,M2,含请求记录,无,无总判定,chatcmpl-04d43617
+6,M2,重放或整理,index.html、style.css、main.js,未通过,"chatcmpl-35046ff5, chatcmpl-5952767f"
+7,M2,重放或整理,无,未通过,无
+8,M2,含请求记录,无,未通过,"chatcmpl-d341482b, chatcmpl-c2c99e63"
+9,M2,重放或整理,main.js,通过,chatcmpl-c500044b
+10,M3,含请求记录,无,未通过,chatcmpl-9d8fe2cb
+11,M3,重放或整理,index.html、style.css、main.js,未通过,chatcmpl-8eff8684
+12,M3,重放或整理,main.js,未通过,无
+13,M3,重放或整理,index.html、main.js,通过,无
+14,M4,含请求记录,无,未通过,chatcmpl-34145833
+15,M4,重放或整理,index.html、style.css、main.js,未通过,chatcmpl-9cea1bb2
+16,M4,重放或整理,main.js,未通过,无
+17,M4,重放或整理,main.js,通过,无
+18,M4,含请求记录,style.css、main.js,未通过,chatcmpl-d0274084
+19,M5,含请求记录,main.js,未通过,"chatcmpl-df9e45af, chatcmpl-781f6454"
+20,M5,含请求记录,index.html、style.css,未通过,chatcmpl-c667d37d
+21,M5,含请求记录,main.js,未通过,chatcmpl-4b66a06d
+22,M5,含请求记录,style.css,通过,chatcmpl-470f6f33
+23,M6,含请求记录,index.html、main.js,通过,chatcmpl-ce64d467
+24,M7,含请求记录,index.html、main.js,未通过,chatcmpl-3d96d809
+25,M8,含请求记录,index.html、main.js,通过,"chatcmpl-6ef644f0, chatcmpl-23a7494e"
+26,M9,含请求记录,无,未通过,"chatcmpl-99cc2069, chatcmpl-85d94ea8"
+27,M9,重放或整理,index.html、main.js,未通过,无
+28,M10,含请求记录,style.css,未通过,chatcmpl-8905fb26
+29,M11,含请求记录,style.css、main.js,未通过,chatcmpl-e43f4d37
+30,M11,含请求记录,无,未通过,"chatcmpl-fe500c30, chatcmpl-337f0d72"
+31,M11,重放或整理,main.js,通过,"chatcmpl-fe500c30, chatcmpl-337f0d72"
