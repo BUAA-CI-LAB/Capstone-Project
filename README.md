@@ -1,3 +1,45 @@
+# 第一组 Cobza · 交互展陈页
+
+最终网页在 product，使用 Three.js r160 载入 Ploopy Headphones Rev A。执行下面的命令后，在支持 WebGL 2 的浏览器打开 http://127.0.0.1:8080/?p=0 。滚动、左右方向键、底部进度条、部件点选、单件隔离和复位都可用于检查。
+
+```sh
+python -m http.server 8080 --bind 127.0.0.1 --directory product
+```
+
+[在线历史版 M14](https://cobza-ploopy.ances-piopio.workers.dev/) 保留原样，线下展示的展陈页是 M19。
+
+## 检查代码来源
+
+开发机在 Windows 上使用 Python 3、httpx、Pillow、websocket-client、Node、Git 与 Chrome，无头测试使用 SwiftShader。Chrome 默认位置见命令行参数 --chrome。vLLM 在 DGX Spark 上提供 Qwen3.8-27B BF16。本地测试采用 SSH 回环转发，服务命令见下文。运行前先检查组内 GPU 进程。计量脚本中 3601740 是实验时的引擎 PID，换机或重启后重新从组内 nvidia-smi 结果确定，不沿用旧 PID 评估内存。
+
+```sh
+python -B tools/verify_import.py
+python -B tools/verify_web.py ../traces
+python -B tools/verify_web.py ../traces --studio
+python -B tools/verify_web.py ../traces --museum
+```
+
+原始响应仅随课程包分发，保持 traces 与克隆目录平级，独立于 Git。M15 至 M17 用 --studio；M18 至 M19 用 --museum。前期的按轮导入记录不代表原始开发时间。
+
+## 现场下发与失败定位
+
+在新的独立克隆中按模块起始提交运行，一次只跑一个模块。M18 首次下发位于 3f196f1，保留源响应的局部反馈分支见 27a1c23。M19 首次下发位于 634755b。两项分别执行下列命令，并在上一项通过后再执行下一项。重跑模型不保证与历史响应逐字相同。进入最终版本的修复分支按 dev-log/2026-12-23-展陈页.md 与当时提交复核。
+
+```sh
+python -Bu harness/studio.py M18
+python -Bu harness/studio.py M19
+```
+
+在具有源运行目录的测试副本中，局部样式修复使用 `python -Bu harness/refine_paper.py M18-20261222-235617`。M19 首次请求遇到长度上限，恢复命令为 `python -Bu harness/refine_scrub.py M19-20261223-001314`。局部修复会核查未改动的起始文件和有关失败记录。新开发结果会写入上级 evidence 目录。请使用未修改的检查脚本，验收通过的网页修改由执行器在当前测试副本上自动记录。新实验单独保留，避免与历史原件混用。运行 `python -Bu harness/visual_check.py` 将读取同级 evidence 下最终网页的全展开截图，交给本组局域网推理服务检查。
+
+## 来源与边界
+
+网页修改文本由组内执行器调用本地推理服务返回。任务、测试、执行器维护和文档使用外部工具协助。产品沿用开源 CAD、Three.js 和既有网页。保留各自许可和署名。评测代码在 eval，开发记录在 dev-log。解密后的任务、工作区、日志正文与模型权重均不放入本仓库。
+
+---
+
+## 早期系统与复现记录
+
 # 第一组 Cobza · Ploopy 滚动拆解
 
 **打开网页**　从仓库根目录启动本地静态服务器。
