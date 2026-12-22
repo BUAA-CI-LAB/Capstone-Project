@@ -1,0 +1,41 @@
+{
+  "round": 2,
+  "module": "M1",
+  "folder": "runs/2026-12-11-ploopy-m1-trial02/trial-02/product/",
+  "browser": "runs/2026-12-11-ploopy-m1-trial02/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-5910206a",
+      "start": "2026-12-10T17:19:33.903308+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/serving.jsonl",
+      "step": 1,
+      "first_seen": 2
+    },
+    {
+      "id": "chatcmpl-657db40a",
+      "start": "2026-12-10T17:22:56.924306+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/serving.jsonl",
+      "step": 1,
+      "first_seen": 2
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m1-trial02/trial-02/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "runs/2026-12-11-ploopy-m1-trial02/trial-02/product/main.js": "48449cbfffa50510f9307805fb3ecb4473502bf0c88082dbf314a2dd55d6e08c",
+    "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/agent.jsonl": "d269e5b86b54cb2215c0c3ad3b1d2c1d63c4be317dc2a7e7880062ca69cb3470",
+    "runs/2026-12-11-ploopy-m1-trial02/browser/report.json": "7352f05cbc0dcea0755227c948e9041a75d94dfd8352c3a5f17ad7144d0bb617",
+    "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/agent.jsonl": "94c374b9e97942d5e41c5714e69e847985ed942cc581ca94dcf4670aed2b08cd",
+    "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/serving.jsonl": "23ebc5d1b9ba1934412e3d63d19ad44afecc182cbad58e65fece6e916c9dbc87",
+    "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/serving.jsonl": "51c3e7b59520282356373f966c2fa0ffb0b0273e0c54576e766c4a7a6a49e022"
+  },
+  "spark_files": {
+    "index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "main.js": "48449cbfffa50510f9307805fb3ecb4473502bf0c88082dbf314a2dd55d6e08c"
+  },
+  "spark_folder": "trial-02",
+  "archive_only": true
+}
