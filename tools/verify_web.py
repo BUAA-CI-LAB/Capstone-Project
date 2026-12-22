@@ -1,0 +1,50 @@
+"""Offline check of committed web output, request references and browser test reports."""
+from pathlib import Path
+import hashlib,json,subprocess as sp
+root=Path(__file__).resolve().parents[1]
+def git(*args):return sp.check_output(['git','-C',str(root),*args])
+def lines(p):return [json.loads(t) for t in p.read_text('utf8').splitlines()]
+def sha(b):return hashlib.sha256(b).hexdigest()
+import sys
+external=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root.parent/"traces"
+notes=sorted((root/"dev-log").glob("M1?-*.json"))
+assert notes, "missing manifests"
+for f in sorted((root/'dev-log').glob('M1?-*.json')):
+    note=json.loads(f.read_text('utf8'))
+    folder=external/note['run']
+    agent=lines(folder/'agent.jsonl')
+    client=lines(folder/'serving.jsonl') if agent[0]['type']!='replay' else []
+    model=[r for r in agent if r['type']=='llm']
+    assert [x['request_id'] for x in model]==[x['request_id'] for x in client]
+    if agent[0]['type']=='replay':
+        source=folder.parent/agent[0]['source']
+        model=[x for x in lines(source/'agent.jsonl') if x['type']=='llm' and x['request_id']==note['request']]
+        assert len(model)==1 and sha((source/model[0]['output_sse']).read_bytes())==agent[0]['sha256']
+        assert any(x['request_id']==note['request'] for x in lines(source/'serving.jsonl'))
+    else:source=folder
+    commit=next(r['result'] for r in agent if r.get('name')=='git_commit')
+    assert git('rev-parse',commit+'^').decode().strip()==note['base']
+    assert git('show',commit+':dev-log/'+f.name)==f.read_bytes()
+    files={n:git('show',note['base']+':product/'+n).decode('utf8') for n in note['artifacts']}
+    for r in model:
+        sse=(source/r['output_sse']).read_bytes().decode('utf8')
+        chunks=[json.loads(x[6:]) for x in sse.splitlines() if x.startswith('data: {')]
+        assert r['complete'] and '[DONE]' in sse and {c['id'] for c in chunks}=={r['request_id']}
+        assert any(x.get('usage')==r['usage'] for x in chunks)
+        write=next((x for x in agent if x.get('name')=='write_file' and x['step']==r['step'] and x['exit_code']==0),None)
+        if write:
+            text=''.join(choice['delta'].get('content') or '' for c in chunks for choice in c['choices'])
+            assert json.loads(text)==write['args']
+            for edit in write['args']['edits']:
+                n=edit['file']
+                if edit['op']=='append': files[n]+='\n'+edit['text']+'\n'
+                else:
+                    assert files[n].count(edit['find'])==1
+                    files[n]=files[n].replace(edit['find'],edit['text'],1)
+    for n,h in note['artifacts'].items():
+        assert sha(files[n].encode())==sha(git('show',commit+':product/'+n))==h,n
+    assert model[-1]['request_id']==note['request'] and agent[-1]['status']=='passed'
+    for name,h in note['tests'].items():
+        b=(folder/str(model[-1]['step'])/name/'report.json').read_bytes()
+        assert sha(b)==h and json.loads(b)['passed']
+    print(f.stem,len(model),note['request'],commit,'OK')
