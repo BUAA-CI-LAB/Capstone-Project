@@ -251,7 +251,7 @@ function closePartDetail() {
 }
 
 if (partStrip) {
-  partStrip.querySelectorAll(".part-btn").forEach(btn => {
+  partStrip.querySelectorAll("button[data-part-id]").forEach(btn => {
     const handler = () => selectPart(btn.dataset.partId);
     btn.addEventListener("click", handler);
     btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); } });
