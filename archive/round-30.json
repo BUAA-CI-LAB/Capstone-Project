@@ -1,0 +1,41 @@
+{
+  "round": 30,
+  "module": "M11",
+  "folder": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/",
+  "browser": "runs/2026-12-11-ploopy-m11-trial30/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-fe500c30",
+      "start": "2026-12-11T08:20:17.030775+00:00",
+      "agent": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 30
+    },
+    {
+      "id": "chatcmpl-337f0d72",
+      "start": "2026-12-11T08:22:32.158212+00:00",
+      "agent": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/serving.jsonl",
+      "step": 2,
+      "first_seen": 30
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+    "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+    "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/main.js": "2ddf5041859de85a65e158cc16ad11023caa9ec694e90d0818ba973652803b72",
+    "runs/2026-12-11-ploopy-m11-trial30/browser/report.json": "ae795d066c7775c655a57a470dbb6b96a1119e79ddda08bfdb9bd4ca3292576a",
+    "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl": "1735504f087c6275b7b85cd01b0aa65be832692668bd7b297b162aa7b6630e64",
+    "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/serving.jsonl": "a24a7008567ea8bac857fbdd3f95f1adb8b67d790b024cff3e656d6802ef7cf5"
+  },
+  "spark_files": {
+    "style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+    "index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+    "main.js": "2ddf5041859de85a65e158cc16ad11023caa9ec694e90d0818ba973652803b72"
+  },
+  "spark_folder": "trial-30-m11-gesture",
+  "archive_only": true
+}
