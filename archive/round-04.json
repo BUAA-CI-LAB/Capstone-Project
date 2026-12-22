@@ -1,0 +1,33 @@
+{
+  "round": 4,
+  "module": "M2",
+  "folder": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/",
+  "browser": "runs/2026-12-11-ploopy-m2-trial04/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-c4f14624",
+      "start": "2026-12-11T02:03:04.305219+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 4
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+    "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/main.js": "0179cf4178a95dfd8085e9b1aab11819ad91bcdc8eef0f5d130b701054ac9e83",
+    "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/serving.jsonl": "481680fa8d9a4fe7162f1de0c5bc51bf9d9a8de626725bbb02e73ce7056ebf4a",
+    "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/agent.jsonl": "478f1e70b39c37446a46626c7d70fd9480543646e6f568760ccacc29e2103c1b",
+    "runs/2026-12-11-ploopy-m2-trial04/browser/report.json": "05d3fa643ba04fb700d15fd2df98a94cf44317259f97570667663fd9c6a163b4"
+  },
+  "spark_files": {
+    "style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+    "index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "main.js": "0179cf4178a95dfd8085e9b1aab11819ad91bcdc8eef0f5d130b701054ac9e83"
+  },
+  "spark_folder": "trial-04-m2",
+  "archive_only": true
+}

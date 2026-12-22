@@ -22,6 +22,7 @@ camera.position.set(0, 0.5, 3);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
+controls.enableZoom = false;
 controls.target.set(0, 0, 0);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
