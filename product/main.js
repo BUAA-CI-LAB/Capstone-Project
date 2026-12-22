@@ -190,7 +190,7 @@ function updateScroll() {
       localFrac = (scrollProgress - start) / (end - start);
       localFrac = localFrac * localFrac * (3 - 2 * localFrac);
     }
-    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, localFrac * EXPLODE_MAX);
+    const i = parseInt(d.mesh.name.slice(-2), 10); const t = new THREE.Vector3(); if (i >= 1 && i <= 17) { const x = [0,-32,-12,-50,-115,-83,-132,-67,-150,-99,51,117,134,32,84,101,12,151][i]; t.set(x, -0.2 * Math.abs(x), 0); } else if (i >= 18 && i <= 21) t.set(-57, -12, 0); else if (i >= 37 && i <= 40) t.set(57, -12, 0); else if (i >= 22 && i <= 36) t.copy(d.dir).multiplyScalar(EXPLODE_MAX); else if (i === 41) t.set(0, 0, -80); d.mesh.position.copy(d.startPos).addScaledVector(t, localFrac); if (!d.mesh.userData.__mat) { d.mesh.userData.__mat = true; const m = d.mesh.material.clone(); if (i === 41) { m.transparent = true; m.opacity = 0.025; m.depthWrite = false; } else if ([18, 37, 4, 11].includes(i)) m.color.set(0xb87333); else if ([1, 10, 7, 14].includes(i)) m.color.set(0x333333); else m.color.set(0xc0c0c0); m.metalness = 0.35; m.roughness = 0.42; d.mesh.material = m; }
   });
   
   if (model) {
