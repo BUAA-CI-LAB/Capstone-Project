@@ -82,7 +82,7 @@ def verify(ws, port, args):
             meshes:window.__site.parts.length,errors:window.__site.errors}
         })()""")
         shot(f'exploded-{w}.png')
-        if args.mode in ('M15','M16','M17'):
+        if args.mode in ('M15','M16','M17','M18','M19'):
             import math
             end=ev("window.__site.parts")
             travel={int(x['name'][-2:]):[round(b-a,3) for a,b in zip(y['position'],x['position'])] for x,y in zip(end,assembly)}
@@ -126,6 +126,12 @@ def verify(ws, port, args):
             ratio=[math.dist(ref[k][2],target)/math.dist(rec[k][2],target) for k in ['start','end']]
             rec['projection_ratio']=ratio
             rec['passed'] &= 1.18<=ratio[0]<=1.55 and .97<=ratio[1]<=1.03
+        if args.mode in ('M18','M19'):
+            theme=ev('''(()=>{const css=s=>getComputedStyle(document.querySelector(s));return [css('body').backgroundColor,css('.title').color,css('.stage').backgroundImage]})()''')
+            rec['theme']=theme
+            import re
+            if sum(map(int,re.findall(r'\d+',theme[0])[:3]))<590 or sum(map(int,re.findall(r'\d+',theme[1])[:3]))>370 or 'radial-gradient' not in theme[2]:
+                errors.append('Use light opaque body background, dark .title foreground and radial-gradient on .stage.')
         if w==1440 and args.video:
             for i in range(121):
                 ev(f"scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*{i}/120)")

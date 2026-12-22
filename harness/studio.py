@@ -37,7 +37,7 @@ def test(p,folder):
         cmd=[sys.executable,'-B','tools/'+script,'--product',p,'--chrome',a.chrome,'--output',folder/sub,*opts]
         rc,tail=run(cmd,folder,260,sub)
         report=folder/sub/'report.json'
-        if not report.exists():raise RuntimeError('Browser test interrupted: '+tail)
+        if not report.exists():return 'Browser test incomplete: '+tail
         d=json.loads(report.read_text('utf8'))
         if sub=='browser' and d['passed']:
             layouts=d['review']['layout']+d['review']['compact']
@@ -57,7 +57,7 @@ def test(p,folder):
                         else:yield from failed(v)
                 if isinstance(x,list):
                     for v in x:yield from failed(v)
-            return 'browser checks failed: '+str(list(failed(d))[:35])+' '+str(d.get('runtime_errors'))[:200]
+            return str([v for v in d.get('review',{}).get('layout',[]) if not v['passed']])[:470]+' browser checks failed: '+str(list(failed(d))[:35])+' '+str(d.get('runtime_errors'))[:200]
     return ''
 def snapshot(label):
     response=httpx.get(a.endpoint.removesuffix('/v1')+'/metrics',timeout=12,trust_env=False)
@@ -70,7 +70,7 @@ def apply_edits(data,p):
     try:
         for e in data['edits']:
             n=e['file']
-            if n not in files or (a.module!='M17' and n!='main.js'):raise ValueError('not allowed')
+            if n not in files or (a.module not in ('M17','M18','M19') and n!='main.js'):raise ValueError('not allowed')
             if a.module=='M13' and any(s in e['text'] for s in ['__site','updateSection','stageProgresses','prefersReducedMotion','scrollTo(','init(']):
                 raise ValueError('Use DOM only, via existing navigation links and aria-current.')
             old=texts[n]
@@ -105,6 +105,10 @@ def accept(p,folder,base,req):
     summary={'module':a.module,'base':base,'run':trace.directory.name,'request':req,
              'artifacts':{n:digest(p/n) for n in files},
              'tests':{s:digest(folder/s/'report.json') for s in (['meter','browser'] if a.module=='M12' else ['keys','meter','browser'])}}
+    if a.module in ('M18','M19'):
+        summary['brief']='tasks/'+a.module+'.md'
+        summary['prompt_sha256']=digest(root/summary['brief'])
+        summary['recorded_at']=datetime.datetime.now().astimezone().isoformat()
     note=Path('dev-log')/(trace.directory.name+'.json')
     note.write_text(json.dumps(summary,indent=2),encoding='utf8')
     git('add','--','product',str(note))
@@ -115,6 +119,7 @@ def accept(p,folder,base,req):
     return h
 async def main():
     if git('status','--porcelain','--','product'):raise RuntimeError('dirty product')
+    if a.module=='M19':assert list((root/'dev-log').glob('M18-*.json'))
     base=git('rev-parse','HEAD')
     brief=(root/'tasks'/(a.module+'.md')).read_text(encoding='utf-8')
     cli=ModelClient(a.endpoint,RecordedTransport(trace))
@@ -123,9 +128,13 @@ async def main():
     count=0
     prev=root/'product'
     feedback=''
-    ready=False
+    ready=a.module in ('M18','M19')
     try:
         snapshot('before')
+        if a.module in ('M18','M19'):
+            print('Sampling group engine',flush=True)
+            monitor=sp.Popen(['ssh','-o','BatchMode=yes','spark', 'while true; do date -u +%FT%TZ; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits | grep "^3601740,"; sleep 2; done'], stdout=(trace.directory/'engine.log').open('xb'),stderr=sp.DEVNULL)
+        else:monitor=None
         trace.record('agent',type='context_base',commit=base)
         spec=json.loads((root/'tasks'/(a.module+'.json')).read_text(encoding='utf8'))
         keys=list(spec)+['plan']
@@ -151,7 +160,8 @@ async def main():
             excerpt=parts['main.js']
             if a.module=='M15':excerpt=excerpt[excerpt.index('function updateScroll'):excerpt.index('function applyScrollCamera')]
             if a.module=='M16':excerpt=excerpt[excerpt.index('function applyScrollCamera'):excerpt.index('function resize()')]
-            if a.module=='M17':excerpt=parts['index.html']+'\n'+parts['style.css']
+            if a.module in ('M17','M18'):excerpt=parts['index.html']+'\n'+parts['style.css']
+            if a.module=='M19':excerpt=parts['index.html'][-1560:]+'\n'+parts['main.js'][-1850:]+'\n'+parts['style.css'][:700]+'\n'+parts['style.css'][-2150:]
             messages=[{'role':'system','content':'You are Cobza. Write concise production code to replace each numbered or named block. An empty block means append to that file. Supply only the replacement text as JSON field, no fences. Give a five word plan. Never edit diagnostics, tests, networking, use imports or external resources.'},
                       {'role':'user','content':brief+'\n'+feedback+'\nFile context:\n'+excerpt+'\nReplace exactly these blocks, keep all surrounding code unchanged:\n'+json.dumps(blocks,ensure_ascii=False)}]
             print('model',i,datetime.datetime.now(),flush=True)
@@ -205,9 +215,10 @@ async def main():
         trace.record('agent',type='run_end',status=status,duration_s=time.monotonic()-start,output_tokens=count)
         await cli.close()
         snapshot('after')
+        if 'monitor' in locals() and monitor is not None:monitor.terminate();monitor.wait(8)
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('module',choices=['M15','M16','M17'])
+    parser.add_argument('module',choices=['M15','M16','M17','M18','M19'])
     parser.add_argument('--endpoint',default='http://127.0.0.1:18371/v1')
     parser.add_argument('--chrome',type=Path,default=Path('C:/Program Files/Google/Chrome/Application/chrome.exe'))
     a=parser.parse_args()
