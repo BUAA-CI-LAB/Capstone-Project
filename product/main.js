@@ -59,7 +59,6 @@ const parts = [];
 const errors = [];
 const meshData = [];
 let model = null;
-let modelCenter = new THREE.Vector3();
 let modelSize = new THREE.Vector3();
 let scrollProgress = 0;
 let initializedFromUrl = false;
@@ -193,7 +192,8 @@ function applyScrollCamera() {
     while (i < keys.length - 1 && scrollProgress > keys[i + 1].p) i++;
     const k0 = keys[i];
     const k1 = keys[i + 1];
-    const t = (scrollProgress - k0.p) / (k1.p - k0.p);
+    let t = (scrollProgress - k0.p) / (k1.p - k0.p);
+    t = t * t * (3 - 2 * t);
     yaw = k0.yaw + (k1.yaw - k0.yaw) * t;
     elev = k0.elev + (k1.elev - k0.elev) * t;
   }
