@@ -32,19 +32,25 @@ def test(p,folder):
     record('shell',cmd,t,c.returncode,info)
     if c.returncode:return info
     for script,sub,opts in [('measure.py','meter',['--mode',a.module]),('check-browser.py','browser',
-        '--explode --guide --performance --layout --camera-dock --part-details --chapter-sequence --chapter-cues --isolation --compact-viewports --picking'.split())]:
+        '--explode --guide --performance --camera-dock --part-details --chapter-sequence --chapter-cues --isolation --compact-viewports --picking'.split())]:
         cmd=[sys.executable,'-B','tools/'+script,'--product',p,'--chrome',a.chrome,'--output',folder/sub,*opts]
         rc,tail=run(cmd,folder,260,sub)
         report=folder/sub/'report.json'
         if not report.exists():raise RuntimeError('Browser test interrupted: '+tail)
         d=json.loads(report.read_text('utf8'))
+        if sub=='browser' and d['passed']:
+            layouts=d['review']['layout']+d['review']['compact']
+            if len(layouts)<6 or not all(v['passed'] and not v['legendVisible'] and
+                0<=v['nav'][0]<v['nav'][2]<=v['width'] and
+                0<=v['nav'][1]<v['nav'][3]<=v['height'] for v in layouts):
+                return 'Dock, navigation bounds or hidden legend violated'
         if rc or not d['passed']:
             if sub=='meter':
                 return json.dumps(dict(errors=d['errors'],views=[{k:v for k,v in v.items() if k not in ('draw_ms','raf_ms','renderer')} for v in d['views']]),ensure_ascii=False)[:1300]
             def failed(x):
                 if isinstance(x,dict):
                     for k,v in x.items():
-                        if v is False:yield k
+                        if k=='passed' and v is False:yield k
                         else:yield from failed(v)
                 if isinstance(x,list):
                     for v in x:yield from failed(v)
@@ -61,7 +67,7 @@ def apply_edits(data,p):
     try:
         for e in data['edits']:
             n=e['file']
-            if n not in files or (a.module=='M13' and n!='main.js'):raise ValueError('not allowed')
+            if n not in files or (a.module!='M12' and n!='main.js'):raise ValueError('not allowed')
             old=texts[n]
             if e['op']=='append':texts[n]=old+'\n'+e['text']+'\n'
             elif e['op']=='replace' and e['find'] and old.count(e['find'])==1:
@@ -127,6 +133,9 @@ async def main():
             record('read_file',files,t,0,dict((n,digest(p/n)) for n in files))
             if a.module=='M12':
                 parts['main.js']='\n'.join(l for l in parts['main.js'].splitlines() if 'scene.background' in l or 'WebGLRenderer(' in l)
+            elif a.module=='M14':
+                js=parts['main.js']
+                parts={'main.js':js[js.index('function applyScrollCamera'):js.index('function resize()')]}
             else:
                 parts['main.js']=parts['main.js'][parts['main.js'].find('const navLinks'):]
                 parts.pop('style.css')
@@ -165,13 +174,44 @@ async def main():
         trace.record('agent',type='run_end',status=status,duration_s=time.monotonic()-start,output_tokens=count)
         await cli.close()
         snapshot('after')
+def replay(path):
+    """Re-test an unmodified model response after correcting the harness."""
+    if git('status','--porcelain') or a.module!='M12':
+        raise RuntimeError('Replay needs a clean M12 worktree')
+    base=git('rev-parse','HEAD')
+    source=path.parent
+    events=[json.loads(x) for x in (source/'agent.jsonl').read_bytes().splitlines()]
+    r=next(x for x in events if x.get('output_sse')==path.name)
+    req=r['request_id']
+    raw=[json.loads(x[6:]) for x in path.read_bytes().splitlines() if x.startswith(b'data: {')]
+    assert r['complete'] and {x['id'] for x in raw}=={req}
+    data=json.loads(''.join(c['delta'].get('content') or '' for x in raw for c in x['choices']))
+    assert any(x.get('name')=='write_file' and x['args']==data for x in events)
+    trace.step=1
+    folder=trace.directory/'1'
+    p=folder/'product'
+    shutil.copytree('product',p)
+    hashes={n:digest(p/n) for n in files}
+    assert events[0]['result']==hashes
+    trace.record('agent',type='replay',source=source.name,sha256=digest(path),request_id=req,files=hashes)
+    status='failed'
+    try:
+        issue=apply_edits(data,p) or test(p,folder)
+        if issue:raise RuntimeError(issue)
+        h=accept(p,folder,base,req)
+        print('replayed',req,'passed',h)
+        status='passed'
+    finally:
+        trace.record('agent',type='run_end',status=status,duration_s=time.monotonic()-start,output_tokens=0)
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('module',choices=['M12','M13'])
+    parser.add_argument('module',choices=['M12','M13','M14'])
+    parser.add_argument('--replay',type=Path)
     parser.add_argument('--endpoint',default='http://127.0.0.1:18371/v1')
     parser.add_argument('--chrome',type=Path,default=Path('C:/Program Files/Google/Chrome/Application/chrome.exe'))
     a=parser.parse_args()
     start=time.monotonic()
     deadline=start+2100
     trace=Trace(root.parent/'evidence'/(a.module+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')),a.module)
-    asyncio.run(main())
+    if a.replay:replay(a.replay)
+    else:asyncio.run(main())

@@ -86,12 +86,12 @@ def verify(ws, port, args):
         rec.update(width=w,height=h,drawn_frames=len(t),fps=round(len(t)*1000/rec['elapsed_ms'],2),
             p95_ms=round(gaps[(95*len(gaps)-1)//100],2) if gaps else None)
         rec['passed']=len(t)>5 and rec['end'][0]>.99 and not any(rec['webgl']) and not rec['errors'] and rec["meshes"]==41
-        if w==1440 and args.mode in ('M12','M13'):
+        if w==1440 and args.mode in ('M12','M13','M14'):
             rec['treatment']=ev("""(()=>{let s=getComputedStyle(document.querySelector('.stage'));
             return [s.backgroundImage,getComputedStyle(document.querySelector('.title')).fontSize,
             getComputedStyle(document.querySelector('.eyebrow')).color]})()""")
             rec['passed'] &= 'gradient' in rec['treatment'][0] and rec['treatment'][2] not in ('rgb(127, 168, 255)','rgb(142, 163, 201)')
-        if w==1440 and args.mode=='M13':
+        if w==1440 and args.mode in ('M13','M14'):
             observed=[]
             ev("scrollTo(0,0);document.activeElement.blur()")
             time.sleep(.5)
@@ -102,6 +102,14 @@ def verify(ws, port, args):
                 observed.append(ev('window.__site.section'))
             rec['keyboard']=observed
             rec['passed'] &= observed==[1,2,1,0,5]
+        if args.mode=='M14':
+            import math
+            baseline=json.loads((Path(__file__).resolve().parents[1]/'dev-log/baseline-render.json').read_bytes())
+            ref=next(x for x in baseline['views'] if x['width']==w)
+            target=ev("window.__site.cameraTarget")
+            ratio=[math.dist(ref[k][2],target)/math.dist(rec[k][2],target) for k in ['start','end']]
+            rec['projection_ratio']=ratio
+            rec['passed'] &= 1.18<=ratio[0]<=1.55 and .97<=ratio[1]<=1.03
         if w==1440 and args.video:
             for i in range(121):
                 ev(f"scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*{i}/120)")
