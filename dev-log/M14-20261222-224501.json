@@ -1,0 +1,16 @@
+{
+  "module": "M14",
+  "base": "cef8979ea7325444184ef2e9eb99839f694f8cd8",
+  "run": "M14-20261222-224501",
+  "request": "chatcmpl-702120a1",
+  "artifacts": {
+    "index.html": "b2746cf711fde37abaaaaaee990e6b46c89fca9ad7591f8845733b68dd9f0823",
+    "style.css": "30f3f509a3ce2f9215ddff93982f96b8aabbc7818b1860558750047ace54fabe",
+    "main.js": "cc3fc15914913fe30c363b68a85d5f97d2c07ebc684baa3e40d8f85ce8697055"
+  },
+  "tests": {
+    "keys": "a90e4e5b95aac5f8dcb9e2fc0f2aa5b222fe0cf0fbb55c4cb6ef8e896870cd81",
+    "meter": "aca9b58de6d7fcd8ee44d04fd5797dec4cbf9829973c83af77f2b0f5520efcd0",
+    "browser": "328c63433b01336a1fe4db30ec696a16fa100eecc20bcb51df159d254be45e0c"
+  }
+}

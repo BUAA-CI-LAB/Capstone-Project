@@ -212,7 +212,7 @@ function applyScrollCamera() {
   const fovRad = THREE.MathUtils.degToRad(camera.fov);
   const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
   const halfFov = Math.min(fovRad, hFovRad) * 0.5;
-  const dist = (modelRadius / Math.sin(halfFov)) * 1.1;
+  const dist = (modelRadius / Math.sin(halfFov)) * 1.1 * (0.77 + 0.23 * scrollProgress);
   
   const keys = [
     { p: 0, yaw: -12, elev: 10 },
