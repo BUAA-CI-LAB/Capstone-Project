@@ -44,6 +44,19 @@ let modelCenter = new THREE.Vector3();
 let modelSize = new THREE.Vector3();
 let scrollProgress = 0;
 let initializedFromUrl = false;
+let selectedPart = null;
+let currentSection = 0;
+
+const partInfo = {
+  "HEB - Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+  "HEB - Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+  "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。耳罩在官方装配中对准并旋入驱动组件。" },
+  "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。与另一侧耳罩对应，可单独高亮观察。" },
+  "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" },
+  "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" }
+};
+
+const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
 
 const loader = new GLTFLoader();
 loader.load(
@@ -114,7 +127,7 @@ loader.load(
   }
 );
 
-window.__site = { ready: false, errors, parts, progress: 0 };
+window.__site = { ready: false, errors, parts, progress: 0, selectedPart: null, section: 0 };
 
 function updateScroll() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -169,6 +182,93 @@ window.addEventListener("scroll", updateScroll);
 window.addEventListener("load", updateScroll);
 resize();
 updateScroll();
+
+// Part selection logic
+const partStrip = document.getElementById("part-strip");
+const partDetail = document.getElementById("part-detail");
+const partDetailTitle = document.getElementById("part-detail-title");
+const partDetailBody = document.getElementById("part-detail-body");
+const partDetailClose = document.getElementById("part-detail-close");
+let originalMaterial = null;
+let highlightedMesh = null;
+
+function selectPart(partId) {
+  if (highlightedMesh && originalMaterial) {
+    highlightedMesh.material = originalMaterial;
+    highlightedMesh = null;
+    originalMaterial = null;
+  }
+  
+  const info = partInfo[partId];
+  if (!info) return;
+  
+  const meshEntry = meshData.find(d => d.partEntry.name === partId);
+  if (meshEntry) {
+    originalMaterial = meshEntry.mesh.material;
+    const highlightMat = new THREE.MeshStandardMaterial({ color: 0x4f8cff, emissive: 0x224488, transparent: true, opacity: 0.8 });
+    meshEntry.mesh.material = highlightMat;
+    highlightedMesh = meshEntry.mesh;
+  }
+  
+  partDetailTitle.textContent = info.title;
+  partDetailBody.textContent = info.body;
+  partDetail.hidden = false;
+  window.__site.selectedPart = partId;
+}
+
+function closePartDetail() {
+  if (highlightedMesh && originalMaterial) {
+    highlightedMesh.material = originalMaterial;
+    highlightedMesh = null;
+    originalMaterial = null;
+  }
+  partDetail.hidden = true;
+  window.__site.selectedPart = null;
+}
+
+if (partStrip) {
+  partStrip.querySelectorAll(".part-btn").forEach(btn => {
+    const handler = () => selectPart(btn.dataset.partId);
+    btn.addEventListener("click", handler);
+    btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); } });
+  });
+}
+
+if (partDetailClose) partDetailClose.addEventListener("click", closePartDetail);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !partDetail.hidden) closePartDetail(); });
+
+// Section navigation logic
+const navLinks = document.querySelectorAll(".part-nav-link");
+const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
+
+function updateSection() {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  const section = Math.min(3, Math.floor(progress * 4));
+  
+  if (section !== window.__site.section) {
+    window.__site.section = section;
+    navLinks.forEach((link, i) => {
+      if (i === section) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    });
+  }
+}
+
+navLinks.forEach((link, i) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const targetY = (i / 4) * maxScroll;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+    if (i === 3) {
+      status.textContent = "向上滚动以重新装配";
+    }
+  });
+});
+
+window.addEventListener("scroll", updateSection);
+updateSection();
 
 renderer.domElement.style.touchAction = 'pan-y';
 
