@@ -49,9 +49,13 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
 .part-nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .part-nav-link{display:block;padding:6px 12px;font-size:12px;color:#9fb3d9;text-decoration:none;border-radius:6px;transition:all .2s}
 .part-nav-link[aria-current="step"]{background:#1c2a44;color:#fff;border-left:2px solid #4f8cff}
+.webgl-fallback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;padding:20px;max-width:90%}
+.webgl-fallback h2{margin:0 0 10px;font-size:18px}
+.webgl-fallback p{margin:0;font-size:14px;color:#c3d0e8}
 @media(max-width:640px){
 .title{font-size:28px}
 .hero{top:70px;max-width:calc(100% - 48px)}
 .legend{display:none}
 .foot{font-size:11px}
+.part-btn{white-space:nowrap}
 }

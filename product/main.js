@@ -2,18 +2,32 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+function init() {
 const stage = document.getElementById("stage");
 const status = document.getElementById("status");
 const loaderEl = document.getElementById("loader");
 const progressFill = document.getElementById("progress-fill");
 const progressLabel = document.getElementById("progress-label");
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(stage.clientWidth, stage.clientHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-stage.appendChild(renderer.domElement);
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  stage.appendChild(renderer.domElement);
+} catch (e) {
+  const fb = document.createElement("div");
+  fb.id = "webgl-fallback";
+  fb.className = "webgl-fallback";
+  fb.innerHTML = `<h2>3D 视图不可用</h2><p>您的浏览器或设备不支持 WebGL，无法显示 Ploopy 耳机的 3D 装配模型。请尝试更新浏览器或启用硬件加速。</p>`;
+  stage.appendChild(fb);
+  status.textContent = "WebGL 不可用";
+  loaderEl.style.display = "none";
+  window.__site = { ready: false, errors: ["WebGL not supported"], parts: [], progress: 0, selectedPart: null, section: 0 };
+  return;
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0e0f12);
@@ -22,10 +36,13 @@ const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientH
 camera.position.set(0, 0.5, 3);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+controls.enableDamping = !prefersReducedMotion;
 controls.dampingFactor = 0.08;
 controls.enableZoom = false;
 controls.target.set(0, 0, 0);
+let initialCameraPos = new THREE.Vector3();
+let initialTarget = new THREE.Vector3();
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
 scene.add(hemi);
@@ -96,6 +113,9 @@ loader.load(
     camera.far = maxDim * 10;
     camera.updateProjectionMatrix();
     
+    initialCameraPos.copy(camera.position);
+    initialTarget.copy(controls.target);
+    
     scene.add(model);
     
     const params = new URLSearchParams(window.location.search);
@@ -127,7 +147,7 @@ loader.load(
   }
 );
 
-window.__site = { ready: false, errors, parts, progress: 0, selectedPart: null, section: 0 };
+window.__site = { ready: false, errors, parts, progress: 0, selectedPart: null, section: 0, cameraPosition: null };
 
 function updateScroll() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -149,6 +169,7 @@ function updateScroll() {
       d.partEntry.position = [tmpVec.x, tmpVec.y, tmpVec.z];
     });
   }
+  requestRender();
 }
 
 function resize() {
@@ -176,6 +197,7 @@ function resize() {
   }
   
   camera.updateProjectionMatrix();
+  requestRender();
 }
 window.addEventListener("resize", resize);
 window.addEventListener("scroll", updateScroll);
@@ -214,6 +236,7 @@ function selectPart(partId) {
   partDetailBody.textContent = info.body;
   partDetail.hidden = false;
   window.__site.selectedPart = partId;
+  requestRender();
 }
 
 function closePartDetail() {
@@ -224,6 +247,7 @@ function closePartDetail() {
   }
   partDetail.hidden = true;
   window.__site.selectedPart = null;
+  requestRender();
 }
 
 if (partStrip) {
@@ -271,9 +295,28 @@ updateSection();
 
 renderer.domElement.style.touchAction = 'pan-y';
 
-function tick() {
-  controls.update();
-  renderer.render(scene, camera);
-  requestAnimationFrame(tick);
+let renderQueued = false;
+function requestRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    controls.update();
+    renderer.render(scene, camera);
+    window.__site.cameraPosition = [camera.position.x, camera.position.y, camera.position.z];
+  });
 }
-requestAnimationFrame(tick);
+controls.addEventListener('change', requestRender);
+
+const resetBtn = document.getElementById("camera-reset");
+if (resetBtn) {
+  resetBtn.addEventListener("click", () => {
+    camera.position.copy(initialCameraPos);
+    controls.target.copy(initialTarget);
+    controls.update();
+    requestRender();
+  });
+}
+
+init();
+}

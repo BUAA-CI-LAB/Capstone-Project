@@ -1,0 +1,36 @@
+{
+  "round": 15,
+  "module": "M4",
+  "folder": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/",
+  "browser": "runs/2026-12-11-ploopy-m4-trial15/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-9cea1bb2",
+      "start": "2026-12-11T04:32:02.127686+00:00",
+      "agent": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 15
+    }
+  ],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/recovered-edits.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/main.js": "f7c8fe26edcb18926fae12b4712e4303a09fdad9396b75f62ce8bc39a2585855",
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/serving.jsonl": "5ebc046df2a88011d77421d2ea1685f514d66eec694b5415e14e1182bdfe45cb",
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/agent.jsonl": "3bad855c90e27e80f7b9f768953a81ccf85fd349d9a2163ffe6192c92c7024d3",
+    "runs/2026-12-11-ploopy-m4-trial15/browser/report.json": "53ac933a638d0e5d8b45536639543d7bf0899c3f3dfa8932c7e4195977881da6",
+    "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/recovered-edits.json": "61d24c323efc8132a9a02c150b093f6e0de0636ffd9326374d9717165ae6aabc"
+  },
+  "spark_files": {
+    "style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+    "index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+    "main.js": "f7c8fe26edcb18926fae12b4712e4303a09fdad9396b75f62ce8bc39a2585855"
+  },
+  "spark_folder": "trial-15-m4-repair",
+  "archive_only": true
+}
