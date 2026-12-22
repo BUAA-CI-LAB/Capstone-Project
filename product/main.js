@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 function init() {
+let renderQueued = false;
 const stage = document.getElementById("stage");
 const status = document.getElementById("status");
 const loaderEl = document.getElementById("loader");
@@ -113,9 +114,6 @@ loader.load(
     camera.far = maxDim * 10;
     camera.updateProjectionMatrix();
     
-    initialCameraPos.copy(camera.position);
-    initialTarget.copy(controls.target);
-    
     scene.add(model);
     
     const params = new URLSearchParams(window.location.search);
@@ -132,6 +130,8 @@ loader.load(
     }
     
     resize();
+    initialCameraPos.copy(camera.position);
+    initialTarget.copy(controls.target);
     updateScroll();
     
     status.textContent = "模型已装配 · " + parts.length + " 个零件";
@@ -295,7 +295,6 @@ updateSection();
 
 renderer.domElement.style.touchAction = 'pan-y';
 
-let renderQueued = false;
 function requestRender() {
   if (renderQueued) return;
   renderQueued = true;
@@ -318,5 +317,5 @@ if (resetBtn) {
   });
 }
 
-init();
 }
+init();
