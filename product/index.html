@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>拆开一副 Ploopy · 开源平面磁性耳机</title>
+  <meta name="description" content="Ploopy Headphones RevA 开源平面磁性耳机的装配形态图鉴。" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- 3D 舞台 -->
+    <div id="stage" class="stage" aria-label="Ploopy 耳机 3D 装配模型"></div>
+
+    <!-- 顶部品牌条 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">PLOOPY&nbsp;·&nbsp;REV&nbsp;A</span>
+      </div>
+      <div class="topbar-meta">
+        <span class="chip">开源硬件</span>
+        <span class="chip chip--ghost">平面磁性</span>
+      </div>
+    </header>
+
+    <!-- 主标题区 -->
+    <section class="hero">
+      <p class="eyebrow">工业设计图鉴 · 01</p>
+      <h1 class="title">拆开一副 Ploopy</h1>
+      <p class="subtitle">
+        一副开源的平面磁性耳机。头梁在上、耳罩在下，
+        先看它装配完成时的整体形态。
+      </p>
+    </section>
+
+    <!-- 结构标记图例 -->
+    <aside class="legend" aria-label="结构标记">
+      <span class="legend-title">结构标记</span>
+      <ul class="legend-list">
+        <li><i class="dot dot--head"></i>头梁 / 头带</li>
+        <li><i class="dot dot--cup"></i>耳罩 / 磁体</li>
+        <li><i class="dot dot--arm"></i>支臂 / 连接件</li>
+        <li><i class="dot dot--other"></i>其他零件</li>
+      </ul>
+    </aside>
+
+    <!-- 底部信息 / 署名 -->
+    <footer class="foot">
+      <div class="foot-row">
+        <span class="foot-label">拖拽旋转 · 滚轮缩放</span>
+        <span class="foot-status" id="status">正在加载模型…</span>
+      </div>
+      <p class="credit">
+        CAD 来自 <a href="https://ploopy.co" target="_blank" rel="noopener">Ploopy Corporation</a>；
+        本模型转换版采用 <a href="https://ohm.rst.io" target="_blank" rel="noopener">CERN-OHL-S-2.0</a> 许可。
+      </p>
+    </footer>
+
+    <!-- 加载遮罩 -->
+    <div id="loader" class="loader" aria-hidden="true">
+      <div class="loader-ring"></div>
+      <p class="loader-text">正在装配 Ploopy…</p>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
