@@ -74,7 +74,8 @@ const partInfo = {
   "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。官方装配说明指出，每侧由镜像柔性电路板、打印内/外环和磁铁组装而成。" }
 };
 
-const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
+const sectionNames = ["总览", "头梁", "支撑区", "耳罩", "驱动组件", "展开总览"];
+const stageProgresses = [0, 0.16, 0.36, 0.56, 0.76, 1];
 
 const loader = new GLTFLoader();
 loader.load(
@@ -103,7 +104,24 @@ loader.load(
         
         const partEntry = { name: o.name || o.uuid, position: [worldPos.x, worldPos.y, worldPos.z] };
         parts.push(partEntry);
-        meshData.push({ mesh: o, startPos: localPos, dir: dir, partEntry: partEntry });
+        
+        let interval = [0.76, 1];
+        const name = o.name || "";
+        if (name.startsWith("HEB_-_Headband")) {
+          const suffixMatch = name.match(/(\d+)$/);
+          const suffix = suffixMatch ? parseInt(suffixMatch[1], 10) : -1;
+          if ([23, 29, 35, 36].includes(suffix)) {
+            interval = [0, 0.16];
+          } else {
+            interval = [0.16, 0.36];
+          }
+        } else if (name.startsWith("HPH-013") || name.startsWith("HPH-018")) {
+          interval = [0.36, 0.56];
+        } else if (name.startsWith("HPH-032")) {
+          interval = [0.56, 0.76];
+        }
+        
+        meshData.push({ mesh: o, startPos: localPos, dir: dir, partEntry: partEntry, interval: interval });
       }
     });
 
@@ -152,7 +170,17 @@ function updateScroll() {
   if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
   
   meshData.forEach((d) => {
-    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * EXPLODE_MAX);
+    const [start, end] = d.interval;
+    let localFrac = 0;
+    if (scrollProgress <= start) {
+      localFrac = 0;
+    } else if (scrollProgress >= end) {
+      localFrac = 1;
+    } else {
+      localFrac = (scrollProgress - start) / (end - start);
+      localFrac = localFrac * localFrac * (3 - 2 * localFrac);
+    }
+    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, localFrac * EXPLODE_MAX);
   });
   
   if (model) {
@@ -304,7 +332,14 @@ const navLinks = document.querySelectorAll(".part-nav-link");
 function updateSection() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
   const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-  const section = Math.min(3, Math.floor(progress * 4));
+  
+  let section = 0;
+  for (let i = stageProgresses.length - 1; i >= 0; i--) {
+    if (progress >= stageProgresses[i] - 0.001) {
+      section = i;
+      break;
+    }
+  }
   
   if (section !== window.__site.section) {
     window.__site.section = section;
@@ -319,9 +354,10 @@ navLinks.forEach((link, i) => {
   link.addEventListener("click", (e) => {
     e.preventDefault();
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const targetY = (i / 4) * maxScroll;
-    window.scrollTo({ top: targetY, behavior: "smooth" });
-    if (i === 3) {
+    const targetY = stageProgresses[i] * maxScroll;
+    const behavior = prefersReducedMotion ? "auto" : "smooth";
+    window.scrollTo({ top: targetY, behavior: behavior });
+    if (i === 5) {
       status.textContent = "向上滚动以重新装配";
     }
   });
