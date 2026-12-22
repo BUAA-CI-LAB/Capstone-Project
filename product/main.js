@@ -408,21 +408,43 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let pointerDownPos = null;
 let pointerDownTime = 0;
+let pointerMoved = false;
+let activePointerId = null;
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
   pointerDownPos = { x: e.clientX, y: e.clientY };
   pointerDownTime = performance.now();
+  pointerMoved = false;
+  activePointerId = e.pointerId;
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== activePointerId || !pointerDownPos) return;
+  const dx = e.clientX - pointerDownPos.x;
+  const dy = e.clientY - pointerDownPos.y;
+  if (Math.sqrt(dx * dx + dy * dy) > 5) {
+    pointerMoved = true;
+  }
+});
+
+renderer.domElement.addEventListener('pointercancel', (e) => {
+  if (e.pointerId === activePointerId) {
+    pointerDownPos = null;
+    activePointerId = null;
+    pointerMoved = false;
+  }
 });
 
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!pointerDownPos) return;
+  if (e.pointerId !== activePointerId || !pointerDownPos) return;
   const dx = e.clientX - pointerDownPos.x;
   const dy = e.clientY - pointerDownPos.y;
   const dist = Math.sqrt(dx * dx + dy * dy);
   const duration = performance.now() - pointerDownTime;
   pointerDownPos = null;
+  activePointerId = null;
 
-  if (dist > 5 || duration > 300) return;
+  if (pointerMoved || dist > 5 || duration > 300) return;
 
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
