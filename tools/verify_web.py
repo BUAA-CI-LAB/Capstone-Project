@@ -8,8 +8,13 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 import sys
 external=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root.parent/"traces"
 notes=sorted((root/"dev-log").glob("M1?-*.json"))
+if "--studio" in sys.argv:
+    notes=[f for f in notes if f.name[:3] in ("M15","M16","M17")]
+    assert len(notes)==3
+else:
+    notes=[f for f in notes if f.name[:3] in ("M12","M13","M14")]
 assert notes, "missing manifests"
-for f in sorted((root/'dev-log').glob('M1?-*.json')):
+for f in notes:
     note=json.loads(f.read_text('utf8'))
     folder=external/note['run']
     agent=lines(folder/'agent.jsonl')
@@ -34,7 +39,21 @@ for f in sorted((root/'dev-log').glob('M1?-*.json')):
         write=next((x for x in agent if x.get('name')=='write_file' and x['step']==r['step'] and x['exit_code']==0),None)
         if write:
             text=''.join(choice['delta'].get('content') or '' for c in chunks for choice in c['choices'])
-            assert json.loads(text)==write['args']
+            reply=json.loads(text)
+            if note['module'] in ('M15','M16','M17'):
+                files={n:git('show',note['base']+':product/'+n).decode('utf8') for n in note['artifacts']}
+                spec=json.loads(git('show',note['base']+':tasks/'+note['module']+'.json'))
+                assert reply['plan']==write['args']['plan']
+                assert len(spec)==len(write['args']['edits'])
+                for (key,(name,start,end)),edit in zip(spec.items(),write['args']['edits']):
+                    assert edit['file']==name and edit['text']==reply[key]
+                    assert edit['op']==('replace' if start else 'append')
+                    part=files[name]
+                    pos=part.index(start)
+                    stop=part.index(end,pos+len(start)) if end else pos+len(start)
+                    assert edit['find']==part[pos:stop]
+            else:
+                assert reply==write['args']
             for edit in write['args']['edits']:
                 n=edit['file']
                 if edit['op']=='append': files[n]+='\n'+edit['text']+'\n'

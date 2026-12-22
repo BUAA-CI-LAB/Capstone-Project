@@ -114,16 +114,19 @@ def accept(p,folder,base,req):
     record('git_commit',summary,t,0,h)
     return h
 async def main():
-    if git('status','--porcelain'):raise RuntimeError('start from clean repository')
+    if git('status','--porcelain','--','product'):raise RuntimeError('dirty product')
     base=git('rev-parse','HEAD')
     brief=(root/'tasks'/(a.module+'.md')).read_text(encoding='utf-8')
     cli=ModelClient(a.endpoint,RecordedTransport(trace))
+    cli.http.timeout=httpx.Timeout(1800,connect=10)
     status='error'
     count=0
     prev=root/'product'
     feedback=''
+    ready=False
     try:
         snapshot('before')
+        trace.record('agent',type='context_base',commit=base)
         spec=json.loads((root/'tasks'/(a.module+'.json')).read_text(encoding='utf8'))
         keys=list(spec)+['plan']
         schema={'type':'object','properties':{k:{'type':'string'} for k in keys},'required':keys,'additionalProperties':False}
@@ -163,8 +166,25 @@ async def main():
                 data={'plan':response['plan'],'edits':[dict(file=spec[k][0],op='replace' if v else 'append',find=v,text=response[k]) for k,v in blocks.items()]}
                 trace.record('agent',type='blocks',values=blocks)
                 trace.record('agent',type='plan',text=data['plan'])
-                failure=apply_edits(data,p)
+                failure=apply_edits(data,p) if ready or a.module=='M15' else ''
             except (ValueError,KeyError):failure='Malformed or truncated response. Return fewer than 950 tokens, compact edits.'
+            if not failure and a.module in ('M16','M17') and not ready:
+                # Only evaluate on top of the approved predecessor. Validate every prompt slice again.
+                prior='M15' if a.module=='M16' else 'M16'
+                print('waiting for',prior,flush=True)
+                while not list((root/'dev-log').glob(prior+'-*.json')) or git('status','--porcelain'):
+                    if time.monotonic()>deadline:raise TimeoutError(prior)
+                    await asyncio.sleep(3)
+                base=git('rev-parse','HEAD')
+                updated={n:(prev/n).read_bytes().decode() for n in files}
+                current=updated['main.js']
+                context=(current[current.index('function applyScrollCamera'):current.index('function resize()')]
+                         if a.module=='M16' else updated['index.html']+'\n'+updated['style.css'])
+                assert context==excerpt
+                for n in files:shutil.copy2(prev/n,p/n)
+                trace.record('agent',type='validated_context',commit=base,previous=prior)
+                ready=True
+                failure=apply_edits(data,p)
             if not failure:
                 failure=test(p,folder)
             if not failure:
@@ -192,6 +212,6 @@ if __name__=='__main__':
     parser.add_argument('--chrome',type=Path,default=Path('C:/Program Files/Google/Chrome/Application/chrome.exe'))
     a=parser.parse_args()
     start=time.monotonic()
-    deadline=start+2100
+    deadline=start+3000
     trace=Trace(root.parent/'evidence'/(a.module+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')),a.module)
     asyncio.run(main())

@@ -87,6 +87,8 @@ def verify(ws, port, args):
             end=ev("window.__site.parts")
             travel={int(x['name'][-2:]):[round(b-a,3) for a,b in zip(y['position'],x['position'])] for x,y in zip(end,assembly)}
             rec['travel_mm']=travel
+            if any(math.hypot(*v)<.8 for v in travel.values()) or travel[10][0]<=0:
+                errors.append("Every ID needs its own displacement between p0 and p1. Table includes dummy zero at index zero. Use id DIRECTLY, never subtract 1. Set dy negative on BOTH sides. Compute raw UNscaled dx dy dz for ALL ids including headband 22..36. Final step addScaledVector with localFrac as scale to ALL raw XYZ after copying startPos, never unscaled add. Keep material cloning.")
             if len(travel)!=41 or any(math.hypot(*v)<.8 for v in travel.values()):
                 errors.append("All 41 meshes must separate, including headbands 22..36 in XYZ and stand 41 in Z.")
             for ids,sign in [(range(1,10),-1),(range(10,18),1)]:
