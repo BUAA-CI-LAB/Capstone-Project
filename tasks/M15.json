@@ -1,0 +1,7 @@
+{
+  "motion": [
+    "main.js",
+    "d.mesh.position.copy(d.startPos).addScaledVector(d.dir, localFrac * EXPLODE_MAX);",
+    ""
+  ]
+}
