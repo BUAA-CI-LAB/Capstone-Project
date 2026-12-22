@@ -122,9 +122,19 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
     max-height: 224px !important;
     padding: 8px !important;
   }
+  .part-dock { gap: 6px !important; }
+  .part-dock .part-nav,
+  .part-dock .part-strip,
+  .part-dock .part-detail {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
   .part-dock .part-nav-list { flex-direction: row !important; flex-wrap: wrap !important; }
-  .part-dock .part-strip { padding: 4px !important; margin-top: 4px !important; }
-  .part-dock .part-detail { padding: 10px !important; margin-top: 4px !important; }
+  .part-dock .part-strip { padding: 4px !important; }
+  .part-dock .part-detail { padding: 10px !important; }
   .foot { right: 0 !important; }
 }
 
