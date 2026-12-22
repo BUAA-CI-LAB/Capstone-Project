@@ -77,12 +77,12 @@ const partInfo = {
 const sectionNames = ["总览", "头梁", "支撑区", "耳罩", "驱动组件", "展开总览"];
 const stageProgresses = [0, 0.16, 0.36, 0.56, 0.76, 1];
 const subtitleCues = [
-  "一副开源的平面磁性耳机。头梁在上、耳罩在下，先看它装配完成时的整体形态。",
-  "头梁分离，两侧滑块沿轨道滑动，展示可调节的附件结构。",
-  "支撑区连接头梁与左右耳侧，是承力与定位的关键区域。",
-  "耳罩对准驱动器并旋转卡入，完成声学组件的装配。",
-  "内部由柔性电路板、打印内外环与磁铁组成，构成平面磁驱动单元。",
-  "全部 41 个渲染节点已展开。向上滚动即可重新装配模型。"
+  "一副开源平面磁性耳机。向下滚动，从整体装配看起。",
+  "两道波形头梁向上分离，露出两端的滑块。",
+  "支臂连接头梁与耳罩，转轴让耳罩贴合头部。",
+  "左右耳罩沿轴向层层展开，铜色标出内部的环。",
+  "靠近右侧，观察铜色驱动单元和外环的相对位置。",
+  "41 个模型节点已展开。向上滚动，重新组装耳机。"
 ];
 const subtitleEl = document.querySelector(".hero .subtitle");
 if (subtitleEl) subtitleEl.setAttribute("aria-live", "polite");
@@ -508,6 +508,8 @@ init();
     const idx = links.findIndex(l => l.getAttribute('aria-current') === 'step');
     if (idx < 0) return;
     const label = links[idx].textContent.trim();
+const headings = ["Ploopy", "悬浮头梁", "转轴支臂", "耳罩分层", "平面磁驱动", "拆解全景"];
+document.querySelector('.title').textContent = headings[idx];
     const num = String(idx + 1).padStart(2, '0');
     const hint = isWide() ? ' ← →' : '';
     if (eyebrow) eyebrow.textContent = `${num} / ${String(total).padStart(2, '0')} · ${label}${hint}`;

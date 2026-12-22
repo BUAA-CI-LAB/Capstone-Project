@@ -201,3 +201,21 @@ body { background: #0a0a0c; color: #e8e6e1; }
 @media (min-width: 701px) { .title { font-size: 48px; } }
 @media (max-width: 640px) { .title { font-size: 28px; } }
 
+
+.part-dock, .part-strip, .part-nav { background: transparent !important; border: none !important; }
+.stage { background: radial-gradient(circle at center, rgba(245,158,11,0.08) 0%, #0a0a0c 70%); }
+.stage::before { content: ''; position: absolute; inset: 0; background: repeating-radial-gradient(circle at center, transparent 0, transparent 40px, rgba(255,255,255,0.03) 41px, transparent 42px); pointer-events: none; }
+@media (min-width: 1000px) and (min-height: 650px) {
+  .stage { inset: 62px min(22vw,310px) 88px min(25vw,390px) !important; }
+  .hero { top: 45% !important; left: 3vw !important; width: min(21vw,320px) !important; max-width: min(21vw,320px) !important; transform: translateY(-50%); }
+  .title { font-weight: 800 !important; color: #f5f5f4 !important; font-size: clamp(32px,4vw,60px) !important; line-height: 1.1 !important; }
+  .subtitle { font-size: 15px !important; color: #a1a1aa !important; line-height: 1.6 !important; }
+  .eyebrow { color: #f59e0b !important; font-family: monospace !important; letter-spacing: 0.2em !important; border-bottom: 1px solid #f59e0b; padding-bottom: 4px; display: inline-block; }
+  .part-dock { top: 19vh !important; right: 2vw !important; bottom: 88px !important; width: min(18vw,250px) !important; overflow-y: auto !important; }
+  .part-nav-list { counter-reset: nav-counter; }
+  .part-nav-link { counter-increment: nav-counter; font-size: 14px !important; padding: 10px 12px !important; border-bottom: 1px solid #2a2a2e; border-radius: 0 !important; }
+  .part-nav-link::before { content: counter(nav-counter, decimal-leading-zero); font-family: monospace; color: #71717a; margin-right: 8px; }
+  .part-nav-link[aria-current="step"] { border-left: 2px solid #f59e0b !important; background: transparent !important; color: #f59e0b !important; }
+  .part-btn { padding: 4px 8px !important; font-size: 11px !important; }
+}
+@media (min-width:1000px) and (min-height:650px){.hero{left:min(3vw,48px)!important;}.part-dock{right:min(2vw,32px)!important;}}
