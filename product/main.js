@@ -66,12 +66,12 @@ let selectedPart = null;
 let currentSection = 0;
 
 const partInfo = {
-  "HEB_-_Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
-  "HEB_-_Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
-  "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。耳罩在官方装配中对准并旋入驱动组件。" },
-  "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。与另一侧耳罩对应，可单独高亮观察。" },
-  "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" },
-  "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" }
+  "HEB_-_Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配说明指出，两个滑块插入头梁时会产生棘轮式咔哒声。" },
+  "HEB_-_Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配说明指出，两个滑块插入头梁时会产生棘轮式咔哒声。" },
+  "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。官方装配说明指出，需对准耳罩并旋转以安装到驱动器上。" },
+  "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。官方装配说明指出，需对准耳罩并旋转以安装到驱动器上。" },
+  "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。官方装配说明指出，每侧由镜像柔性电路板、打印内/外环和磁铁组装而成。" },
+  "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。官方装配说明指出，每侧由镜像柔性电路板、打印内/外环和磁铁组装而成。" }
 };
 
 const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
@@ -238,8 +238,16 @@ const partDetail = document.getElementById("part-detail");
 const partDetailTitle = document.getElementById("part-detail-title");
 const partDetailBody = document.getElementById("part-detail-body");
 const partDetailClose = document.getElementById("part-detail-close");
+const partDetailId = document.getElementById("part-detail-id");
+const partDetailSource = document.getElementById("part-detail-source");
 let originalMaterial = null;
 let highlightedMesh = null;
+
+const partWikiUrls = {
+  "头梁": "https://github.com/ploopyco/headphones/wiki/Part-4:-Headband",
+  "耳罩": "https://github.com/ploopyco/headphones/wiki/Part-3:-Ear-Cups",
+  "驱动组件": "https://github.com/ploopyco/headphones/wiki/Part-2:-Drivers"
+};
 
 function selectPart(partId) {
   if (highlightedMesh && originalMaterial) {
@@ -261,6 +269,8 @@ function selectPart(partId) {
   
   partDetailTitle.textContent = info.title;
   partDetailBody.textContent = info.body;
+  if (partDetailId) partDetailId.textContent = partId;
+  if (partDetailSource) partDetailSource.href = partWikiUrls[info.group] || "#";
   partDetail.hidden = false;
   window.__site.selectedPart = partId;
   requestRender();
