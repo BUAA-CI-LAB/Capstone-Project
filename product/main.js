@@ -280,6 +280,7 @@ const partDetailId = document.getElementById("part-detail-id");
 const partDetailSource = document.getElementById("part-detail-source");
 let originalMaterial = null;
 let highlightedMesh = null;
+let isIsolated = false;
 
 const partWikiUrls = {
   "头梁": "https://github.com/ploopyco/headphones/wiki/Part-4:-Headband",
@@ -311,6 +312,11 @@ function selectPart(partId) {
   if (partDetailSource) partDetailSource.href = partWikiUrls[info.group] || "#";
   partDetail.hidden = false;
   window.__site.selectedPart = partId;
+  
+  if (isIsolated) {
+    meshData.forEach(d => { d.mesh.visible = (d.mesh === highlightedMesh); });
+  }
+  
   requestRender();
 }
 
@@ -319,6 +325,12 @@ function closePartDetail() {
     highlightedMesh.material = originalMaterial;
     highlightedMesh = null;
     originalMaterial = null;
+  }
+  if (isIsolated) {
+    meshData.forEach(d => { d.mesh.visible = true; });
+    isIsolated = false;
+    const isolateBtn = document.getElementById("part-isolate");
+    if (isolateBtn) isolateBtn.setAttribute("aria-pressed", "false");
   }
   partDetail.hidden = true;
   window.__site.selectedPart = null;
@@ -335,6 +347,17 @@ if (partStrip) {
 
 if (partDetailClose) partDetailClose.addEventListener("click", closePartDetail);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !partDetail.hidden) closePartDetail(); });
+
+const partIsolateBtn = document.getElementById("part-isolate");
+if (partIsolateBtn) {
+  partIsolateBtn.addEventListener("click", () => {
+    if (!highlightedMesh) return;
+    isIsolated = !isIsolated;
+    partIsolateBtn.setAttribute("aria-pressed", String(isIsolated));
+    meshData.forEach(d => { d.mesh.visible = isIsolated ? (d.mesh === highlightedMesh) : true; });
+    requestRender();
+  });
+}
 
 // Section navigation logic
 const navLinks = document.querySelectorAll(".part-nav-link");
@@ -389,6 +412,7 @@ function requestRender() {
     renderer.render(scene, camera);
     window.__site.cameraPosition = [camera.position.x, camera.position.y, camera.position.z];
     window.__site.cameraTarget = [controls.target.x, controls.target.y, controls.target.z];
+    window.__site.visibleParts = meshData.filter(d => d.mesh.visible).map(d => d.partEntry.name);
   });
 }
 controls.addEventListener('change', requestRender);

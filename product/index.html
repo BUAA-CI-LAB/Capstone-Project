@@ -76,10 +76,13 @@
 
       <!-- 部件说明面板 -->
       <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
-        <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
-        <h2 id="part-detail-title" class="part-detail-title"></h2>
+        <div class="part-detail-heading">
+          <h2 id="part-detail-title" class="part-detail-title"></h2>
+          <button id="part-isolate" class="part-btn" aria-pressed="false">只看此件</button>
+          <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
+        </div>
         <p id="part-detail-body" class="part-detail-body"></p>
-        <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。<span id="part-detail-id"></span> · <a id="part-detail-source" href="#" target="_blank" rel="noopener">官方装配说明</a></p>
+        <p class="part-detail-credit">网格 <span id="part-detail-id"></span> · <a id="part-detail-source" href="#" target="_blank" rel="noopener">官方装配说明</a></p>
       </div>
     </div>
 
