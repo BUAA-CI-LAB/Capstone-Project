@@ -39,13 +39,13 @@ async def refine(src):
             p=path/'product'
             shutil.copytree(s.root/'product',p)
             s.record('read_file',s.files,time.monotonic(),0,{n:s.digest(p/n) for n in s.files})
-            msg='Only extra CSS. Keep paper theme. Fix overlapping hero and canvas: for max-width 700px restore .title 24px and 6px bottom margin, .subtitle 13px and 1.35 leading. Hide .hero::after everywhere except desktop width >=1000 and height >=650, where it should instead read PLOOPY / REV A. For all widths below 1000 or heights under 650 hide .part-nav-link::before completely (shows 00). On compact .part-nav-link use padding 5px 8px, hide .part-nav-link::before, ensure .part-nav-list wraps. Use padding 4px 6px for .part-btn, 3px for .part-strip. Restore compact buttons and strip to avoid new rows. On desktop 1000+ reduce padding of .part-btn to 4px 6px to keep reset inline. ALL overrides need !important. No change to stage, dock geometry, tests or visibility of actual controls. Under 225 tokens. Measured failure '+json.dumps(failed,ensure_ascii=False)
+            msg='Return ONLY three CSS overrides, in order. 1. On max-width 999px hide .part-nav-link::before (bad 00 counter) with display none. 2. All screens .part-btn padding 4px 6px. 3. All screens hide decorative .hero::after with display none. Use !important on all three. No other selectors or declarations. No reset. Begin with @media. 90 tokens. Browser measurements '+json.dumps(failed,ensure_ascii=False)
             print('fix',src.name,step,flush=True)
             r=await cli.complete('Qwen3.8-27B',[dict(role='system',content='You are Cobza. Use plain CSS inside field style. Never use fences, URLs or imports.'),dict(role='user',content=msg)],None,335,enable_thinking=False,temperature=0,seed=1234,json_output={'type':'json_schema','json_schema':{'name':'fix','schema':{'type':'object','properties':{'style':{'type':'string'}},'required':['style'],'additionalProperties':False}}})
             req=json.loads((t.directory/'agent.jsonl').read_bytes().splitlines()[-1])['request_id']
             count+=(r.usage or {}).get('completion_tokens',0)
             fix=json.loads(r.content)['style']
-            assert fix and '@media' in fix and 'url(' not in fix.lower() and '@import' not in fix.lower()
+            assert len(fix)<500 and 'position:' not in fix and 'body' not in fix and '@media' in fix and 'url(' not in fix.lower() and '@import' not in fix.lower()
             data=json.loads(json.dumps(prior))
             next(x for x in data['edits'] if x['file']=='style.css')['text']+='\n'+fix
             failure=s.apply_edits(data,p) or s.test(p,path)
