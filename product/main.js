@@ -239,7 +239,6 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !partDet
 
 // Section navigation logic
 const navLinks = document.querySelectorAll(".part-nav-link");
-const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
 
 function updateSection() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
