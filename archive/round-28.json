@@ -1,0 +1,33 @@
+{
+  "round": 28,
+  "module": "M10",
+  "folder": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/",
+  "browser": "runs/2026-12-11-ploopy-m10-trial28/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-8905fb26",
+      "start": "2026-12-11T07:59:17.808378+00:00",
+      "agent": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 28
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+    "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/style.css": "1e24dcb307d20c40e827e33b274f37587723618d5c4167ea183f717f90dfb04e",
+    "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/main.js": "d68cc0477786b5a13c67358c84907e0747a93aaa255ddf0b5fba66b052347c19",
+    "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/serving.jsonl": "554fb352e271145de92f959da0d913c51206a5343d1ec942ee642b5043682e6e",
+    "runs/2026-12-11-ploopy-m10-trial28/browser/report.json": "cef4d50b3eb05d11970d2f4926d5f49a1372184e715b9202aca9b6dca530ecfa",
+    "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/agent.jsonl": "855f01f55c3e354101a2bece934263bbadb5ca70074902a322883cb68a0c4b90"
+  },
+  "spark_files": {
+    "style.css": "1e24dcb307d20c40e827e33b274f37587723618d5c4167ea183f717f90dfb04e",
+    "index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+    "main.js": "d68cc0477786b5a13c67358c84907e0747a93aaa255ddf0b5fba66b052347c19"
+  },
+  "spark_folder": "trial-28-m10-compact",
+  "archive_only": true
+}
