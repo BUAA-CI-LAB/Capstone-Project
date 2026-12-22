@@ -31,7 +31,7 @@ try {
 }
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0e0f12);
+scene.background = null;
 
 const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 100);
 camera.position.set(0, 0.5, 3);

@@ -162,3 +162,42 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
   .stage { inset: 50px min(29vw, 340px) 72px min(31vw, 450px) !important; }
   .part-dock { top: 60px !important; bottom: 78px !important; }
 }
+
+
+/* M12: Ploopy Night Workbench */
+body { background: #0a0a0c; color: #e8e6e1; }
+.stage {
+  background-image:
+    radial-gradient(ellipse at center, rgba(40,42,48,0.9) 0%, rgba(10,10,12,0) 70%),
+    repeating-radial-gradient(circle at center, transparent 0, transparent 48px, rgba(255,255,255,0.015) 49px, transparent 50px);
+}
+.brand-mark { background: #f59e0b; }
+.eyebrow { color: #f59e0b; }
+.progress-fill { background: #f59e0b; }
+.progress-label { color: #a8a29e; }
+.progress-bar { background: #1c1c1e; }
+.topbar { background: rgba(10,10,12,0.85); }
+.chip { background: #1c1c1e; border-color: #2a2a2e; color: #d4d4d8; }
+.chip--ghost { color: #a1a1aa; }
+.part-btn { background: #1c1c1e; border-color: #2a2a2e; color: #e4e4e7; }
+.part-btn:hover, .part-btn:focus { background: #2a2a2e; }
+.part-nav-link { color: #a1a1aa; }
+.part-nav-link[aria-current="step"] { background: #1c1c1e; color: #f59e0b; border-left-color: #f59e0b; }
+.part-detail { background: rgba(10,10,12,0.95); border-color: #2a2a2e; }
+.part-detail-title { color: #f59e0b; }
+.part-detail-body { color: #d4d4d8; }
+.part-detail-credit { color: #71717a; }
+.part-detail-credit a { color: #f59e0b; }
+.part-detail-close { color: #a1a1aa; }
+.foot { background: rgba(10,10,12,0.85); }
+.foot-row { color: #a1a1aa; }
+.credit { color: #71717a; }
+.credit a { color: #f59e0b; }
+.loader { background: #0a0a0c; }
+.loader-ring { border-color: #2a2a2e; border-top-color: #f59e0b; }
+.loader-text { color: #a1a1aa; }
+.subtitle { color: #d4d4d8; }
+.title { font-size: 44px; letter-spacing: -0.02em; }
+@media (min-width: 701px) { .title { font-size: 48px; } }
+@media (max-width: 640px) { .title { font-size: 28px; } }
+
