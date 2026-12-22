@@ -127,11 +127,20 @@ def verify(ws, port, args):
             rec['projection_ratio']=ratio
             rec['passed'] &= 1.18<=ratio[0]<=1.55 and .97<=ratio[1]<=1.03
         if args.mode in ('M18','M19'):
-            theme=ev('''(()=>{const css=s=>getComputedStyle(document.querySelector(s));return [css('body').backgroundColor,css('.title').color,css('.stage').backgroundImage]})()''')
+            theme=ev("""(()=>{const stage=document.querySelector('.stage'),layer=getComputedStyle(stage,'::before');
+              return [getComputedStyle(document.body).backgroundColor,getComputedStyle(document.querySelector('.title')).color,
+                      getComputedStyle(stage).backgroundImage,layer.backgroundImage,layer.content,layer.width,layer.height,layer.opacity,layer.pointerEvents]})()""")
             rec['theme']=theme
             import re
-            if sum(map(int,re.findall(r'\d+',theme[0])[:3]))<590 or sum(map(int,re.findall(r'\d+',theme[1])[:3]))>370 or 'radial-gradient' not in theme[2]:
-                errors.append('Use light opaque body background, dark .title foreground and radial-gradient on .stage.')
+            def color(v):return sum(map(int,re.findall(r'\d+',v)[:3]))
+            gradient=('radial-gradient' in theme[2] or ('radial-gradient' in theme[3] and theme[4]!='none'
+                and min(float(x.removesuffix('px')) for x in theme[5:7])>125 and float(theme[7])>0 and theme[8]=='none'))
+            from PIL import Image
+            with Image.open(args.output/f'assembly-{w}.png') as im:
+                pixels=im.convert('RGB').getdata()
+                rec['warm_pixels']=sum(r>210 and r-g>25 and g-b>22 for r,g,b in pixels)
+            if color(theme[0])<590 or color(theme[1])>370 or not gradient or rec['warm_pixels']<w*h*.009:
+                errors.append('Use light opaque body background, dark .title, visible orange radial-gradient behind the product on .stage, NOT covering it.')
         if w==1440 and args.video:
             for i in range(121):
                 ev(f"scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*{i}/120)")
