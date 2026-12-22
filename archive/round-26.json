@@ -1,0 +1,41 @@
+{
+  "round": 26,
+  "module": "M9",
+  "folder": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/",
+  "browser": "runs/2026-12-11-ploopy-m9-trial26/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-99cc2069",
+      "start": "2026-12-11T07:37:19.415642+00:00",
+      "agent": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 26
+    },
+    {
+      "id": "chatcmpl-85d94ea8",
+      "start": "2026-12-11T07:43:31.289746+00:00",
+      "agent": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/serving.jsonl",
+      "step": 2,
+      "first_seen": 26
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/index.html": "6843c6edceffaab982747dbeb1ad57071f999eb6d7478a0e77d386153dd68e87",
+    "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+    "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/main.js": "154b876b1b54608a4f3e298eca0c9ec3ac5af4eefdc968ca8b41c4ec76301ddd",
+    "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/serving.jsonl": "b6f060364aa5a3bfab9be6355749e1f95513a4d81a2dbdbf250f97a2f74ee3ed",
+    "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl": "f2a468b036a81831473ae5ab342f83490b5b9692a9caf3c26c4007b4d2196d0c",
+    "runs/2026-12-11-ploopy-m9-trial26/browser/report.json": "1087e5bcedc07d122d7781dd53c94773ae59f3867daf16dfc6083bb1e6ef40ac"
+  },
+  "spark_files": {
+    "style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+    "index.html": "6843c6edceffaab982747dbeb1ad57071f999eb6d7478a0e77d386153dd68e87",
+    "main.js": "154b876b1b54608a4f3e298eca0c9ec3ac5af4eefdc968ca8b41c4ec76301ddd"
+  },
+  "spark_folder": "trial-26-m9-isolate",
+  "archive_only": true
+}
