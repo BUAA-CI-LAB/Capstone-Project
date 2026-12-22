@@ -46,7 +46,7 @@
     </section>
 
     <!-- 结构标记图例 -->
-    <aside class="legend" aria-label="结构标记">
+    <aside class="legend" aria-label="结构标记" aria-hidden="true" style="display:none">
       <span class="legend-title">结构标记</span>
       <ul class="legend-list">
         <li><i class="dot dot--head"></i>头梁 / 头带</li>
@@ -56,30 +56,32 @@
       </ul>
     </aside>
 
-    <!-- 部件导览目录 -->
-    <nav id="part-nav" class="part-nav" aria-label="部件导览">
-      <ol class="part-nav-list">
-        <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" aria-current="step">总览</a></li>
-        <li><a href="#stage-1" class="part-nav-link" data-stage-index="1">头梁</a></li>
-        <li><a href="#stage-2" class="part-nav-link" data-stage-index="2">耳罩与驱动组件</a></li>
-        <li><a href="#stage-3" class="part-nav-link" data-stage-index="3">装回</a></li>
-      </ol>
-    </nav>
+    <div class="part-dock">
+      <!-- 部件导览目录 -->
+      <nav id="part-nav" class="part-nav" aria-label="部件导览">
+        <ol class="part-nav-list">
+          <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" aria-current="step">总览</a></li>
+          <li><a href="#stage-1" class="part-nav-link" data-stage-index="1">头梁</a></li>
+          <li><a href="#stage-2" class="part-nav-link" data-stage-index="2">耳罩与驱动组件</a></li>
+          <li><a href="#stage-3" class="part-nav-link" data-stage-index="3">装回</a></li>
+        </ol>
+      </nav>
 
-    <!-- 部件选择条 -->
-    <div id="part-strip" class="part-strip" role="toolbar" aria-label="部件选择">
-      <button class="part-btn" data-part-id="HEB_-_Headband-23">头梁</button>
-      <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
-      <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
-      <button id="camera-reset" class="part-btn" data-camera-reset>复位视角</button>
-    </div>
+      <!-- 部件选择条 -->
+      <div id="part-strip" class="part-strip" role="toolbar" aria-label="部件选择">
+        <button class="part-btn" data-part-id="HEB_-_Headband-23">头梁</button>
+        <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
+        <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
+        <button id="camera-reset" class="part-btn" data-camera-reset>复位视角</button>
+      </div>
 
-    <!-- 部件说明面板 -->
-    <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
-      <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
-      <h2 id="part-detail-title" class="part-detail-title"></h2>
-      <p id="part-detail-body" class="part-detail-body"></p>
-      <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。</p>
+      <!-- 部件说明面板 -->
+      <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
+        <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
+        <h2 id="part-detail-title" class="part-detail-title"></h2>
+        <p id="part-detail-body" class="part-detail-body"></p>
+        <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。</p>
+      </div>
     </div>
 
     <!-- 底部信息 / 署名 -->

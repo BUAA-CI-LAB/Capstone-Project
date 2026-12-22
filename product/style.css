@@ -7,6 +7,25 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
 .progress-fill{height:100%;width:0%;background:#4f8cff;transition:width .1s linear}
 .progress-label{font-size:11px;color:#7fa8ff;min-width:32px;text-align:right}
 .stage{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+@media(min-width:701px){
+  .stage{right:320px}
+  .part-dock{position:fixed;top:0;right:0;bottom:0;width:320px;z-index:10;display:flex;flex-direction:column;padding:80px 20px 80px 20px;background:rgba(11,18,32,.4);backdrop-filter:blur(4px);border-left:1px solid #1c2a44;overflow-y:auto}
+  .part-nav{position:static;transform:none}
+  .part-strip{position:static;transform:none;margin-top:20px;justify-content:flex-start;flex-wrap:wrap}
+  .part-detail{position:static;transform:none;width:100%;max-width:none;margin-top:20px}
+  .hero{top:80px;left:24px}
+  .foot{right:320px}
+}
+@media(max-width:700px){
+  .stage{bottom:220px}
+  .part-dock{position:fixed;left:0;right:0;bottom:60px;height:160px;z-index:10;display:flex;flex-direction:column;padding:10px;background:rgba(11,18,32,.8);backdrop-filter:blur(6px);border-top:1px solid #1c2a44;overflow-y:auto}
+  .part-nav{position:static;transform:none}
+  .part-nav-list{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .part-strip{position:static;transform:none;margin-top:10px;justify-content:flex-start;flex-wrap:wrap}
+  .part-detail{position:static;transform:none;width:100%;max-width:none;margin-top:10px}
+  .hero{top:70px;left:24px;right:24px}
+  .foot{bottom:0}
+}
 .stage canvas{display:block;width:100%;height:100%}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:rgba(11,18,32,.72);backdrop-filter:blur(6px)}
 .brand{display:flex;align-items:center;gap:10px}
@@ -61,3 +80,54 @@ body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,
 .part-nav-list{flex-direction:row;flex-wrap:wrap;gap:4px}
 }
 #webgl-fallback ~ #part-nav, #webgl-fallback ~ #part-strip, #webgl-fallback ~ .progress-wrap { display: none; }
+
+/* M5 layout finish */
+.legend { display: none !important; }
+.stage { height: auto !important; width: auto !important; }
+
+@media (min-width: 701px) {
+  .stage { inset: 62px min(29vw, 340px) 88px min(31vw, 450px) !important; }
+  .hero { width: min(26vw, 420px) !important; max-width: min(26vw, 420px) !important; }
+  .part-dock {
+    top: 80px !important;
+    right: 20px !important;
+    bottom: 88px !important;
+    width: min(26vw, 300px) !important;
+    padding: 0 !important;
+  }
+  .part-dock .part-nav,
+  .part-dock .part-strip,
+  .part-dock .part-detail {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+  .part-dock .part-nav { margin-bottom: 8px; }
+  .part-dock .part-strip { margin-top: 0 !important; margin-bottom: 8px; flex-wrap: wrap !important; }
+  .part-dock .part-detail { margin-top: 0 !important; }
+  .part-detail[hidden] { display: none !important; }
+}
+
+@media (max-width: 700px) {
+  .stage { inset: 192px 8px 325px 8px !important; }
+  .hero { left: 24px !important; right: 24px !important; width: auto !important; max-width: calc(100% - 48px) !important; }
+  .part-dock {
+    top: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 100px !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: 224px !important;
+    padding: 8px !important;
+  }
+  .part-dock .part-nav-list { flex-direction: row !important; flex-wrap: wrap !important; }
+  .part-dock .part-strip { padding: 4px !important; margin-top: 4px !important; }
+  .part-dock .part-detail { padding: 10px !important; margin-top: 4px !important; }
+  .foot { right: 0 !important; }
+}
+
+.app:has(#webgl-fallback) .part-dock,
+.app:has(#webgl-fallback) .progress-wrap { display: none !important; }
+.app:has(#webgl-fallback) #webgl-fallback { display: block !important; }
