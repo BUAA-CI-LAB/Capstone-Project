@@ -219,3 +219,41 @@ body { background: #0a0a0c; color: #e8e6e1; }
   .part-btn { padding: 4px 8px !important; font-size: 11px !important; }
 }
 @media (min-width:1000px) and (min-height:650px){.hero{left:min(3vw,48px)!important;}.part-dock{right:min(2vw,32px)!important;}}
+
+/* ASSEMBLY / 01 */
+body { background: #f5f2eb !important; color: #1a1a1a !important; }
+.stage { background: #f5f2eb !important; }
+.stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, #ffcc99 0%, #ff9966 40%, transparent 70%); width: min(80vmin, 600px); height: min(80vmin, 600px); left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: -1; }
+.topbar { background: #f5f2eb !important; border-bottom: 1px solid #e0dcd3; }
+.brand-mark { background: #e63946 !important; }
+.brand-name { color: #1a1a1a !important; }
+.chip { background: #e0dcd3 !important; border-color: #d0ccc3 !important; color: #1a1a1a !important; }
+.chip--ghost { background: transparent !important; color: #666 !important; }
+.hero { pointer-events: none; }
+.eyebrow { color: #e63946 !important; font-family: monospace !important; letter-spacing: 0.2em !important; font-size: 11px !important; }
+.title { color: #1a1a1a !important; font-weight: 900 !important; font-size: clamp(32px, 5vw, 56px) !important; line-height: 1.05 !important; letter-spacing: -0.03em !important; }
+.subtitle { color: #444 !important; font-size: 14px !important; line-height: 1.5 !important; }
+.hero::after { content: 'FIG. 01 — ASSEMBLY STATE'; display: block; margin-top: 12px; font-family: monospace; font-size: 9px; letter-spacing: 0.15em; color: #999; text-transform: uppercase; }
+.part-dock { background: transparent !important; border: none !important; }
+.part-nav-link { color: #666 !important; font-family: monospace !important; font-size: 12px !important; padding: 8px 10px !important; border-bottom: 1px solid #e0dcd3 !important; border-radius: 0 !important; }
+.part-nav-link::before { content: counter(nav-counter, decimal-leading-zero); color: #e63946 !important; margin-right: 8px; }
+.part-nav-link[aria-current="step"] { background: transparent !important; color: #1a1a1a !important; border-left: 2px solid #e63946 !important; font-weight: 700; }
+.part-btn { background: #fff !important; border: 1px solid #d0ccc3 !important; color: #1a1a1a !important; font-family: monospace !important; font-size: 11px !important; padding: 6px 10px !important; border-radius: 0 !important; }
+.part-btn:hover, .part-btn:focus { background: #e63946 !important; color: #fff !important; border-color: #e63946 !important; }
+.part-detail { background: #fff !important; border: 1px solid #d0ccc3 !important; border-radius: 0 !important; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+.part-detail-title { color: #1a1a1a !important; font-weight: 700; }
+.part-detail-body { color: #444 !important; }
+.part-detail-credit { color: #999 !important; }
+.part-detail-credit a { color: #e63946 !important; }
+.part-detail-close { color: #999 !important; }
+.foot { background: #f5f2eb !important; border-top: 1px solid #e0dcd3; }
+.foot-row { color: #666 !important; }
+.credit { color: #999 !important; }
+.credit a { color: #e63946 !important; }
+.progress-bar { background: #e0dcd3 !important; }
+.progress-fill { background: #e63946 !important; }
+.progress-label { color: #666 !important; }
+.loader { background: #f5f2eb !important; }
+.loader-ring { border-color: #e0dcd3 !important; border-top-color: #e63946 !important; }
+.loader-text { color: #666 !important; }
+@media (max-width: 999px) { .part-nav-link::before { display: none !important; } } .part-btn { padding: 4px 6px !important; } .hero::after { display: none !important; }
