@@ -54,6 +54,7 @@ def verify(ws, port, args):
         browser.wait_for(lambda:ev(f"location.search.endsWith('={w}') && !!window.__site?.ready"),25)
         time.sleep(.45)
         shot(f'assembly-{w}.png')
+        assembly=ev("window.__site.parts")
         rec=ev("""(async()=>{
           const pause=()=>new Promise(res=>requestAnimationFrame(res));
           const c=document.querySelector('canvas'), gl=c.getContext('webgl2')||c.getContext('webgl');
@@ -81,6 +82,19 @@ def verify(ws, port, args):
             meshes:window.__site.parts.length,errors:window.__site.errors}
         })()""")
         shot(f'exploded-{w}.png')
+        if args.mode in ('M15','M16','M17'):
+            import math
+            end=ev("window.__site.parts")
+            travel={int(x['name'][-2:]):[round(b-a,3) for a,b in zip(y['position'],x['position'])] for x,y in zip(end,assembly)}
+            rec['travel_mm']=travel
+            if len(travel)!=41 or any(math.hypot(*v)<.8 for v in travel.values()):
+                errors.append("All 41 meshes must separate, including headbands 22..36 in XYZ and stand 41 in Z.")
+            for ids,sign in [(range(1,10),-1),(range(10,18),1)]:
+                xs=[sign*travel[i][0] for i in ids]
+                if min(xs)<=0 or max(xs)-min(xs)<100:
+                    errors.append("Outward layer X travel of ids 01..09 must be negative and 10..17 positive, with span >100mm per side.")
+            if any(travel[i][0]*sign<1 for ids,sign in [(range(18,22),-1),(range(37,41),1)] for i in ids):
+                errors.append("Drivers 18..21 must go left and 37..40 right.")
         t=rec['draw_ms']
         gaps=sorted(v-u for u,v in zip(t,t[1:]))
         rec.update(width=w,height=h,drawn_frames=len(t),fps=round(len(t)*1000/rec['elapsed_ms'],2),
