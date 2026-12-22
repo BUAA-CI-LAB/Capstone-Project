@@ -212,39 +212,42 @@ function applyScrollCamera() {
   const fovRad = THREE.MathUtils.degToRad(camera.fov);
   const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
   const halfFov = Math.min(fovRad, hFovRad) * 0.5;
-  const dist = (modelRadius / Math.sin(halfFov)) * 1.1 * (0.77 + 0.23 * scrollProgress);
-  
   const keys = [
-    { p: 0, yaw: -12, elev: 10 },
-    { p: 0.33, yaw: 16, elev: 15 },
-    { p: 0.68, yaw: 48, elev: 20 },
-    { p: 1, yaw: 30, elev: 12 }
-  ];
-  
-  let yaw, elev;
-  if (prefersReducedMotion) {
-    yaw = keys[0].yaw;
-    elev = keys[0].elev;
-  } else {
-    let i = 0;
-    while (i < keys.length - 1 && scrollProgress > keys[i + 1].p) i++;
-    const k0 = keys[i];
-    const k1 = keys[i + 1];
-    let t = (scrollProgress - k0.p) / (k1.p - k0.p);
-    t = t * t * (3 - 2 * t);
-    yaw = k0.yaw + (k1.yaw - k0.yaw) * t;
-    elev = k0.elev + (k1.elev - k0.elev) * t;
-  }
-  
-  const yawRad = THREE.MathUtils.degToRad(yaw);
-  const elevRad = THREE.MathUtils.degToRad(elev);
-  
-  camera.position.set(
-    modelCenter.x + dist * Math.cos(elevRad) * Math.sin(yawRad),
-    modelCenter.y + dist * Math.sin(elevRad),
-    modelCenter.z + dist * Math.cos(elevRad) * Math.cos(yawRad)
-  );
-  controls.target.copy(modelCenter);
+  { p: 0, yaw: -34, elev: 9, size: 148, tx: 0, ty: -6 },
+  { p: 0.16, yaw: 4, elev: 34, size: 103, tx: 0, ty: 101 },
+  { p: 0.36, yaw: 61, elev: 9, size: 128, tx: 28, ty: 30 },
+  { p: 0.56, yaw: 8, elev: 14, size: 247, tx: 0, ty: -2 },
+  { p: 0.76, yaw: 41, elev: -22, size: 119, tx: 130, ty: -77 },
+  { p: 1, yaw: -13, elev: 8, size: 250, tx: 0, ty: 0 }
+];
+
+let yaw, elev, size, tx, ty;
+if (prefersReducedMotion) {
+  const k = keys[keys.length - 1];
+  yaw = k.yaw; elev = k.elev; size = k.size; tx = k.tx; ty = k.ty;
+} else {
+  let i = 0;
+  while (i < keys.length - 1 && scrollProgress > keys[i + 1].p) i++;
+  const k0 = keys[i], k1 = keys[i + 1];
+  let t = (scrollProgress - k0.p) / (k1.p - k0.p);
+  t = t * t * (3 - 2 * t);
+  yaw = k0.yaw + (k1.yaw - k0.yaw) * t;
+  elev = k0.elev + (k1.elev - k0.elev) * t;
+  size = k0.size + (k1.size - k0.size) * t;
+  tx = k0.tx + (k1.tx - k0.tx) * t;
+  ty = k0.ty + (k1.ty - k0.ty) * t;
+}
+
+const dist = size / Math.sin(halfFov);
+const yawRad = THREE.MathUtils.degToRad(yaw);
+const elevRad = THREE.MathUtils.degToRad(elev);
+
+camera.position.set(
+  tx + dist * Math.cos(elevRad) * Math.sin(yawRad),
+  ty + dist * Math.sin(elevRad),
+  dist * Math.cos(elevRad) * Math.cos(yawRad)
+);
+controls.target.set(tx, ty, 0);
   controls.update();
 }
 
