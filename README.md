@@ -6,7 +6,9 @@
 python -m http.server 8080 --bind 127.0.0.1 --directory product
 ```
 
-[在线历史版 M14](https://cobza-ploopy.ances-piopio.workers.dev/) 保留原样，线下展示的展陈页是 M19。
+[在线体验 M19](https://cobza-ploopy.ances-piopio.workers.dev/) · [右耳驱动](https://cobza-ploopy.ances-piopio.workers.dev/?p=0.76) · [拆解全景](https://cobza-ploopy.ances-piopio.workers.dev/?p=1)
+
+网页产品对应提交 `52e3199b`。2026 年 12 月 23 日发布到 Cloudflare Workers，11 个静态资源与仓库文件逐字节一致。复测结果见 [上线记录](dev-log/2026-12-23-上线.md)。
 
 ## 检查代码来源
 
@@ -39,8 +41,6 @@ python -Bu harness/studio.py M19
 ---
 
 ## 早期系统与复现记录
-
-# 第一组 Cobza · Ploopy 滚动拆解
 
 **打开网页**　从仓库根目录启动本地静态服务器。
 
