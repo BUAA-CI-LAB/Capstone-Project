@@ -141,6 +141,46 @@ def verify(ws, port, args):
                 rec['warm_pixels']=sum(r>210 and r-g>25 and g-b>22 for r,g,b in pixels)
             if color(theme[0])<590 or color(theme[1])>370 or not gradient or rec['warm_pixels']<w*h*.009:
                 errors.append('Use light opaque body background, dark .title, visible orange radial-gradient behind the product on .stage, NOT covering it.')
+        if args.mode=='M19':
+            bar=ev("""(()=>{const b=document.querySelector('.progress-bar'),r=b.getBoundingClientRect();
+                return {x:r.x,y:r.top+r.height/2,w:r.width,role:b.getAttribute('role'),focus:b.tabIndex,label:b.getAttribute('aria-label')}})()""")
+            positions=[]
+            def progress(target,how):
+                time.sleep(.55)
+                q=ev("""[window.__site.progress,Number(document.querySelector('.progress-bar').getAttribute('aria-valuenow'))]""")
+                positions.append([how,target,*q])
+                if abs(q[0]-target)>.012 or q[1] is None or abs(q[1]-q[0]*100)>1.1:
+                    errors.append(f'{how}: expected {target} viewport progress and aria-valuenow in sync; actual {q}')
+            if bar['role']!='slider' or not bar['label'] or bar['focus']<0:
+                errors.append('Use focusable slider with aria-label and tabindex=0 directly on .progress-bar')
+            x=lambda p:bar['x']+p*bar['w']
+            y=bar['y']
+            if w>500:
+                call("Input.dispatchMouseEvent",type="mousePressed",x=x(.2),y=y,button="left",buttons=1,clickCount=1)
+                progress(.2,'press')
+                for v in [.4,.5,.7]:
+                    call("Input.dispatchMouseEvent",type="mouseMoved",x=x(v),y=y,button="left",buttons=1)
+                    time.sleep(.05)
+                call("Input.dispatchMouseEvent",type="mouseReleased",x=x(.7),y=y,button="left",buttons=0,clickCount=1)
+                progress(.7,'drag')
+            else:
+                call('Emulation.setTouchEmulationEnabled',enabled=True,maxTouchPoints=1)
+                for kind,v in [('touchStart',.85),('touchMove',.7),('touchMove',.45),('touchEnd',.45)]:
+                    call("Input.dispatchTouchEvent",type=kind,touchPoints=[] if kind=='touchEnd' else [dict(x=x(v),y=y,id=1)])
+                    time.sleep(.09)
+                progress(.45,'touch')
+                call('Emulation.setTouchEmulationEnabled',enabled=False)
+            shot(f'scrub-{w}.png')
+            ev("document.querySelector('.progress-bar').focus({preventScroll:true})")
+            for key,n,target in [('Home',1,0),('ArrowRight',5,.05),('End',1,1),('ArrowLeft',5,.95)]:
+                for _ in range(n):
+                    for action in ['keyDown','keyUp']:
+                        call('Input.dispatchKeyEvent',type=action,key=key,code=key)
+                    time.sleep(.15)
+                progress(target,key)
+            ev("document.activeElement.blur();window.scrollTo(0,document.documentElement.scrollHeight)")
+            progress(1,'external')
+            rec['scrubber']=dict(bar=bar,positions=positions)
         if w==1440 and args.video:
             for i in range(121):
                 ev(f"scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*{i}/120)")
