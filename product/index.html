@@ -20,6 +20,9 @@
     <!-- 3D 舞台 -->
     <div id="stage" class="stage" aria-label="Ploopy 耳机 3D 装配模型"></div>
 
+    <!-- 滚动轨道 -->
+    <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+
     <!-- 顶部品牌条 -->
     <header class="topbar">
       <div class="brand">
@@ -56,8 +59,12 @@
     <!-- 底部信息 / 署名 -->
     <footer class="foot">
       <div class="foot-row">
-        <span class="foot-label">拖拽旋转 · 滚轮缩放</span>
+        <span class="foot-label">拖拽旋转 · 滚动拆解</span>
         <span class="foot-status" id="status">正在加载模型…</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="progress-label" id="progress-label">0%</span>
       </div>
       <p class="credit">
         CAD 来自 <a href="https://ploopy.co" target="_blank" rel="noopener">Ploopy Corporation</a>；

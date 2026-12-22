@@ -5,6 +5,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const stage = document.getElementById("stage");
 const status = document.getElementById("status");
 const loaderEl = document.getElementById("loader");
+const progressFill = document.getElementById("progress-fill");
+const progressLabel = document.getElementById("progress-label");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -36,6 +38,11 @@ scene.add(fill);
 
 const parts = [];
 const errors = [];
+const meshData = [];
+let model = null;
+let modelCenter = new THREE.Vector3();
+let modelSize = new THREE.Vector3();
+let scrollProgress = 0;
 
 const loader = new GLTFLoader();
 loader.load(
@@ -49,6 +56,9 @@ loader.load(
         const p = new THREE.Vector3();
         o.getWorldPosition(p);
         parts.push({ name: o.name || o.uuid, position: [p.x, p.y, p.z] });
+        const localPos = o.position.clone();
+        const dir = new THREE.Vector3(0, 1, 0);
+        meshData.push({ mesh: o, startPos: localPos, dir: dir });
       }
     });
     const box = new THREE.Box3().setFromObject(model);
@@ -75,7 +85,18 @@ loader.load(
   }
 );
 
-window.__site = { ready: false, errors, parts };
+window.__site = { ready: false, errors, parts, progress: 0 };
+
+function updateScroll() {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  scrollProgress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+  window.__site.progress = scrollProgress;
+  if (progressFill) progressFill.style.width = (scrollProgress * 100) + "%";
+  if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
+  meshData.forEach((d) => {
+    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * 0.5);
+  });
+}
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -85,7 +106,10 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 window.addEventListener("resize", resize);
+window.addEventListener("scroll", updateScroll);
+window.addEventListener("load", updateScroll);
 resize();
+updateScroll();
 
 function tick() {
   controls.update();
