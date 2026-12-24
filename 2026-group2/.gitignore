@@ -1,0 +1,43 @@
+# 参考开源仓库与测试产物
+reference_harnesses/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 严禁提交模型权重、解密数据集或密钥
+*.safetensors
+*.gguf
+*.bin
+*.pt
+appworld_data/
+.env
+*.key
+*.pem
+
+# 本地参考题目文档、汇报课件与演示视频（不纳入代码仓库）
+顶点课程期末大作业.pdf
+*.pptx
+*.mp4
+!/demo.mp4
+demo_eval/
+traces/group2_*
+traces/appworld_*
+traces/*.log
+eval/results/appworld_group2_*.json
+
+reference_3d/
+
+# Raw runs stay local. Export only the selected project evidence for course delivery.
+traces/*
+!traces/.gitkeep
+.delivery/
+.runs/
+
+# 课程材料在开发机与 Spark 单独同步，避免把未填完的报告和编译文件推到公开仓库。
+/group-report/
+/开发日志模板.md

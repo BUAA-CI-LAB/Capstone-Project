@@ -1,0 +1,38 @@
+{
+  "aggregate": {
+    "task_goal_completion": 100.0,
+    "scenario_goal_completion": 100.0
+  },
+  "individual": {
+    "21abae1_1": {
+      "success": true,
+      "num_tests": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    "afc4005_1": {
+      "success": true,
+      "num_tests": 2,
+      "passed": 2,
+      "failed": 0
+    },
+    "29a7b7e_1": {
+      "success": true,
+      "num_tests": 4,
+      "passed": 4,
+      "failed": 0
+    },
+    "d194965_1": {
+      "success": true,
+      "num_tests": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "3aa1a22_1": {
+      "success": true,
+      "num_tests": 7,
+      "passed": 7,
+      "failed": 0
+    }
+  }
+}
