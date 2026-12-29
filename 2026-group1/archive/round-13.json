@@ -1,0 +1,25 @@
+{
+  "round": 13,
+  "module": "M3",
+  "folder": "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/",
+  "browser": "runs/2026-12-11-ploopy-m3-trial13/browser/report.json",
+  "passed": true,
+  "requests": [],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/binding-normalization.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/index.html": "f7d6b412a54353997f0f7e81769721e6840713ae6b13f86033b4377831828350",
+    "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+    "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/main.js": "f05c553ed94775decf4ad6ba420bf43f2ce59f74b19bb529aad644b6e5904b68",
+    "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/binding-normalization.json": "bf137412ef33d7ebb8bc46a6548e7c52fa7f5dcb46bf9a0b37af6bbc153d0317",
+    "runs/2026-12-11-ploopy-m3-trial13/browser/report.json": "3ad1a0a30a64841c9e11a5b9eea3f330c2af9569a95fdc4b8df74e42e08bf429"
+  },
+  "spark_files": {
+    "style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+    "index.html": "f7d6b412a54353997f0f7e81769721e6840713ae6b13f86033b4377831828350",
+    "main.js": "f05c553ed94775decf4ad6ba420bf43f2ce59f74b19bb529aad644b6e5904b68"
+  },
+  "spark_folder": "trial-13-m3-bindings",
+  "archive_only": true
+}

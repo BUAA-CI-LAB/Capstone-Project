@@ -1,0 +1,33 @@
+{
+  "round": 10,
+  "module": "M3",
+  "folder": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/",
+  "browser": "runs/2026-12-11-ploopy-m3-trial10/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-9d8fe2cb",
+      "start": "2026-12-11T03:27:53.503864+00:00",
+      "agent": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 10
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/main.js": "16692e6220eb469eb4a624241fcd08b811732bf7371ae62372fefb04e2ac6d89",
+    "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/agent.jsonl": "e931599b6935156dd82c2408f0c6e58c560e5d304e73530d556d509df54a0c97",
+    "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/serving.jsonl": "5c9dedebfcec29d38f4924921d74478d6266ef07c94e362983524427b1920bc0",
+    "runs/2026-12-11-ploopy-m3-trial10/browser/report.json": "5e005440d857b07fb89fb2108cec40f12bb544fe2320095b38986f684bb59ce4"
+  },
+  "spark_files": {
+    "style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "main.js": "16692e6220eb469eb4a624241fcd08b811732bf7371ae62372fefb04e2ac6d89"
+  },
+  "spark_folder": "trial-10-m3-guide",
+  "archive_only": true
+}

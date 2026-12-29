@@ -1,0 +1,44 @@
+{
+  "round": 6,
+  "module": "M2",
+  "folder": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/",
+  "browser": "runs/2026-12-11-ploopy-m2-trial06/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-35046ff5",
+      "start": "2026-12-11T02:35:24.841714+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/serving.jsonl",
+      "step": 1,
+      "first_seen": 6
+    },
+    {
+      "id": "chatcmpl-5952767f",
+      "start": "2026-12-11T02:37:54.719380+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/serving.jsonl",
+      "step": 2,
+      "first_seen": 6
+    }
+  ],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/recovered-edits.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74",
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/recovered-edits.json": "a1fd4a2fd6533515770b8425396fdf093ce6c866912fdcb9e0179a34e85adb07",
+    "runs/2026-12-11-ploopy-m2-trial06/browser/report.json": "7b55695ad2546d249d806a817aa3417f9e221ed97fd6d22c5ba791dc9efc0106",
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl": "4ba43aca2d8d3802294b5c6801b657f578e58af1da715236ce668fc5c0ad7475",
+    "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/serving.jsonl": "098f11eb15a31ef26c77ad8bff870fa8aadb62975f4f71d99925a3e01c64e34c"
+  },
+  "spark_files": {
+    "style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74"
+  },
+  "spark_folder": "trial-06-m2-motion",
+  "archive_only": true
+}

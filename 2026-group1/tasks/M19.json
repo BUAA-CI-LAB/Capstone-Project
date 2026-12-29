@@ -1,0 +1,12 @@
+{
+  "interaction": [
+    "main.js",
+    "",
+    ""
+  ],
+  "style": [
+    "style.css",
+    "",
+    ""
+  ]
+}

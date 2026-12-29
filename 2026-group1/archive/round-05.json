@@ -1,0 +1,32 @@
+{
+  "round": 5,
+  "module": "M2",
+  "folder": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/",
+  "browser": null,
+  "passed": null,
+  "requests": [
+    {
+      "id": "chatcmpl-04d43617",
+      "start": "2026-12-11T02:20:20.325113+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 5
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+    "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/main.js": "0179cf4178a95dfd8085e9b1aab11819ad91bcdc8eef0f5d130b701054ac9e83",
+    "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/agent.jsonl": "5151854a5dd52a88285755e045a92070a030168884dd656ded866a21623db449",
+    "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/serving.jsonl": "0ef1f38801904bb79298de6ec3b68fdf79866c98fc92b3e0957ba5fc2b912dc9"
+  },
+  "spark_files": {
+    "style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+    "index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "main.js": "0179cf4178a95dfd8085e9b1aab11819ad91bcdc8eef0f5d130b701054ac9e83"
+  },
+  "spark_folder": "trial-05-m2-repair",
+  "archive_only": true
+}

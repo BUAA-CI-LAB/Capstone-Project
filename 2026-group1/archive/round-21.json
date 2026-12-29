@@ -1,0 +1,33 @@
+{
+  "round": 21,
+  "module": "M5",
+  "folder": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/",
+  "browser": "runs/2026-12-11-ploopy-m5-trial21/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-4b66a06d",
+      "start": "2026-12-11T06:37:27.076083+00:00",
+      "agent": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 21
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+    "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/style.css": "5f9b0277ef9930a9da0106a8a007ab0f766baf8c4abff3198c5e795685090fac",
+    "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/main.js": "4fc0407c2c23785261085cdc7bc7fae2a334d22b1c0146f4a48e615bb947a6ca",
+    "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/agent.jsonl": "be2d68906ce42555aca24e69dbd2b8ffe064345fb4a3a2881b3aba8ff0892500",
+    "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/serving.jsonl": "c0cf750287e11a51ea7473f623bb0a5c67c3c1ebdb0a0094531e7476a2d0a0c0",
+    "runs/2026-12-11-ploopy-m5-trial21/browser/report.json": "90c33e29670609db3e7d5be3a7a1bbd9d6dbd5224903e7545642ab4515855646"
+  },
+  "spark_files": {
+    "style.css": "5f9b0277ef9930a9da0106a8a007ab0f766baf8c4abff3198c5e795685090fac",
+    "index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+    "main.js": "4fc0407c2c23785261085cdc7bc7fae2a334d22b1c0146f4a48e615bb947a6ca"
+  },
+  "spark_folder": "trial-21-m5-review",
+  "archive_only": true
+}

@@ -1,0 +1,33 @@
+{
+  "round": 14,
+  "module": "M4",
+  "folder": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/",
+  "browser": "runs/2026-12-11-ploopy-m4-trial14/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-34145833",
+      "start": "2026-12-11T04:13:50.365308+00:00",
+      "agent": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 14
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/index.html": "f7d6b412a54353997f0f7e81769721e6840713ae6b13f86033b4377831828350",
+    "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+    "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/main.js": "f05c553ed94775decf4ad6ba420bf43f2ce59f74b19bb529aad644b6e5904b68",
+    "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/serving.jsonl": "d7419308019b847a1364e63ddf4fc8f367bd34efedd3148586375c41bfbcab5d",
+    "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/agent.jsonl": "fb4eb97049e940c87b3f7570b51f868b716769888658759c11816bd0c08c9ccf",
+    "runs/2026-12-11-ploopy-m4-trial14/browser/report.json": "c89bd9f7b3fcd363eb52f021007539b78dc06cdb61fb34ef0b95c71b64233063"
+  },
+  "spark_files": {
+    "style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+    "index.html": "f7d6b412a54353997f0f7e81769721e6840713ae6b13f86033b4377831828350",
+    "main.js": "f05c553ed94775decf4ad6ba420bf43f2ce59f74b19bb529aad644b6e5904b68"
+  },
+  "spark_folder": "trial-14-m4-performance",
+  "archive_only": true
+}

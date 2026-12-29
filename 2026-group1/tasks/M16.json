@@ -1,0 +1,7 @@
+{
+  "camera": [
+    "main.js",
+    "const dist = (modelRadius / Math.sin(halfFov))",
+    "controls.update();"
+  ]
+}

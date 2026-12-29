@@ -1,0 +1,33 @@
+{
+  "round": 24,
+  "module": "M7",
+  "folder": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/",
+  "browser": "runs/2026-12-11-ploopy-m7-trial24/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-3d96d809",
+      "start": "2026-12-11T07:14:44.555816+00:00",
+      "agent": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/serving.jsonl",
+      "step": 1,
+      "first_seen": 24
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/index.html": "98898f4a5dc0a5a6e690b753bd33ed88c7b5eb5651837d1d06aba5b19f3a4917",
+    "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+    "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/main.js": "32d182b7ec0cf1b97d0cd0b29ab2cf723354c33826905a164cc8478ed3380eda",
+    "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/serving.jsonl": "d8f788fe0a714791317651499ad29493e5f60bcbcd6f696f2411031f765ddec4",
+    "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/agent.jsonl": "d8f29b323596731efeefa20dc4c13e5c31871315ed4da94aace7ff05dd11656e",
+    "runs/2026-12-11-ploopy-m7-trial24/browser/report.json": "f6ba2e08497356512c19c9061af83a7e5325151c8b2fb1406ed1bed6765b6ffa"
+  },
+  "spark_files": {
+    "style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+    "index.html": "98898f4a5dc0a5a6e690b753bd33ed88c7b5eb5651837d1d06aba5b19f3a4917",
+    "main.js": "32d182b7ec0cf1b97d0cd0b29ab2cf723354c33826905a164cc8478ed3380eda"
+  },
+  "spark_folder": "trial-24-m7-stages",
+  "archive_only": true
+}

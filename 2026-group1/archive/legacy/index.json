@@ -1,0 +1,979 @@
+[
+  {
+    "round": 1,
+    "module": "M1",
+    "folder": "runs/2026-12-11-ploopy-m1/product/",
+    "browser": "runs/2026-12-11-ploopy-m1/browser-first-trial.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-d01c63bf",
+        "start": "2026-12-10T17:08:56.555885+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/serving.jsonl",
+        "step": 1,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-f3701a15",
+        "start": "2026-12-10T17:09:25.331083+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/serving.jsonl",
+        "step": 1,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-a3cbbd95",
+        "start": "2026-12-10T16:55:04.203526+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-38f5efdc",
+        "start": "2026-12-10T16:55:09.708282+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+        "step": 2,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-e3a2613c",
+        "start": "2026-12-10T16:55:24.972141+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+        "step": 3,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-2f3be2c3",
+        "start": "2026-12-10T16:55:43.282036+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+        "step": 4,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-6f1ea195",
+        "start": "2026-12-10T16:59:11.320049+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+        "step": 5,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-fe485108",
+        "start": "2026-12-10T17:04:16.189193+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+        "step": 1,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-68093556",
+        "start": "2026-12-10T17:04:28.190353+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+        "step": 2,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-4e69293a",
+        "start": "2026-12-10T17:04:50.550445+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+        "step": 3,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-f085cefb",
+        "start": "2026-12-10T17:05:06.936269+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+        "step": 4,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-d6ee7a31",
+        "start": "2026-12-10T17:05:15.206220+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+        "step": 5,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-a3cbbd95",
+        "start": "2026-12-10T16:55:04.203526+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-38f5efdc",
+        "start": "2026-12-10T16:55:09.708282+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+        "step": 2,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-e3a2613c",
+        "start": "2026-12-10T16:55:24.972141+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+        "step": 3,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-2f3be2c3",
+        "start": "2026-12-10T16:55:43.282036+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+        "step": 4,
+        "first_seen": 1
+      },
+      {
+        "id": "chatcmpl-6f1ea195",
+        "start": "2026-12-10T16:59:11.320049+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+        "step": 5,
+        "first_seen": 1
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m1/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+      "runs/2026-12-11-ploopy-m1/product/style.css": "ee9c9ebc0d9ef999eca78a38af1b2cf0a98654e3f283aea0382c8c6ddc55e93e",
+      "runs/2026-12-11-ploopy-m1/product/main.js": "29b6c900dd50c2937fba20e7d6487316eff842842dd323cdca8a24187a0e8043",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/agent.jsonl": "8dc7fee6c2f00880b28472c3348a09e7d722165015d005a50e1230d502218527",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-01/agent.jsonl": "e7539df2511477eebdd991ac0c3624cadbf313b1d837ddae644079354f2ed7ea",
+      "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl": "535fa60071d6bad35d84cfd1356c99637fdef18e53bb571551de8d5258dec7b4",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl": "535fa60071d6bad35d84cfd1356c99637fdef18e53bb571551de8d5258dec7b4",
+      "runs/2026-12-11-ploopy-m1/browser-first-trial.json": "0022c7fe2598665bc1f9c0719dd6560e5a6a07dfc9f08438e01781d044fc2d0f",
+      "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl": "3bf9816abcd39d3dd53b626675ba394f0e34e4c340654b74b244528321045396",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/serving.jsonl": "2d645b50f7c1bd9ba30e9c5a0f0f6c8ff5c8965271c4c9a32b0d9305578c3ddc",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl": "6bc1ab45965f73091f40c1c8113ad098803bbf0d7690a745cb60c7a80dd75dbe",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl": "51f06ad09b044fbe4f26752032d9246973064fbf11a20eba17717991f88fe6a8",
+      "runs/2026-12-11-ploopy-m1/traces/M1-run-01/agent.jsonl": "e7539df2511477eebdd991ac0c3624cadbf313b1d837ddae644079354f2ed7ea",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/agent.jsonl": "951a6d0f59eb80131b8c1e55d4b0e3dc1c302d3e915113afac404f3af8608916",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/serving.jsonl": "c0dc3e441ea6f494d9e177ad52b96dd26c81692f3b9b04a9290825b3c38dc486",
+      "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl": "3bf9816abcd39d3dd53b626675ba394f0e34e4c340654b74b244528321045396"
+    }
+  },
+  {
+    "round": 2,
+    "module": "M1",
+    "folder": "runs/2026-12-11-ploopy-m1-trial02/trial-02/product/",
+    "browser": "runs/2026-12-11-ploopy-m1-trial02/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-5910206a",
+        "start": "2026-12-10T17:19:33.903308+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/serving.jsonl",
+        "step": 1,
+        "first_seen": 2
+      },
+      {
+        "id": "chatcmpl-657db40a",
+        "start": "2026-12-10T17:22:56.924306+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/serving.jsonl",
+        "step": 1,
+        "first_seen": 2
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m1-trial02/trial-02/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+      "runs/2026-12-11-ploopy-m1-trial02/trial-02/product/main.js": "48449cbfffa50510f9307805fb3ecb4473502bf0c88082dbf314a2dd55d6e08c",
+      "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/agent.jsonl": "d269e5b86b54cb2215c0c3ad3b1d2c1d63c4be317dc2a7e7880062ca69cb3470",
+      "runs/2026-12-11-ploopy-m1-trial02/browser/report.json": "7352f05cbc0dcea0755227c948e9041a75d94dfd8352c3a5f17ad7144d0bb617",
+      "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/agent.jsonl": "94c374b9e97942d5e41c5714e69e847985ed942cc581ca94dcf4670aed2b08cd",
+      "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/serving.jsonl": "23ebc5d1b9ba1934412e3d63d19ad44afecc182cbad58e65fece6e916c9dbc87",
+      "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/serving.jsonl": "51c3e7b59520282356373f966c2fa0ffb0b0273e0c54576e766c4a7a6a49e022"
+    }
+  },
+  {
+    "round": 3,
+    "module": "M1",
+    "folder": "runs/2026-12-11-ploopy-m1-trial03/trial-03/product/",
+    "browser": "runs/2026-12-11-ploopy-m1-trial03/browser/report.json",
+    "passed": true,
+    "requests": [
+      {
+        "id": "chatcmpl-24c06968",
+        "start": "2026-12-11T01:47:51.958939+00:00",
+        "agent": "runs/2026-12-11-ploopy-m1-trial03/trial-03/traces/M1-css-short/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m1-trial03/trial-03/traces/M1-css-short/serving.jsonl",
+        "step": 1,
+        "first_seen": 3
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m1-trial03/trial-03/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+      "runs/2026-12-11-ploopy-m1-trial03/trial-03/product/style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+      "runs/2026-12-11-ploopy-m1-trial03/trial-03/product/main.js": "48449cbfffa50510f9307805fb3ecb4473502bf0c88082dbf314a2dd55d6e08c",
+      "runs/2026-12-11-ploopy-m1-trial03/trial-03/traces/M1-css-short/serving.jsonl": "b3e3fb7b3005f585f33a18322a3a0cc4041fb8c62d2a4b04ac27f5a6c404a871",
+      "runs/2026-12-11-ploopy-m1-trial03/browser/report.json": "a95c814c857d94d870b721caba7d9174ab40f15d3cb4decfe6fe6fe4ef524904",
+      "runs/2026-12-11-ploopy-m1-trial03/trial-03/traces/M1-css-short/agent.jsonl": "41c174de4c4a37b82a265ac9c6a58535c49ea59beb444b543eb8c0471f445d3c"
+    }
+  },
+  {
+    "round": 4,
+    "module": "M2",
+    "folder": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/",
+    "browser": "runs/2026-12-11-ploopy-m2-trial04/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-c4f14624",
+        "start": "2026-12-11T02:03:04.305219+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 4
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+      "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+      "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/product/main.js": "0179cf4178a95dfd8085e9b1aab11819ad91bcdc8eef0f5d130b701054ac9e83",
+      "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/serving.jsonl": "481680fa8d9a4fe7162f1de0c5bc51bf9d9a8de626725bbb02e73ce7056ebf4a",
+      "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/agent.jsonl": "478f1e70b39c37446a46626c7d70fd9480543646e6f568760ccacc29e2103c1b",
+      "runs/2026-12-11-ploopy-m2-trial04/browser/report.json": "05d3fa643ba04fb700d15fd2df98a94cf44317259f97570667663fd9c6a163b4"
+    }
+  },
+  {
+    "round": 5,
+    "module": "M2",
+    "folder": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/",
+    "browser": null,
+    "passed": null,
+    "requests": [
+      {
+        "id": "chatcmpl-04d43617",
+        "start": "2026-12-11T02:20:20.325113+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 5
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+      "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/style.css": "d928c0c254e4c21291c9dbf3bb5e77acf5111294772d41636accff95e6059743",
+      "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/product/main.js": "0179cf4178a95dfd8085e9b1aab11819ad91bcdc8eef0f5d130b701054ac9e83",
+      "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/agent.jsonl": "5151854a5dd52a88285755e045a92070a030168884dd656ded866a21623db449",
+      "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/serving.jsonl": "0ef1f38801904bb79298de6ec3b68fdf79866c98fc92b3e0957ba5fc2b912dc9"
+    }
+  },
+  {
+    "round": 6,
+    "module": "M2",
+    "folder": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/",
+    "browser": "runs/2026-12-11-ploopy-m2-trial06/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-35046ff5",
+        "start": "2026-12-11T02:35:24.841714+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/serving.jsonl",
+        "step": 1,
+        "first_seen": 6
+      },
+      {
+        "id": "chatcmpl-5952767f",
+        "start": "2026-12-11T02:37:54.719380+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/serving.jsonl",
+        "step": 2,
+        "first_seen": 6
+      }
+    ],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/recovered-edits.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/product/main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74",
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/recovered-edits.json": "a1fd4a2fd6533515770b8425396fdf093ce6c866912fdcb9e0179a34e85adb07",
+      "runs/2026-12-11-ploopy-m2-trial06/browser/report.json": "7b55695ad2546d249d806a817aa3417f9e221ed97fd6d22c5ba791dc9efc0106",
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl": "4ba43aca2d8d3802294b5c6801b657f578e58af1da715236ce668fc5c0ad7475",
+      "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/serving.jsonl": "098f11eb15a31ef26c77ad8bff870fa8aadb62975f4f71d99925a3e01c64e34c"
+    }
+  },
+  {
+    "round": 7,
+    "module": "M2",
+    "folder": "runs/2026-12-11-ploopy-m2-trial07/trial-07-m2-replay/product/",
+    "browser": "runs/2026-12-11-ploopy-m2-trial07/browser/report.json",
+    "passed": false,
+    "requests": [],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m2-trial07/trial-07-m2-replay/replay.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m2-trial07/trial-07-m2-replay/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+      "runs/2026-12-11-ploopy-m2-trial07/trial-07-m2-replay/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+      "runs/2026-12-11-ploopy-m2-trial07/trial-07-m2-replay/product/main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74",
+      "runs/2026-12-11-ploopy-m2-trial07/trial-07-m2-replay/replay.json": "d276e6d052376702fd3d5fb07d92874e73856bc5e0af31aaa2e4b8a2c6e604bf",
+      "runs/2026-12-11-ploopy-m2-trial07/browser/report.json": "6b01757056379c73a041ac7b953c565fdff73fe184d824ddaabad6b5198a5bde"
+    }
+  },
+  {
+    "round": 8,
+    "module": "M2",
+    "folder": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/",
+    "browser": "runs/2026-12-11-ploopy-m2-trial08/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-d341482b",
+        "start": "2026-12-11T02:53:10.606617+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/serving.jsonl",
+        "step": 1,
+        "first_seen": 8
+      },
+      {
+        "id": "chatcmpl-c2c99e63",
+        "start": "2026-12-11T03:00:56.287804+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/serving.jsonl",
+        "step": 2,
+        "first_seen": 8
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+      "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+      "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74",
+      "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl": "d7e5f8cd463523c7dd78d871e0982ba416c78c719e25100b1e5dbc869d9e0733",
+      "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/serving.jsonl": "493b8b2de062ecaf304a89c14eb2a78d551044b67a6b05637752f5b700df529b",
+      "runs/2026-12-11-ploopy-m2-trial08/browser/report.json": "34fca2439a7c6dff0eb2db1fc47fd2a51f9880d64a522da8273e1c324fb41178"
+    }
+  },
+  {
+    "round": 9,
+    "module": "M2",
+    "folder": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/",
+    "browser": "runs/2026-12-11-ploopy-m2-trial09/browser/report.json",
+    "passed": true,
+    "requests": [
+      {
+        "id": "chatcmpl-c500044b",
+        "start": "2026-12-11T03:14:43.222109+00:00",
+        "agent": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/serving.jsonl",
+        "step": 1,
+        "first_seen": 9
+      }
+    ],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/replay.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/product/main.js": "16692e6220eb469eb4a624241fcd08b811732bf7371ae62372fefb04e2ac6d89",
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/agent.jsonl": "3dbb7987dc2b39bf9f1f365b3efa02a5a923b15a0ce58523a79928d7db3de43f",
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/serving.jsonl": "39c608074eb95a9ae6ae102e952a03031ddaa9fee81d6aab5fa6fe3576d6a2e3",
+      "runs/2026-12-11-ploopy-m2-trial09/browser/report.json": "d5075f9d7ea7f271614265e702e8879f7d573662e358ace19ddb466315c28827",
+      "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/replay.json": "bbf27784cd37eb918a70d7481fb532f601b8999f1695c173c41d27c40fbef051"
+    }
+  },
+  {
+    "round": 10,
+    "module": "M3",
+    "folder": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/",
+    "browser": "runs/2026-12-11-ploopy-m3-trial10/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-9d8fe2cb",
+        "start": "2026-12-11T03:27:53.503864+00:00",
+        "agent": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 10
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+      "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+      "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/product/main.js": "16692e6220eb469eb4a624241fcd08b811732bf7371ae62372fefb04e2ac6d89",
+      "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/agent.jsonl": "e931599b6935156dd82c2408f0c6e58c560e5d304e73530d556d509df54a0c97",
+      "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/serving.jsonl": "5c9dedebfcec29d38f4924921d74478d6266ef07c94e362983524427b1920bc0",
+      "runs/2026-12-11-ploopy-m3-trial10/browser/report.json": "5e005440d857b07fb89fb2108cec40f12bb544fe2320095b38986f684bb59ce4"
+    }
+  },
+  {
+    "round": 11,
+    "module": "M3",
+    "folder": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/",
+    "browser": "runs/2026-12-11-ploopy-m3-trial11/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-8eff8684",
+        "start": "2026-12-11T03:41:23.950536+00:00",
+        "agent": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 11
+      }
+    ],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/recovered-edits.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/index.html": "f38d9e074a2365cdbc4a36788566aa1c0f7dac05f6ed905875844805a148365c",
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/main.js": "03ef7d87fa6acd69e7ab5c6ab5e644417b7550a221e358ec862edcf0c7773047",
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/serving.jsonl": "d38f9ae291b65983657e4b386faa36725724e004abec69bf3d039b44c1a8460c",
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/recovered-edits.json": "6ac1d7749a83e7be0bfe98e9e281f6e761ba680f0f3cc3671e273275174407fa",
+      "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/agent.jsonl": "8f862be1ad8d07a6c50621c764b4c99fa3016f50f4544fd708ce212444fbe751",
+      "runs/2026-12-11-ploopy-m3-trial11/browser/report.json": "16cb3aa9ddceec216147db27ebf31825ff52dab2525a1607a6a39c8e8aa92a5c"
+    }
+  },
+  {
+    "round": 12,
+    "module": "M3",
+    "folder": "runs/2026-12-11-ploopy-m3-trial12/trial-12-m3-module-normalized/product/",
+    "browser": "runs/2026-12-11-ploopy-m3-trial12/browser/report.json",
+    "passed": false,
+    "requests": [],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m3-trial12/trial-12-m3-module-normalized/normalization.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m3-trial12/trial-12-m3-module-normalized/product/index.html": "f38d9e074a2365cdbc4a36788566aa1c0f7dac05f6ed905875844805a148365c",
+      "runs/2026-12-11-ploopy-m3-trial12/trial-12-m3-module-normalized/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+      "runs/2026-12-11-ploopy-m3-trial12/trial-12-m3-module-normalized/product/main.js": "8886dc8a4edd1233bf9b9901168266dca761e05f66f6998b7f3e4dcaaed26ab7",
+      "runs/2026-12-11-ploopy-m3-trial12/trial-12-m3-module-normalized/normalization.json": "eea515d497f6dda64d87d80a217acbbbc6ec67e1b9a00cd0948df61f5ac6f28d",
+      "runs/2026-12-11-ploopy-m3-trial12/browser/report.json": "6ef058aa888e94e535360443c0faa7d2921d7a75e15fea6d29212c585b6a023f"
+    }
+  },
+  {
+    "round": 13,
+    "module": "M3",
+    "folder": "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/",
+    "browser": "runs/2026-12-11-ploopy-m3-trial13/browser/report.json",
+    "passed": true,
+    "requests": [],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/binding-normalization.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/index.html": "f7d6b412a54353997f0f7e81769721e6840713ae6b13f86033b4377831828350",
+      "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+      "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/product/main.js": "f05c553ed94775decf4ad6ba420bf43f2ce59f74b19bb529aad644b6e5904b68",
+      "runs/2026-12-11-ploopy-m3-trial13/trial-13-m3-bindings/binding-normalization.json": "bf137412ef33d7ebb8bc46a6548e7c52fa7f5dcb46bf9a0b37af6bbc153d0317",
+      "runs/2026-12-11-ploopy-m3-trial13/browser/report.json": "3ad1a0a30a64841c9e11a5b9eea3f330c2af9569a95fdc4b8df74e42e08bf429"
+    }
+  },
+  {
+    "round": 14,
+    "module": "M4",
+    "folder": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/",
+    "browser": "runs/2026-12-11-ploopy-m4-trial14/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-34145833",
+        "start": "2026-12-11T04:13:50.365308+00:00",
+        "agent": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 14
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/index.html": "f7d6b412a54353997f0f7e81769721e6840713ae6b13f86033b4377831828350",
+      "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+      "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/product/main.js": "f05c553ed94775decf4ad6ba420bf43f2ce59f74b19bb529aad644b6e5904b68",
+      "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/serving.jsonl": "d7419308019b847a1364e63ddf4fc8f367bd34efedd3148586375c41bfbcab5d",
+      "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/agent.jsonl": "fb4eb97049e940c87b3f7570b51f868b716769888658759c11816bd0c08c9ccf",
+      "runs/2026-12-11-ploopy-m4-trial14/browser/report.json": "c89bd9f7b3fcd363eb52f021007539b78dc06cdb61fb34ef0b95c71b64233063"
+    }
+  },
+  {
+    "round": 15,
+    "module": "M4",
+    "folder": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/",
+    "browser": "runs/2026-12-11-ploopy-m4-trial15/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-9cea1bb2",
+        "start": "2026-12-11T04:32:02.127686+00:00",
+        "agent": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 15
+      }
+    ],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/recovered-edits.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/product/main.js": "f7c8fe26edcb18926fae12b4712e4303a09fdad9396b75f62ce8bc39a2585855",
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/serving.jsonl": "5ebc046df2a88011d77421d2ea1685f514d66eec694b5415e14e1182bdfe45cb",
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/agent.jsonl": "3bad855c90e27e80f7b9f768953a81ccf85fd349d9a2163ffe6192c92c7024d3",
+      "runs/2026-12-11-ploopy-m4-trial15/browser/report.json": "53ac933a638d0e5d8b45536639543d7bf0899c3f3dfa8932c7e4195977881da6",
+      "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/recovered-edits.json": "61d24c323efc8132a9a02c150b093f6e0de0636ffd9326374d9717165ae6aabc"
+    }
+  },
+  {
+    "round": 16,
+    "module": "M4",
+    "folder": "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/",
+    "browser": "runs/2026-12-11-ploopy-m4-trial16/browser/report.json",
+    "passed": false,
+    "requests": [],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/normalization.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+      "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+      "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/main.js": "235e74360c9961c801c3aefd53fae2a13ee6adde1edbf14782a4098fd6053f04",
+      "runs/2026-12-11-ploopy-m4-trial16/browser/report.json": "560b30cc0d69fb4bac90f1b5b0edce91cbdd2e7e1490b473af92edc5a078faad",
+      "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/normalization.json": "8aa71505fe9aebb363baa6e79dce3e0c73c3ac18e3a6e0d55ae5bc1fd982e054"
+    }
+  },
+  {
+    "round": 17,
+    "module": "M4",
+    "folder": "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/",
+    "browser": "runs/2026-12-11-ploopy-m4-trial17/browser/report.json",
+    "passed": true,
+    "requests": [],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/normalization.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+      "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+      "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/main.js": "da2e4256a7f1ce939a603b49784275811849f10d50fc8ca8cdc70e52b12b067d",
+      "runs/2026-12-11-ploopy-m4-trial17/browser/report.json": "8fb5dc1dd139fbd83e9fbe0680492d4cf5074a24fea7cb678cc5fce642b881c5",
+      "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/normalization.json": "1e102b0296872f71613e3376931ab3a3fb9f30fca6438dc49f0e6db37dca3f54"
+    }
+  },
+  {
+    "round": 18,
+    "module": "M4",
+    "folder": "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/product/",
+    "browser": "runs/2026-12-11-ploopy-m4-trial18/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-d0274084",
+        "start": "2026-12-11T05:41:41.298685+00:00",
+        "agent": "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/traces/M4-run-03/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/traces/M4-run-03/serving.jsonl",
+        "step": 1,
+        "first_seen": 18
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+      "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/product/style.css": "fb44208db83918c65eb5d68ce8a594af008c9370cb10f50994242a173ad8dfd9",
+      "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/product/main.js": "4a86b2fa1c2e0de53f9e1f339c1add7252dc7d2c524df8699f90fe354f2e9f4d",
+      "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/traces/M4-run-03/agent.jsonl": "634e2e2d334d8afd32f7bd1359f5b126ba3e97561ce40cacfd29adb57707bf5e",
+      "runs/2026-12-11-ploopy-m4-trial18/browser/report.json": "1e5165f2f0db1f4f0e6a270971ab9abccfe97843bd19ae115889e974797c7521",
+      "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/traces/M4-run-03/serving.jsonl": "d85c70001df0cb0418784418720b1ff1ab21cfdf991f4024831a77bdacd7119d"
+    }
+  },
+  {
+    "round": 19,
+    "module": "M5",
+    "folder": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/product/",
+    "browser": "runs/2026-12-11-ploopy-m5-trial19/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-df9e45af",
+        "start": "2026-12-11T06:26:46.602456+00:00",
+        "agent": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-camera-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-camera-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 19
+      },
+      {
+        "id": "chatcmpl-781f6454",
+        "start": "2026-12-11T06:19:07.192177+00:00",
+        "agent": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-layout-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-layout-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 19
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/product/style.css": "fb44208db83918c65eb5d68ce8a594af008c9370cb10f50994242a173ad8dfd9",
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/product/main.js": "3e65bd687e45038bfd35472ac7da0c918baa51c723d353f710d814efd5b1653b",
+      "runs/2026-12-11-ploopy-m5-trial19/browser/report.json": "5bec9666d5627b68bc0c10bf7c8daed3cc92303ace3b5a0d589d83fd9eaf3257",
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-layout-01/agent.jsonl": "99c1cf9b31e42a07c28af800dcf60ed463198d08a849b9e785ae835e68ae04c8",
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-camera-01/serving.jsonl": "78c87007b2ec93f1502aa3bc19933514adbd5a91c41002f0ccbdc4f739d849fd",
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-layout-01/serving.jsonl": "7b4d227deefed66c48d5529185dd2f132ec676fd5de4f5442654f0f83f9dd7d3",
+      "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-camera-01/agent.jsonl": "669bbd70c0430901e649c67ab734ac005cdcf5b13e0a8052f52a17044e325d4c"
+    }
+  },
+  {
+    "round": 20,
+    "module": "M5",
+    "folder": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/",
+    "browser": "runs/2026-12-11-ploopy-m5-trial20/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-c667d37d",
+        "start": "2026-12-11T06:34:14.156304+00:00",
+        "agent": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 20
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+      "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/style.css": "5f9b0277ef9930a9da0106a8a007ab0f766baf8c4abff3198c5e795685090fac",
+      "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/main.js": "3e65bd687e45038bfd35472ac7da0c918baa51c723d353f710d814efd5b1653b",
+      "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/serving.jsonl": "66f10c4024f3470ac8c7d2508c7d6ef8386f10ad34b403a46ec1db99541c8c50",
+      "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/agent.jsonl": "13a4be3f4b2bafeba58fc8f407081eb05c88c95136c3daee6efc9983608e94a9",
+      "runs/2026-12-11-ploopy-m5-trial20/browser/report.json": "45360987c0608ed82f215fa77d63d06f69beee4531e8fe64c92cd61717092133"
+    }
+  },
+  {
+    "round": 21,
+    "module": "M5",
+    "folder": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/",
+    "browser": "runs/2026-12-11-ploopy-m5-trial21/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-4b66a06d",
+        "start": "2026-12-11T06:37:27.076083+00:00",
+        "agent": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 21
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+      "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/style.css": "5f9b0277ef9930a9da0106a8a007ab0f766baf8c4abff3198c5e795685090fac",
+      "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/product/main.js": "4fc0407c2c23785261085cdc7bc7fae2a334d22b1c0146f4a48e615bb947a6ca",
+      "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/agent.jsonl": "be2d68906ce42555aca24e69dbd2b8ffe064345fb4a3a2881b3aba8ff0892500",
+      "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/serving.jsonl": "c0cf750287e11a51ea7473f623bb0a5c67c3c1ebdb0a0094531e7476a2d0a0c0",
+      "runs/2026-12-11-ploopy-m5-trial21/browser/report.json": "90c33e29670609db3e7d5be3a7a1bbd9d6dbd5224903e7545642ab4515855646"
+    }
+  },
+  {
+    "round": 22,
+    "module": "M5",
+    "folder": "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/product/",
+    "browser": "runs/2026-12-11-ploopy-m5-trial22/browser/report.json",
+    "passed": true,
+    "requests": [
+      {
+        "id": "chatcmpl-470f6f33",
+        "start": "2026-12-11T06:46:37.061337+00:00",
+        "agent": "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/traces/M5-mobile-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/traces/M5-mobile-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 22
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/product/index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+      "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+      "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/product/main.js": "4fc0407c2c23785261085cdc7bc7fae2a334d22b1c0146f4a48e615bb947a6ca",
+      "runs/2026-12-11-ploopy-m5-trial22/browser/report.json": "4a4f1a9e201b92598b8be8e3eb1fff95c83e52f975c3de081b3707b02523de7b",
+      "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/traces/M5-mobile-01/agent.jsonl": "a1b436ff1c1a7111ddfe244e46864f9d2af46188f4212ccf33cefa5ff6add695",
+      "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/traces/M5-mobile-01/serving.jsonl": "6e4ce169006eff09925515fb3d3090e5c49a2bbfe587a70403cfede5692e5882"
+    }
+  },
+  {
+    "round": 23,
+    "module": "M6",
+    "folder": "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/product/",
+    "browser": "runs/2026-12-11-ploopy-m6-trial23/browser/report.json",
+    "passed": true,
+    "requests": [
+      {
+        "id": "chatcmpl-ce64d467",
+        "start": "2026-12-11T07:03:55.580139+00:00",
+        "agent": "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/traces/M6-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/traces/M6-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 23
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/product/index.html": "f7574a71b3f3e2805c5fe9fb584e0937f7e6fa8eae713e627813622d9cc082b3",
+      "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+      "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/product/main.js": "c45c11edf39159ae1f111edc120f397f72e395a054710a003318d9973416284b",
+      "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/traces/M6-01/serving.jsonl": "f53f4407d9b7933fe1657dfee11fb49b6012f9ff663be360516f938e350c588d",
+      "runs/2026-12-11-ploopy-m6-trial23/browser/report.json": "3b8f93397ba4863238f4fdc4445acf17876dd2eaee0c0412356c5b7f62b21bff",
+      "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/traces/M6-01/agent.jsonl": "7667911009e3435a01cdcbbb134b39e28b9a91465a663b7bb715a2879dab7bdb"
+    }
+  },
+  {
+    "round": 24,
+    "module": "M7",
+    "folder": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/",
+    "browser": "runs/2026-12-11-ploopy-m7-trial24/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-3d96d809",
+        "start": "2026-12-11T07:14:44.555816+00:00",
+        "agent": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 24
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/index.html": "98898f4a5dc0a5a6e690b753bd33ed88c7b5eb5651837d1d06aba5b19f3a4917",
+      "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+      "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/product/main.js": "32d182b7ec0cf1b97d0cd0b29ab2cf723354c33826905a164cc8478ed3380eda",
+      "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/serving.jsonl": "d8f788fe0a714791317651499ad29493e5f60bcbcd6f696f2411031f765ddec4",
+      "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/agent.jsonl": "d8f29b323596731efeefa20dc4c13e5c31871315ed4da94aace7ff05dd11656e",
+      "runs/2026-12-11-ploopy-m7-trial24/browser/report.json": "f6ba2e08497356512c19c9061af83a7e5325151c8b2fb1406ed1bed6765b6ffa"
+    }
+  },
+  {
+    "round": 25,
+    "module": "M8",
+    "folder": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/",
+    "browser": "runs/2026-12-11-ploopy-m8-trial25/browser/report.json",
+    "passed": true,
+    "requests": [
+      {
+        "id": "chatcmpl-6ef644f0",
+        "start": "2026-12-11T07:25:32.523968+00:00",
+        "agent": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 25
+      },
+      {
+        "id": "chatcmpl-23a7494e",
+        "start": "2026-12-11T07:29:14.475250+00:00",
+        "agent": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/serving.jsonl",
+        "step": 2,
+        "first_seen": 25
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/index.html": "6843c6edceffaab982747dbeb1ad57071f999eb6d7478a0e77d386153dd68e87",
+      "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+      "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/product/main.js": "154b876b1b54608a4f3e298eca0c9ec3ac5af4eefdc968ca8b41c4ec76301ddd",
+      "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/serving.jsonl": "4997b406caeaaa7de72e4ff4cd51acb78a2cd79cd715a62a8738beafa14bd38b",
+      "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl": "b2deddd52a96e4c19bc0ca264c7f1dd5119c1905deef24401c3165f930c92c26",
+      "runs/2026-12-11-ploopy-m8-trial25/browser/report.json": "d69f69ce1ca7bf8c04f74d842d8399b3aff579ccc8a94a556b675fc4f031d40d"
+    }
+  },
+  {
+    "round": 26,
+    "module": "M9",
+    "folder": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/",
+    "browser": "runs/2026-12-11-ploopy-m9-trial26/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-99cc2069",
+        "start": "2026-12-11T07:37:19.415642+00:00",
+        "agent": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 26
+      },
+      {
+        "id": "chatcmpl-85d94ea8",
+        "start": "2026-12-11T07:43:31.289746+00:00",
+        "agent": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/serving.jsonl",
+        "step": 2,
+        "first_seen": 26
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/index.html": "6843c6edceffaab982747dbeb1ad57071f999eb6d7478a0e77d386153dd68e87",
+      "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+      "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/product/main.js": "154b876b1b54608a4f3e298eca0c9ec3ac5af4eefdc968ca8b41c4ec76301ddd",
+      "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/serving.jsonl": "b6f060364aa5a3bfab9be6355749e1f95513a4d81a2dbdbf250f97a2f74ee3ed",
+      "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl": "f2a468b036a81831473ae5ab342f83490b5b9692a9caf3c26c4007b4d2196d0c",
+      "runs/2026-12-11-ploopy-m9-trial26/browser/report.json": "1087e5bcedc07d122d7781dd53c94773ae59f3867daf16dfc6083bb1e6ef40ac"
+    }
+  },
+  {
+    "round": 27,
+    "module": "M9",
+    "folder": "runs/2026-12-11-ploopy-m9-trial27/trial-27-m9-replay/product/",
+    "browser": "runs/2026-12-11-ploopy-m9-trial27/browser/report.json",
+    "passed": false,
+    "requests": [],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m9-trial27/trial-27-m9-replay/replay.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m9-trial27/trial-27-m9-replay/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+      "runs/2026-12-11-ploopy-m9-trial27/trial-27-m9-replay/product/style.css": "9bb590f45b6ac2a0236fb81357e9626f3254d8a2fdb2759bbc9b8848332434e2",
+      "runs/2026-12-11-ploopy-m9-trial27/trial-27-m9-replay/product/main.js": "d68cc0477786b5a13c67358c84907e0747a93aaa255ddf0b5fba66b052347c19",
+      "runs/2026-12-11-ploopy-m9-trial27/browser/report.json": "62a27140c601b986c31ebd1132ad834fd4d0048e32d903add32871f3b2a4dead",
+      "runs/2026-12-11-ploopy-m9-trial27/trial-27-m9-replay/replay.json": "1e997291e6a033fd757c5743d0af9074f4bafff49ea2523205b327bfa9b478c3"
+    }
+  },
+  {
+    "round": 28,
+    "module": "M10",
+    "folder": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/",
+    "browser": "runs/2026-12-11-ploopy-m10-trial28/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-8905fb26",
+        "start": "2026-12-11T07:59:17.808378+00:00",
+        "agent": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 28
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+      "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/style.css": "1e24dcb307d20c40e827e33b274f37587723618d5c4167ea183f717f90dfb04e",
+      "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/product/main.js": "d68cc0477786b5a13c67358c84907e0747a93aaa255ddf0b5fba66b052347c19",
+      "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/serving.jsonl": "554fb352e271145de92f959da0d913c51206a5343d1ec942ee642b5043682e6e",
+      "runs/2026-12-11-ploopy-m10-trial28/browser/report.json": "cef4d50b3eb05d11970d2f4926d5f49a1372184e715b9202aca9b6dca530ecfa",
+      "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/agent.jsonl": "855f01f55c3e354101a2bece934263bbadb5ca70074902a322883cb68a0c4b90"
+    }
+  },
+  {
+    "round": 29,
+    "module": "M11",
+    "folder": "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/product/",
+    "browser": "runs/2026-12-11-ploopy-m11-trial29/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-e43f4d37",
+        "start": "2026-12-11T08:12:38.236096+00:00",
+        "agent": "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/traces/M11-01/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/traces/M11-01/serving.jsonl",
+        "step": 1,
+        "first_seen": 29
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+      "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/product/style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+      "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/product/main.js": "2ddf5041859de85a65e158cc16ad11023caa9ec694e90d0818ba973652803b72",
+      "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/traces/M11-01/serving.jsonl": "5451cbc745fb78d45f9b3125b8b0b2cdd1661c96e5d8c2b7a2ef93bf2c5e7a19",
+      "runs/2026-12-11-ploopy-m11-trial29/browser/report.json": "232840fbfb29b849a3a1124615ba751367b2179f55ef5777a564f3fe7ee5656e",
+      "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/traces/M11-01/agent.jsonl": "b5e90399f3bf68630f6748ba82bf2ace4768bfba98ec4ac0c4ab712675224370"
+    }
+  },
+  {
+    "round": 30,
+    "module": "M11",
+    "folder": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/",
+    "browser": "runs/2026-12-11-ploopy-m11-trial30/browser/report.json",
+    "passed": false,
+    "requests": [
+      {
+        "id": "chatcmpl-fe500c30",
+        "start": "2026-12-11T08:20:17.030775+00:00",
+        "agent": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 30
+      },
+      {
+        "id": "chatcmpl-337f0d72",
+        "start": "2026-12-11T08:22:32.158212+00:00",
+        "agent": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/serving.jsonl",
+        "step": 2,
+        "first_seen": 30
+      }
+    ],
+    "additional_records": [],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+      "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+      "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/product/main.js": "2ddf5041859de85a65e158cc16ad11023caa9ec694e90d0818ba973652803b72",
+      "runs/2026-12-11-ploopy-m11-trial30/browser/report.json": "ae795d066c7775c655a57a470dbb6b96a1119e79ddda08bfdb9bd4ca3292576a",
+      "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl": "1735504f087c6275b7b85cd01b0aa65be832692668bd7b297b162aa7b6630e64",
+      "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/serving.jsonl": "a24a7008567ea8bac857fbdd3f95f1adb8b67d790b024cff3e656d6802ef7cf5"
+    }
+  },
+  {
+    "round": 31,
+    "module": "M11",
+    "folder": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/",
+    "browser": "runs/2026-12-11-ploopy-m11-trial31/browser/report.json",
+    "passed": true,
+    "requests": [
+      {
+        "id": "chatcmpl-fe500c30",
+        "start": "2026-12-11T08:20:17.030775+00:00",
+        "agent": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/serving.jsonl",
+        "step": 1,
+        "first_seen": 30
+      },
+      {
+        "id": "chatcmpl-337f0d72",
+        "start": "2026-12-11T08:22:32.158212+00:00",
+        "agent": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/agent.jsonl",
+        "serving": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/serving.jsonl",
+        "step": 2,
+        "first_seen": 30
+      }
+    ],
+    "additional_records": [
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/replay-provenance.json"
+    ],
+    "sha256": {
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/main.js": "572ee894fe9ff27fef6cf8003b18be0c717482afde284cc24ee4669968c0342a",
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/agent.jsonl": "1735504f087c6275b7b85cd01b0aa65be832692668bd7b297b162aa7b6630e64",
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/serving.jsonl": "a24a7008567ea8bac857fbdd3f95f1adb8b67d790b024cff3e656d6802ef7cf5",
+      "runs/2026-12-11-ploopy-m11-trial31/browser/report.json": "7afb1d926ac8ff58e0ad908b11bf9cca23c88b751c28fa7286176bf6ac66f342",
+      "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/replay-provenance.json": "16a45716c5be7b59ce7bf215b330ba88b0ebb34d6ede9f959fec4c1fba96bcfa"
+    }
+  }
+]
