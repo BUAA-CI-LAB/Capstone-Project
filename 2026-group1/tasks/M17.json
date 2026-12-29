@@ -1,0 +1,17 @@
+{
+  "title": [
+    "main.js",
+    "const label = links[idx].textContent.trim();",
+    ""
+  ],
+  "copy": [
+    "main.js",
+    "const subtitleCues = [",
+    "const subtitleEl = "
+  ],
+  "style": [
+    "style.css",
+    "",
+    ""
+  ]
+}

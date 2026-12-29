@@ -1,0 +1,1794 @@
+--- /dev/null
++++ trial-01/index.html
+@@ -0,0 +1,77 @@
++<!DOCTYPE html>
++<html lang="zh-CN">
++<head>
++  <meta charset="UTF-8" />
++  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
++  <title>拆开一副 Ploopy · 开源平面磁性耳机</title>
++  <meta name="description" content="Ploopy Headphones RevA 开源平面磁性耳机的装配形态图鉴。" />
++  <link rel="stylesheet" href="./style.css" />
++  <script type="importmap">
++    {
++      "imports": {
++        "three": "./vendor/three.module.js",
++        "three/addons/": "./vendor/addons/"
++      }
++    }
++  </script>
++</head>
++<body>
++  <div id="app" class="app">
++    <!-- 3D 舞台 -->
++    <div id="stage" class="stage" aria-label="Ploopy 耳机 3D 装配模型"></div>
++
++    <!-- 顶部品牌条 -->
++    <header class="topbar">
++      <div class="brand">
++        <span class="brand-mark" aria-hidden="true"></span>
++        <span class="brand-name">PLOOPY&nbsp;·&nbsp;REV&nbsp;A</span>
++      </div>
++      <div class="topbar-meta">
++        <span class="chip">开源硬件</span>
++        <span class="chip chip--ghost">平面磁性</span>
++      </div>
++    </header>
++
++    <!-- 主标题区 -->
++    <section class="hero">
++      <p class="eyebrow">工业设计图鉴 · 01</p>
++      <h1 class="title">拆开一副 Ploopy</h1>
++      <p class="subtitle">
++        一副开源的平面磁性耳机。头梁在上、耳罩在下，
++        先看它装配完成时的整体形态。
++      </p>
++    </section>
++
++    <!-- 结构标记图例 -->
++    <aside class="legend" aria-label="结构标记">
++      <span class="legend-title">结构标记</span>
++      <ul class="legend-list">
++        <li><i class="dot dot--head"></i>头梁 / 头带</li>
++        <li><i class="dot dot--cup"></i>耳罩 / 磁体</li>
++        <li><i class="dot dot--arm"></i>支臂 / 连接件</li>
++        <li><i class="dot dot--other"></i>其他零件</li>
++      </ul>
++    </aside>
++
++    <!-- 底部信息 / 署名 -->
++    <footer class="foot">
++      <div class="foot-row">
++        <span class="foot-label">拖拽旋转 · 滚轮缩放</span>
++        <span class="foot-status" id="status">正在加载模型…</span>
++      </div>
++      <p class="credit">
++        CAD 来自 <a href="https://ploopy.co" target="_blank" rel="noopener">Ploopy Corporation</a>；
++        本模型转换版采用 <a href="https://ohm.rst.io" target="_blank" rel="noopener">CERN-OHL-S-2.0</a> 许可。
++      </p>
++    </footer>
++
++    <!-- 加载遮罩 -->
++    <div id="loader" class="loader" aria-hidden="true">
++      <div class="loader-ring"></div>
++      <p class="loader-text">正在装配 Ploopy…</p>
++    </div>
++  </div>
++
++  <script type="module" src="./main.js"></script>
++</body>
++</html>
+--- /dev/null
++++ trial-01/style.css
+@@ -0,0 +1,12 @@
++I'll start by exploring the workspace to understand what's available.
++
++<tool_call>
++<function=Bash>
++<parameter=command>
++ls -la && echo "---VENDOR---" && ls -la vendor 2>/dev/null && echo "---ADDONS---" && ls -la vendor/addons 2>/dev/null && echo "---ASSETS---" && ls -la assets 2>/dev/null
++</parameter>
++<parameter=description>
++List workspace, vendor, addons, and assets directories
++</parameter>
++</function>
++</tool_call>
+--- /dev/null
++++ trial-01/main.js
+@@ -0,0 +1,12 @@
++I'll start by exploring the workspace to understand what's available.
++
++<tool_call>
++<function=Bash>
++<parameter=command>
++ls -la && echo "---ASSETS---" && ls -la assets/ 2>/dev/null && echo "---VENDOR---" && ls -la vendor/ 2>/dev/null && echo "---VENDOR ADDONS---" && ls -la vendor/addons/ 2>/dev/null
++</parameter>
++<parameter=description>
++List workspace, assets, and vendor directories
++</parameter>
++</function>
++</tool_call>
+--- trial-01/main.js
++++ trial-02/main.js
+@@ -1,12 +1,94 @@
+-I'll start by exploring the workspace to understand what's available.
++import * as THREE from "three";
++import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
++import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+ 
+-<tool_call>
+-<function=Bash>
+-<parameter=command>
+-ls -la && echo "---ASSETS---" && ls -la assets/ 2>/dev/null && echo "---VENDOR---" && ls -la vendor/ 2>/dev/null && echo "---VENDOR ADDONS---" && ls -la vendor/addons/ 2>/dev/null
+-</parameter>
+-<parameter=description>
+-List workspace, assets, and vendor directories
+-</parameter>
+-</function>
+-</tool_call>
++const stage = document.getElementById("stage");
++const status = document.getElementById("status");
++const loaderEl = document.getElementById("loader");
++
++const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
++renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
++renderer.setSize(stage.clientWidth, stage.clientHeight);
++renderer.outputColorSpace = THREE.SRGBColorSpace;
++renderer.toneMapping = THREE.ACESFilmicToneMapping;
++stage.appendChild(renderer.domElement);
++
++const scene = new THREE.Scene();
++scene.background = new THREE.Color(0x0e0f12);
++
++const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 100);
++camera.position.set(0, 0.5, 3);
++
++const controls = new OrbitControls(camera, renderer.domElement);
++controls.enableDamping = true;
++controls.dampingFactor = 0.08;
++controls.target.set(0, 0, 0);
++
++const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
++scene.add(hemi);
++const key = new THREE.DirectionalLight(0xffffff, 1.4);
++key.position.set(2, 3, 2);
++scene.add(key);
++const fill = new THREE.DirectionalLight(0x88aaff, 0.5);
++fill.position.set(-2, 1, -2);
++scene.add(fill);
++
++const parts = [];
++const errors = [];
++
++const loader = new GLTFLoader();
++loader.load(
++  "assets/ploopy-reva.glb",
++  (gltf) => {
++    const model = gltf.scene;
++    model.traverse((o) => {
++      if (o.isMesh) {
++        o.castShadow = true;
++        o.receiveShadow = true;
++        const p = new THREE.Vector3();
++        o.getWorldPosition(p);
++        parts.push({ name: o.name || o.uuid, position: [p.x, p.y, p.z] });
++      }
++    });
++    const box = new THREE.Box3().setFromObject(model);
++    const size = box.getSize(new THREE.Vector3());
++    const center = box.getCenter(new THREE.Vector3());
++    const maxDim = Math.max(size.x, size.y, size.z) || 1;
++    const dist = maxDim * 1.6;
++    camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
++    controls.target.copy(center);
++    camera.near = maxDim / 100;
++    camera.far = maxDim * 10;
++    camera.updateProjectionMatrix();
++    scene.add(model);
++    status.textContent = "模型已装配 · " + parts.length + " 个零件";
++    loaderEl.style.display = "none";
++    window.__site.ready = true;
++  },
++  undefined,
++  (err) => {
++    errors.push(String(err));
++    status.textContent = "加载失败";
++    loaderEl.style.display = "none";
++    window.__site.errors = errors;
++  }
++);
++
++window.__site = { ready: false, errors, parts };
++
++function resize() {
++  const w = stage.clientWidth, h = stage.clientHeight;
++  if (!w || !h) return;
++  renderer.setSize(w, h);
++  camera.aspect = w / h;
++  camera.updateProjectionMatrix();
++}
++window.addEventListener("resize", resize);
++resize();
++
++function tick() {
++  controls.update();
++  renderer.render(scene, camera);
++  requestAnimationFrame(tick);
++}
++requestAnimationFrame(tick);
+--- trial-02/style.css
++++ trial-03/style.css
+@@ -0,0 +1,39 @@
++*{box-sizing:border-box}
++body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
++.app{position:relative;width:100%;height:100vh}
++.stage{position:fixed;inset:0;width:100%;height:100%;z-index:0}
++.stage canvas{display:block;width:100%;height:100%}
++.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:rgba(11,18,32,.72);backdrop-filter:blur(6px)}
++.brand{display:flex;align-items:center;gap:10px}
++.brand-mark{width:14px;height:14px;border-radius:50%;background:#4f8cff;display:inline-block}
++.brand-name{font-weight:700;letter-spacing:.08em;font-size:14px}
++.topbar-meta{display:flex;gap:8px}
++.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:#1c2a44;border:1px solid #2c3e63}
++.chip--ghost{background:transparent;color:#9fb3d9}
++.hero{position:fixed;left:24px;top:80px;z-index:10;max-width:420px;pointer-events:none}
++.eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.18em;color:#7fa8ff;text-transform:uppercase}
++.title{margin:0 0 12px;font-size:40px;line-height:1.1;font-weight:800}
++.subtitle{margin:0;font-size:15px;line-height:1.6;color:#c3d0e8}
++.legend{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:10;background:rgba(11,18,32,.72);border:1px solid #22314f;border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
++.legend-title{display:block;font-size:12px;letter-spacing:.12em;color:#8ea3c9;margin-bottom:10px}
++.legend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
++.legend-list li{display:flex;align-items:center;gap:8px}
++.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
++.dot--head{background:#4f8cff}
++.dot--cup{background:#ff6b6b}
++.dot--arm{background:#3ddc97}
++.dot--other{background:#f5c542}
++.foot{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:14px 20px;background:rgba(11,18,32,.72);backdrop-filter:blur(6px)}
++.foot-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fb3d9;margin-bottom:6px}
++.credit{margin:0;font-size:12px;color:#7d90b3}
++.credit a{color:#7fa8ff;text-decoration:none}
++.loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b1220}
++.loader-ring{width:44px;height:44px;border:3px solid #22314f;border-top-color:#4f8cff;border-radius:50%;animation:spin 1s linear infinite}
++.loader-text{margin:0;font-size:14px;color:#9fb3d9}
++@keyframes spin{to{transform:rotate(360deg)}}
++@media(max-width:640px){
++.title{font-size:28px}
++.hero{top:70px;max-width:calc(100% - 48px)}
++.legend{display:none}
++.foot{font-size:11px}
++}
+--- trial-03/main.js
++++ trial-04/main.js
+@@ -22,6 +22,7 @@
+ const controls = new OrbitControls(camera, renderer.domElement);
+ controls.enableDamping = true;
+ controls.dampingFactor = 0.08;
++controls.enableZoom = false;
+ controls.target.set(0, 0, 0);
+ 
+ const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
+--- trial-05/index.html
++++ trial-06/index.html
+@@ -19,6 +19,9 @@
+   <div id="app" class="app">
+     <!-- 3D 舞台 -->
+     <div id="stage" class="stage" aria-label="Ploopy 耳机 3D 装配模型"></div>
++
++    <!-- 滚动轨道 -->
++    <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+ 
+     <!-- 顶部品牌条 -->
+     <header class="topbar">
+@@ -56,8 +59,12 @@
+     <!-- 底部信息 / 署名 -->
+     <footer class="foot">
+       <div class="foot-row">
+-        <span class="foot-label">拖拽旋转 · 滚轮缩放</span>
++        <span class="foot-label">拖拽旋转 · 滚动拆解</span>
+         <span class="foot-status" id="status">正在加载模型…</span>
++      </div>
++      <div class="progress-wrap">
++        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
++        <span class="progress-label" id="progress-label">0%</span>
+       </div>
+       <p class="credit">
+         CAD 来自 <a href="https://ploopy.co" target="_blank" rel="noopener">Ploopy Corporation</a>；
+--- trial-05/style.css
++++ trial-06/style.css
+@@ -1,6 +1,11 @@
+ *{box-sizing:border-box}
+-body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+-.app{position:relative;width:100%;height:100vh}
++body{margin:0;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;overflow-y:auto}
++.app{position:relative;width:100%;min-height:100vh}
++.scroll-track{position:relative;width:100%;height:300vh;pointer-events:none}
++.progress-wrap{display:flex;align-items:center;gap:10px;margin-top:8px}
++.progress-bar{flex:1;height:4px;background:#1c2a44;border-radius:2px;overflow:hidden}
++.progress-fill{height:100%;width:0%;background:#4f8cff;transition:width .1s linear}
++.progress-label{font-size:11px;color:#7fa8ff;min-width:32px;text-align:right}
+ .stage{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+ .stage canvas{display:block;width:100%;height:100%}
+ .topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:rgba(11,18,32,.72);backdrop-filter:blur(6px)}
+--- trial-05/main.js
++++ trial-06/main.js
+@@ -5,6 +5,8 @@
+ const stage = document.getElementById("stage");
+ const status = document.getElementById("status");
+ const loaderEl = document.getElementById("loader");
++const progressFill = document.getElementById("progress-fill");
++const progressLabel = document.getElementById("progress-label");
+ 
+ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+@@ -36,6 +38,11 @@
+ 
+ const parts = [];
+ const errors = [];
++const meshData = [];
++let model = null;
++let modelCenter = new THREE.Vector3();
++let modelSize = new THREE.Vector3();
++let scrollProgress = 0;
+ 
+ const loader = new GLTFLoader();
+ loader.load(
+@@ -49,6 +56,9 @@
+         const p = new THREE.Vector3();
+         o.getWorldPosition(p);
+         parts.push({ name: o.name || o.uuid, position: [p.x, p.y, p.z] });
++        const localPos = o.position.clone();
++        const dir = new THREE.Vector3(0, 1, 0);
++        meshData.push({ mesh: o, startPos: localPos, dir: dir });
+       }
+     });
+     const box = new THREE.Box3().setFromObject(model);
+@@ -75,7 +85,18 @@
+   }
+ );
+ 
+-window.__site = { ready: false, errors, parts };
++window.__site = { ready: false, errors, parts, progress: 0 };
++
++function updateScroll() {
++  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
++  scrollProgress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
++  window.__site.progress = scrollProgress;
++  if (progressFill) progressFill.style.width = (scrollProgress * 100) + "%";
++  if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
++  meshData.forEach((d) => {
++    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * 0.5);
++  });
++}
+ 
+ function resize() {
+   const w = stage.clientWidth, h = stage.clientHeight;
+@@ -85,7 +106,10 @@
+   camera.updateProjectionMatrix();
+ }
+ window.addEventListener("resize", resize);
++window.addEventListener("scroll", updateScroll);
++window.addEventListener("load", updateScroll);
+ resize();
++updateScroll();
+ 
+ function tick() {
+   controls.update();
+--- trial-08/main.js
++++ trial-09/main.js
+@@ -43,35 +43,64 @@
+ let modelCenter = new THREE.Vector3();
+ let modelSize = new THREE.Vector3();
+ let scrollProgress = 0;
++let initializedFromUrl = false;
+ 
+ const loader = new GLTFLoader();
+ loader.load(
+   "assets/ploopy-reva.glb",
+   (gltf) => {
+-    const model = gltf.scene;
++    model = gltf.scene;
++    const box = new THREE.Box3().setFromObject(model);
++    const size = box.getSize(new THREE.Vector3());
++    const center = box.getCenter(new THREE.Vector3());
++    const maxDim = Math.max(size.x, size.y, size.z) || 1;
++    
+     model.traverse((o) => {
+       if (o.isMesh) {
+         o.castShadow = true;
+         o.receiveShadow = true;
+-        const p = new THREE.Vector3();
+-        o.getWorldPosition(p);
+-        parts.push({ name: o.name || o.uuid, position: [p.x, p.y, p.z] });
+         const localPos = o.position.clone();
+-        const dir = new THREE.Vector3(0, 1, 0);
+-        meshData.push({ mesh: o, startPos: localPos, dir: dir });
++        const worldPos = new THREE.Vector3();
++        o.getWorldPosition(worldPos);
++        
++        const dir = worldPos.clone().sub(center);
++        if (dir.lengthSq() < 1e-6) {
++          dir.set(0, 1, 0);
++        } else {
++          dir.normalize();
++        }
++        
++        const partEntry = { name: o.name || o.uuid, position: [worldPos.x, worldPos.y, worldPos.z] };
++        parts.push(partEntry);
++        meshData.push({ mesh: o, startPos: localPos, dir: dir, partEntry: partEntry });
+       }
+     });
+-    const box = new THREE.Box3().setFromObject(model);
+-    const size = box.getSize(new THREE.Vector3());
+-    const center = box.getCenter(new THREE.Vector3());
+-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
++
+     const dist = maxDim * 1.6;
+     camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
+     controls.target.copy(center);
+     camera.near = maxDim / 100;
+     camera.far = maxDim * 10;
+     camera.updateProjectionMatrix();
++    
+     scene.add(model);
++    
++    const params = new URLSearchParams(window.location.search);
++    const pParam = params.get('p');
++    if (pParam !== null) {
++      let pVal = parseFloat(pParam);
++      if (isFinite(pVal)) {
++        scrollProgress = Math.min(1, Math.max(0, pVal));
++        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
++        if (maxScroll > 0) {
++          window.scrollTo(0, scrollProgress * maxScroll);
++        }
++      }
++    }
++    
++    resize();
++    updateScroll();
++    
+     status.textContent = "模型已装配 · " + parts.length + " 个零件";
+     loaderEl.style.display = "none";
+     window.__site.ready = true;
+@@ -93,9 +122,20 @@
+   window.__site.progress = scrollProgress;
+   if (progressFill) progressFill.style.width = (scrollProgress * 100) + "%";
+   if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
++  
++  const maxOffset = 50;
+   meshData.forEach((d) => {
+-    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * 0.5);
++    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * maxOffset);
+   });
++  
++  if (model) {
++    model.updateMatrixWorld(true);
++    const tmpVec = new THREE.Vector3();
++    meshData.forEach((d) => {
++      d.mesh.getWorldPosition(tmpVec);
++      d.partEntry.position = [tmpVec.x, tmpVec.y, tmpVec.z];
++    });
++  }
+ }
+ 
+ function resize() {
+@@ -103,6 +143,25 @@
+   if (!w || !h) return;
+   renderer.setSize(w, h);
+   camera.aspect = w / h;
++  
++  if (model) {
++    const box = new THREE.Box3().setFromObject(model);
++    const size = box.getSize(new THREE.Vector3());
++    const center = box.getCenter(new THREE.Vector3());
++    const maxDim = Math.max(size.x, size.y, size.z) || 1;
++    
++    const fovRad = THREE.MathUtils.degToRad(camera.fov);
++    const distV = (maxDim * 0.5) / Math.tan(fovRad * 0.5);
++    const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
++    const distH = (maxDim * 0.5) / Math.tan(hFovRad * 0.5);
++    
++    const dist = Math.max(distV, distH) * 1.6;
++    camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
++    controls.target.copy(center);
++    camera.near = maxDim / 100;
++    camera.far = maxDim * 10;
++  }
++  
+   camera.updateProjectionMatrix();
+ }
+ window.addEventListener("resize", resize);
+@@ -111,6 +170,8 @@
+ resize();
+ updateScroll();
+ 
++renderer.domElement.style.touchAction = 'pan-y';
++
+ function tick() {
+   controls.update();
+   renderer.render(scene, camera);
+--- trial-10/index.html
++++ trial-11/index.html
+@@ -56,6 +56,31 @@
+       </ul>
+     </aside>
+ 
++    <!-- 部件导览目录 -->
++    <nav id="part-nav" class="part-nav" aria-label="部件导览">
++      <ol class="part-nav-list">
++        <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" aria-current="step">总览</a></li>
++        <li><a href="#stage-1" class="part-nav-link" data-stage-index="1">头梁</a></li>
++        <li><a href="#stage-2" class="part-nav-link" data-stage-index="2">耳罩与驱动组件</a></li>
++        <li><a href="#stage-3" class="part-nav-link" data-stage-index="3">装回</a></li>
++      </ol>
++    </nav>
++
++    <!-- 部件选择条 -->
++    <div id="part-strip" class="part-strip" role="toolbar" aria-label="部件选择">
++      <button class="part-btn" data-part-id="HEB - Headband-23">头梁</button>
++      <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
++      <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
++    </div>
++
++    <!-- 部件说明面板 -->
++    <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
++      <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
++      <h2 id="part-detail-title" class="part-detail-title"></h2>
++      <p id="part-detail-body" class="part-detail-body"></p>
++      <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。</p>
++    </div>
++
+     <!-- 底部信息 / 署名 -->
+     <footer class="foot">
+       <div class="foot-row">
+@@ -67,8 +92,9 @@
+         <span class="progress-label" id="progress-label">0%</span>
+       </div>
+       <p class="credit">
+-        CAD 来自 <a href="https://ploopy.co" target="_blank" rel="noopener">Ploopy Corporation</a>；
+-        本模型转换版采用 <a href="https://ohm.rst.io" target="_blank" rel="noopener">CERN-OHL-S-2.0</a> 许可。
++        CAD 来自 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方项目</a>；
++        几何由官方 STEP 三角化而来。
++        <a href="./assets/PLOOPY-LICENSE.txt" target="_blank" rel="noopener">许可证</a>
+       </p>
+     </footer>
+ 
+--- trial-10/style.css
++++ trial-11/style.css
+@@ -36,6 +36,19 @@
+ .loader-ring{width:44px;height:44px;border:3px solid #22314f;border-top-color:#4f8cff;border-radius:50%;animation:spin 1s linear infinite}
+ .loader-text{margin:0;font-size:14px;color:#9fb3d9}
+ @keyframes spin{to{transform:rotate(360deg)}}
++.part-strip{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:15;display:flex;gap:8px;background:rgba(11,18,32,.85);padding:8px;border-radius:12px;border:1px solid #22314f;backdrop-filter:blur(6px)}
++.part-btn{background:#1c2a44;color:#fff;border:1px solid #2c3e63;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;transition:all .2s}
++.part-btn:hover,.part-btn:focus{background:#2c3e63;outline:none}
++.part-detail{position:fixed;bottom:140px;left:50%;transform:translateX(-50%);z-index:15;width:90%;max-width:400px;background:rgba(11,18,32,.95);border:1px solid #22314f;border-radius:12px;padding:20px;backdrop-filter:blur(10px)}
++.part-detail-close{position:absolute;top:10px;right:10px;background:none;border:none;color:#9fb3d9;font-size:20px;cursor:pointer}
++.part-detail-title{margin:0 0 10px;font-size:16px;color:#fff}
++.part-detail-body{margin:0;font-size:13px;color:#c3d0e8;line-height:1.5}
++.part-detail-credit{margin:10px 0 0;font-size:11px;color:#7d90b3}
++.part-detail-credit a{color:#7fa8ff;text-decoration:none}
++.part-nav{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:15}
++.part-nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
++.part-nav-link{display:block;padding:6px 12px;font-size:12px;color:#9fb3d9;text-decoration:none;border-radius:6px;transition:all .2s}
++.part-nav-link[aria-current="step"]{background:#1c2a44;color:#fff;border-left:2px solid #4f8cff}
+ @media(max-width:640px){
+ .title{font-size:28px}
+ .hero{top:70px;max-width:calc(100% - 48px)}
+--- trial-10/main.js
++++ trial-11/main.js
+@@ -44,6 +44,19 @@
+ let modelSize = new THREE.Vector3();
+ let scrollProgress = 0;
+ let initializedFromUrl = false;
++let selectedPart = null;
++let currentSection = 0;
++
++const partInfo = {
++  "HEB - Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
++  "HEB - Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
++  "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。耳罩在官方装配中对准并旋入驱动组件。" },
++  "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。与另一侧耳罩对应，可单独高亮观察。" },
++  "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" },
++  "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" }
++};
++
++const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
+ 
+ const loader = new GLTFLoader();
+ loader.load(
+@@ -114,7 +127,7 @@
+   }
+ );
+ 
+-window.__site = { ready: false, errors, parts, progress: 0 };
++window.__site = { ready: false, errors, parts, progress: 0, selectedPart: null, section: 0 };
+ 
+ function updateScroll() {
+   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+@@ -170,6 +183,93 @@
+ resize();
+ updateScroll();
+ 
++// Part selection logic
++const partStrip = document.getElementById("part-strip");
++const partDetail = document.getElementById("part-detail");
++const partDetailTitle = document.getElementById("part-detail-title");
++const partDetailBody = document.getElementById("part-detail-body");
++const partDetailClose = document.getElementById("part-detail-close");
++let originalMaterial = null;
++let highlightedMesh = null;
++
++function selectPart(partId) {
++  if (highlightedMesh && originalMaterial) {
++    highlightedMesh.material = originalMaterial;
++    highlightedMesh = null;
++    originalMaterial = null;
++  }
++  
++  const info = partInfo[partId];
++  if (!info) return;
++  
++  const meshEntry = meshData.find(d => d.partEntry.name === partId);
++  if (meshEntry) {
++    originalMaterial = meshEntry.mesh.material;
++    const highlightMat = new THREE.MeshStandardMaterial({ color: 0x4f8cff, emissive: 0x224488, transparent: true, opacity: 0.8 });
++    meshEntry.mesh.material = highlightMat;
++    highlightedMesh = meshEntry.mesh;
++  }
++  
++  partDetailTitle.textContent = info.title;
++  partDetailBody.textContent = info.body;
++  partDetail.hidden = false;
++  window.__site.selectedPart = partId;
++}
++
++function closePartDetail() {
++  if (highlightedMesh && originalMaterial) {
++    highlightedMesh.material = originalMaterial;
++    highlightedMesh = null;
++    originalMaterial = null;
++  }
++  partDetail.hidden = true;
++  window.__site.selectedPart = null;
++}
++
++if (partStrip) {
++  partStrip.querySelectorAll(".part-btn").forEach(btn => {
++    const handler = () => selectPart(btn.dataset.partId);
++    btn.addEventListener("click", handler);
++    btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); } });
++  });
++}
++
++if (partDetailClose) partDetailClose.addEventListener("click", closePartDetail);
++document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !partDetail.hidden) closePartDetail(); });
++
++// Section navigation logic
++const navLinks = document.querySelectorAll(".part-nav-link");
++const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
++
++function updateSection() {
++  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
++  const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
++  const section = Math.min(3, Math.floor(progress * 4));
++  
++  if (section !== window.__site.section) {
++    window.__site.section = section;
++    navLinks.forEach((link, i) => {
++      if (i === section) link.setAttribute("aria-current", "step");
++      else link.removeAttribute("aria-current");
++    });
++  }
++}
++
++navLinks.forEach((link, i) => {
++  link.addEventListener("click", (e) => {
++    e.preventDefault();
++    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
++    const targetY = (i / 4) * maxScroll;
++    window.scrollTo({ top: targetY, behavior: "smooth" });
++    if (i === 3) {
++      status.textContent = "向上滚动以重新装配";
++    }
++  });
++});
++
++window.addEventListener("scroll", updateSection);
++updateSection();
++
+ renderer.domElement.style.touchAction = 'pan-y';
+ 
+ function tick() {
+--- trial-11/main.js
++++ trial-12/main.js
+@@ -239,7 +239,6 @@
+ 
+ // Section navigation logic
+ const navLinks = document.querySelectorAll(".part-nav-link");
+-const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
+ 
+ function updateSection() {
+   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+--- trial-12/index.html
++++ trial-13/index.html
+@@ -68,7 +68,7 @@
+ 
+     <!-- 部件选择条 -->
+     <div id="part-strip" class="part-strip" role="toolbar" aria-label="部件选择">
+-      <button class="part-btn" data-part-id="HEB - Headband-23">头梁</button>
++      <button class="part-btn" data-part-id="HEB_-_Headband-23">头梁</button>
+       <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
+       <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
+     </div>
+--- trial-12/main.js
++++ trial-13/main.js
+@@ -48,8 +48,8 @@
+ let currentSection = 0;
+ 
+ const partInfo = {
+-  "HEB - Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+-  "HEB - Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
++  "HEB_-_Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
++  "HEB_-_Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+   "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。耳罩在官方装配中对准并旋入驱动组件。" },
+   "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。与另一侧耳罩对应，可单独高亮观察。" },
+   "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" },
+--- trial-14/index.html
++++ trial-15/index.html
+@@ -71,6 +71,7 @@
+       <button class="part-btn" data-part-id="HEB_-_Headband-23">头梁</button>
+       <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
+       <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
++      <button id="camera-reset" class="part-btn" data-camera-reset>复位视角</button>
+     </div>
+ 
+     <!-- 部件说明面板 -->
+--- trial-14/style.css
++++ trial-15/style.css
+@@ -49,9 +49,13 @@
+ .part-nav-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ .part-nav-link{display:block;padding:6px 12px;font-size:12px;color:#9fb3d9;text-decoration:none;border-radius:6px;transition:all .2s}
+ .part-nav-link[aria-current="step"]{background:#1c2a44;color:#fff;border-left:2px solid #4f8cff}
++.webgl-fallback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;padding:20px;max-width:90%}
++.webgl-fallback h2{margin:0 0 10px;font-size:18px}
++.webgl-fallback p{margin:0;font-size:14px;color:#c3d0e8}
+ @media(max-width:640px){
+ .title{font-size:28px}
+ .hero{top:70px;max-width:calc(100% - 48px)}
+ .legend{display:none}
+ .foot{font-size:11px}
++.part-btn{white-space:nowrap}
+ }
+--- trial-14/main.js
++++ trial-15/main.js
+@@ -2,18 +2,32 @@
+ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+ 
++function init() {
+ const stage = document.getElementById("stage");
+ const status = document.getElementById("status");
+ const loaderEl = document.getElementById("loader");
+ const progressFill = document.getElementById("progress-fill");
+ const progressLabel = document.getElementById("progress-label");
+ 
+-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+-renderer.setSize(stage.clientWidth, stage.clientHeight);
+-renderer.outputColorSpace = THREE.SRGBColorSpace;
+-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+-stage.appendChild(renderer.domElement);
++let renderer = null;
++try {
++  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
++  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
++  renderer.setSize(stage.clientWidth, stage.clientHeight);
++  renderer.outputColorSpace = THREE.SRGBColorSpace;
++  renderer.toneMapping = THREE.ACESFilmicToneMapping;
++  stage.appendChild(renderer.domElement);
++} catch (e) {
++  const fb = document.createElement("div");
++  fb.id = "webgl-fallback";
++  fb.className = "webgl-fallback";
++  fb.innerHTML = `<h2>3D 视图不可用</h2><p>您的浏览器或设备不支持 WebGL，无法显示 Ploopy 耳机的 3D 装配模型。请尝试更新浏览器或启用硬件加速。</p>`;
++  stage.appendChild(fb);
++  status.textContent = "WebGL 不可用";
++  loaderEl.style.display = "none";
++  window.__site = { ready: false, errors: ["WebGL not supported"], parts: [], progress: 0, selectedPart: null, section: 0 };
++  return;
++}
+ 
+ const scene = new THREE.Scene();
+ scene.background = new THREE.Color(0x0e0f12);
+@@ -22,10 +36,13 @@
+ camera.position.set(0, 0.5, 3);
+ 
+ const controls = new OrbitControls(camera, renderer.domElement);
+-controls.enableDamping = true;
++const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++controls.enableDamping = !prefersReducedMotion;
+ controls.dampingFactor = 0.08;
+ controls.enableZoom = false;
+ controls.target.set(0, 0, 0);
++let initialCameraPos = new THREE.Vector3();
++let initialTarget = new THREE.Vector3();
+ 
+ const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
+ scene.add(hemi);
+@@ -96,6 +113,9 @@
+     camera.far = maxDim * 10;
+     camera.updateProjectionMatrix();
+     
++    initialCameraPos.copy(camera.position);
++    initialTarget.copy(controls.target);
++    
+     scene.add(model);
+     
+     const params = new URLSearchParams(window.location.search);
+@@ -127,7 +147,7 @@
+   }
+ );
+ 
+-window.__site = { ready: false, errors, parts, progress: 0, selectedPart: null, section: 0 };
++window.__site = { ready: false, errors, parts, progress: 0, selectedPart: null, section: 0, cameraPosition: null };
+ 
+ function updateScroll() {
+   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+@@ -149,6 +169,7 @@
+       d.partEntry.position = [tmpVec.x, tmpVec.y, tmpVec.z];
+     });
+   }
++  requestRender();
+ }
+ 
+ function resize() {
+@@ -176,6 +197,7 @@
+   }
+   
+   camera.updateProjectionMatrix();
++  requestRender();
+ }
+ window.addEventListener("resize", resize);
+ window.addEventListener("scroll", updateScroll);
+@@ -214,6 +236,7 @@
+   partDetailBody.textContent = info.body;
+   partDetail.hidden = false;
+   window.__site.selectedPart = partId;
++  requestRender();
+ }
+ 
+ function closePartDetail() {
+@@ -224,6 +247,7 @@
+   }
+   partDetail.hidden = true;
+   window.__site.selectedPart = null;
++  requestRender();
+ }
+ 
+ if (partStrip) {
+@@ -271,9 +295,28 @@
+ 
+ renderer.domElement.style.touchAction = 'pan-y';
+ 
+-function tick() {
+-  controls.update();
+-  renderer.render(scene, camera);
+-  requestAnimationFrame(tick);
+-}
+-requestAnimationFrame(tick);
++let renderQueued = false;
++function requestRender() {
++  if (renderQueued) return;
++  renderQueued = true;
++  requestAnimationFrame(() => {
++    renderQueued = false;
++    controls.update();
++    renderer.render(scene, camera);
++    window.__site.cameraPosition = [camera.position.x, camera.position.y, camera.position.z];
++  });
++}
++controls.addEventListener('change', requestRender);
++
++const resetBtn = document.getElementById("camera-reset");
++if (resetBtn) {
++  resetBtn.addEventListener("click", () => {
++    camera.position.copy(initialCameraPos);
++    controls.target.copy(initialTarget);
++    controls.update();
++    requestRender();
++  });
++}
++
++init();
++}
+--- trial-15/main.js
++++ trial-16/main.js
+@@ -3,6 +3,7 @@
+ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+ 
+ function init() {
++let renderQueued = false;
+ const stage = document.getElementById("stage");
+ const status = document.getElementById("status");
+ const loaderEl = document.getElementById("loader");
+@@ -113,9 +114,6 @@
+     camera.far = maxDim * 10;
+     camera.updateProjectionMatrix();
+     
+-    initialCameraPos.copy(camera.position);
+-    initialTarget.copy(controls.target);
+-    
+     scene.add(model);
+     
+     const params = new URLSearchParams(window.location.search);
+@@ -132,6 +130,8 @@
+     }
+     
+     resize();
++    initialCameraPos.copy(camera.position);
++    initialTarget.copy(controls.target);
+     updateScroll();
+     
+     status.textContent = "模型已装配 · " + parts.length + " 个零件";
+@@ -295,7 +295,6 @@
+ 
+ renderer.domElement.style.touchAction = 'pan-y';
+ 
+-let renderQueued = false;
+ function requestRender() {
+   if (renderQueued) return;
+   renderQueued = true;
+@@ -318,5 +317,5 @@
+   });
+ }
+ 
++}
+ init();
+-}
+--- trial-16/main.js
++++ trial-17/main.js
+@@ -251,7 +251,7 @@
+ }
+ 
+ if (partStrip) {
+-  partStrip.querySelectorAll(".part-btn").forEach(btn => {
++  partStrip.querySelectorAll("button[data-part-id]").forEach(btn => {
+     const handler = () => selectPart(btn.dataset.partId);
+     btn.addEventListener("click", handler);
+     btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); } });
+--- trial-17/style.css
++++ trial-18/style.css
+@@ -19,7 +19,7 @@
+ .eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.18em;color:#7fa8ff;text-transform:uppercase}
+ .title{margin:0 0 12px;font-size:40px;line-height:1.1;font-weight:800}
+ .subtitle{margin:0;font-size:15px;line-height:1.6;color:#c3d0e8}
+-.legend{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:10;background:rgba(11,18,32,.72);border:1px solid #22314f;border-radius:12px;padding:14px 16px;backdrop-filter:blur(6px)}
++.legend{display:none}
+ .legend-title{display:block;font-size:12px;letter-spacing:.12em;color:#8ea3c9;margin-bottom:10px}
+ .legend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+ .legend-list li{display:flex;align-items:center;gap:8px}
+@@ -55,7 +55,9 @@
+ @media(max-width:640px){
+ .title{font-size:28px}
+ .hero{top:70px;max-width:calc(100% - 48px)}
+-.legend{display:none}
+ .foot{font-size:11px}
+ .part-btn{white-space:nowrap}
++.part-nav{position:fixed;right:auto;left:0;bottom:auto;top:140px;transform:none;width:100%;z-index:15;padding:0 12px}
++.part-nav-list{flex-direction:row;flex-wrap:wrap;gap:4px}
+ }
++#webgl-fallback ~ #part-nav, #webgl-fallback ~ #part-strip, #webgl-fallback ~ .progress-wrap { display: none; }
+--- trial-17/main.js
++++ trial-18/main.js
+@@ -318,4 +318,5 @@
+ }
+ 
+ }
++
+ init();
+--- trial-18/main.js
++++ trial-19/main.js
+@@ -42,8 +42,9 @@
+ controls.dampingFactor = 0.08;
+ controls.enableZoom = false;
+ controls.target.set(0, 0, 0);
+-let initialCameraPos = new THREE.Vector3();
+-let initialTarget = new THREE.Vector3();
++let modelRadius = 1;
++let modelCenter = new THREE.Vector3();
++const EXPLODE_MAX = 50;
+ 
+ const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 0.9);
+ scene.add(hemi);
+@@ -107,12 +108,9 @@
+       }
+     });
+ 
+-    const dist = maxDim * 1.6;
+-    camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
+-    controls.target.copy(center);
+-    camera.near = maxDim / 100;
+-    camera.far = maxDim * 10;
+-    camera.updateProjectionMatrix();
++    modelCenter.copy(center);
++    const sphere = box.getBoundingSphere(new THREE.Sphere());
++    modelRadius = sphere.radius + EXPLODE_MAX;
+     
+     scene.add(model);
+     
+@@ -130,8 +128,6 @@
+     }
+     
+     resize();
+-    initialCameraPos.copy(camera.position);
+-    initialTarget.copy(controls.target);
+     updateScroll();
+     
+     status.textContent = "模型已装配 · " + parts.length + " 个零件";
+@@ -156,9 +152,8 @@
+   if (progressFill) progressFill.style.width = (scrollProgress * 100) + "%";
+   if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
+   
+-  const maxOffset = 50;
+   meshData.forEach((d) => {
+-    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * maxOffset);
++    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * EXPLODE_MAX);
+   });
+   
+   if (model) {
+@@ -169,7 +164,50 @@
+       d.partEntry.position = [tmpVec.x, tmpVec.y, tmpVec.z];
+     });
+   }
++  
++  applyScrollCamera();
+   requestRender();
++}
++
++function applyScrollCamera() {
++  if (!model) return;
++  
++  const fovRad = THREE.MathUtils.degToRad(camera.fov);
++  const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
++  const halfFov = Math.min(fovRad, hFovRad) * 0.5;
++  const dist = (modelRadius / Math.sin(halfFov)) * 1.1;
++  
++  const keys = [
++    { p: 0, yaw: -12, elev: 10 },
++    { p: 0.33, yaw: 16, elev: 15 },
++    { p: 0.68, yaw: 48, elev: 20 },
++    { p: 1, yaw: 30, elev: 12 }
++  ];
++  
++  let yaw, elev;
++  if (prefersReducedMotion) {
++    yaw = keys[0].yaw;
++    elev = keys[0].elev;
++  } else {
++    let i = 0;
++    while (i < keys.length - 1 && scrollProgress > keys[i + 1].p) i++;
++    const k0 = keys[i];
++    const k1 = keys[i + 1];
++    const t = (scrollProgress - k0.p) / (k1.p - k0.p);
++    yaw = k0.yaw + (k1.yaw - k0.yaw) * t;
++    elev = k0.elev + (k1.elev - k0.elev) * t;
++  }
++  
++  const yawRad = THREE.MathUtils.degToRad(yaw);
++  const elevRad = THREE.MathUtils.degToRad(elev);
++  
++  camera.position.set(
++    modelCenter.x + dist * Math.cos(elevRad) * Math.sin(yawRad),
++    modelCenter.y + dist * Math.sin(elevRad),
++    modelCenter.z + dist * Math.cos(elevRad) * Math.cos(yawRad)
++  );
++  controls.target.copy(modelCenter);
++  controls.update();
+ }
+ 
+ function resize() {
+@@ -179,24 +217,13 @@
+   camera.aspect = w / h;
+   
+   if (model) {
+-    const box = new THREE.Box3().setFromObject(model);
+-    const size = box.getSize(new THREE.Vector3());
+-    const center = box.getCenter(new THREE.Vector3());
+-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+-    
+-    const fovRad = THREE.MathUtils.degToRad(camera.fov);
+-    const distV = (maxDim * 0.5) / Math.tan(fovRad * 0.5);
+-    const hFovRad = 2 * Math.atan(Math.tan(fovRad * 0.5) * camera.aspect);
+-    const distH = (maxDim * 0.5) / Math.tan(hFovRad * 0.5);
+-    
+-    const dist = Math.max(distV, distH) * 1.6;
+-    camera.position.copy(center).add(new THREE.Vector3(0, size.y * 0.2, dist));
+-    controls.target.copy(center);
++    const maxDim = modelRadius * 2;
+     camera.near = maxDim / 100;
+     camera.far = maxDim * 10;
+   }
+   
+   camera.updateProjectionMatrix();
++  applyScrollCamera();
+   requestRender();
+ }
+ window.addEventListener("resize", resize);
+@@ -303,6 +330,7 @@
+     controls.update();
+     renderer.render(scene, camera);
+     window.__site.cameraPosition = [camera.position.x, camera.position.y, camera.position.z];
++    window.__site.cameraTarget = [controls.target.x, controls.target.y, controls.target.z];
+   });
+ }
+ controls.addEventListener('change', requestRender);
+@@ -310,9 +338,7 @@
+ const resetBtn = document.getElementById("camera-reset");
+ if (resetBtn) {
+   resetBtn.addEventListener("click", () => {
+-    camera.position.copy(initialCameraPos);
+-    controls.target.copy(initialTarget);
+-    controls.update();
++    applyScrollCamera();
+     requestRender();
+   });
+ }
+--- trial-19/index.html
++++ trial-20/index.html
+@@ -46,7 +46,7 @@
+     </section>
+ 
+     <!-- 结构标记图例 -->
+-    <aside class="legend" aria-label="结构标记">
++    <aside class="legend" aria-label="结构标记" aria-hidden="true" style="display:none">
+       <span class="legend-title">结构标记</span>
+       <ul class="legend-list">
+         <li><i class="dot dot--head"></i>头梁 / 头带</li>
+@@ -56,30 +56,32 @@
+       </ul>
+     </aside>
+ 
+-    <!-- 部件导览目录 -->
+-    <nav id="part-nav" class="part-nav" aria-label="部件导览">
+-      <ol class="part-nav-list">
+-        <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" aria-current="step">总览</a></li>
+-        <li><a href="#stage-1" class="part-nav-link" data-stage-index="1">头梁</a></li>
+-        <li><a href="#stage-2" class="part-nav-link" data-stage-index="2">耳罩与驱动组件</a></li>
+-        <li><a href="#stage-3" class="part-nav-link" data-stage-index="3">装回</a></li>
+-      </ol>
+-    </nav>
++    <div class="part-dock">
++      <!-- 部件导览目录 -->
++      <nav id="part-nav" class="part-nav" aria-label="部件导览">
++        <ol class="part-nav-list">
++          <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" aria-current="step">总览</a></li>
++          <li><a href="#stage-1" class="part-nav-link" data-stage-index="1">头梁</a></li>
++          <li><a href="#stage-2" class="part-nav-link" data-stage-index="2">耳罩与驱动组件</a></li>
++          <li><a href="#stage-3" class="part-nav-link" data-stage-index="3">装回</a></li>
++        </ol>
++      </nav>
+ 
+-    <!-- 部件选择条 -->
+-    <div id="part-strip" class="part-strip" role="toolbar" aria-label="部件选择">
+-      <button class="part-btn" data-part-id="HEB_-_Headband-23">头梁</button>
+-      <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
+-      <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
+-      <button id="camera-reset" class="part-btn" data-camera-reset>复位视角</button>
+-    </div>
++      <!-- 部件选择条 -->
++      <div id="part-strip" class="part-strip" role="toolbar" aria-label="部件选择">
++        <button class="part-btn" data-part-id="HEB_-_Headband-23">头梁</button>
++        <button class="part-btn" data-part-id="HPH-013-06">耳罩</button>
++        <button class="part-btn" data-part-id="HPH-032-18">内部结构</button>
++        <button id="camera-reset" class="part-btn" data-camera-reset>复位视角</button>
++      </div>
+ 
+-    <!-- 部件说明面板 -->
+-    <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
+-      <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
+-      <h2 id="part-detail-title" class="part-detail-title"></h2>
+-      <p id="part-detail-body" class="part-detail-body"></p>
+-      <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。</p>
++      <!-- 部件说明面板 -->
++      <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
++        <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
++        <h2 id="part-detail-title" class="part-detail-title"></h2>
++        <p id="part-detail-body" class="part-detail-body"></p>
++        <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。</p>
++      </div>
+     </div>
+ 
+     <!-- 底部信息 / 署名 -->
+--- trial-19/style.css
++++ trial-20/style.css
+@@ -7,6 +7,25 @@
+ .progress-fill{height:100%;width:0%;background:#4f8cff;transition:width .1s linear}
+ .progress-label{font-size:11px;color:#7fa8ff;min-width:32px;text-align:right}
+ .stage{position:fixed;inset:0;width:100%;height:100%;z-index:0}
++@media(min-width:701px){
++  .stage{right:320px}
++  .part-dock{position:fixed;top:0;right:0;bottom:0;width:320px;z-index:10;display:flex;flex-direction:column;padding:80px 20px 80px 20px;background:rgba(11,18,32,.4);backdrop-filter:blur(4px);border-left:1px solid #1c2a44;overflow-y:auto}
++  .part-nav{position:static;transform:none}
++  .part-strip{position:static;transform:none;margin-top:20px;justify-content:flex-start;flex-wrap:wrap}
++  .part-detail{position:static;transform:none;width:100%;max-width:none;margin-top:20px}
++  .hero{top:80px;left:24px}
++  .foot{right:320px}
++}
++@media(max-width:700px){
++  .stage{bottom:220px}
++  .part-dock{position:fixed;left:0;right:0;bottom:60px;height:160px;z-index:10;display:flex;flex-direction:column;padding:10px;background:rgba(11,18,32,.8);backdrop-filter:blur(6px);border-top:1px solid #1c2a44;overflow-y:auto}
++  .part-nav{position:static;transform:none}
++  .part-nav-list{flex-direction:row;flex-wrap:wrap;gap:4px}
++  .part-strip{position:static;transform:none;margin-top:10px;justify-content:flex-start;flex-wrap:wrap}
++  .part-detail{position:static;transform:none;width:100%;max-width:none;margin-top:10px}
++  .hero{top:70px;left:24px;right:24px}
++  .foot{bottom:0}
++}
+ .stage canvas{display:block;width:100%;height:100%}
+ .topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:rgba(11,18,32,.72);backdrop-filter:blur(6px)}
+ .brand{display:flex;align-items:center;gap:10px}
+@@ -61,3 +80,54 @@
+ .part-nav-list{flex-direction:row;flex-wrap:wrap;gap:4px}
+ }
+ #webgl-fallback ~ #part-nav, #webgl-fallback ~ #part-strip, #webgl-fallback ~ .progress-wrap { display: none; }
++
++/* M5 layout finish */
++.legend { display: none !important; }
++.stage { height: auto !important; width: auto !important; }
++
++@media (min-width: 701px) {
++  .stage { inset: 62px min(29vw, 340px) 88px min(31vw, 450px) !important; }
++  .hero { width: min(26vw, 420px) !important; max-width: min(26vw, 420px) !important; }
++  .part-dock {
++    top: 80px !important;
++    right: 20px !important;
++    bottom: 88px !important;
++    width: min(26vw, 300px) !important;
++    padding: 0 !important;
++  }
++  .part-dock .part-nav,
++  .part-dock .part-strip,
++  .part-dock .part-detail {
++    position: static !important;
++    transform: none !important;
++    width: auto !important;
++    max-width: none !important;
++  }
++  .part-dock .part-nav { margin-bottom: 8px; }
++  .part-dock .part-strip { margin-top: 0 !important; margin-bottom: 8px; flex-wrap: wrap !important; }
++  .part-dock .part-detail { margin-top: 0 !important; }
++  .part-detail[hidden] { display: none !important; }
++}
++
++@media (max-width: 700px) {
++  .stage { inset: 192px 8px 325px 8px !important; }
++  .hero { left: 24px !important; right: 24px !important; width: auto !important; max-width: calc(100% - 48px) !important; }
++  .part-dock {
++    top: auto !important;
++    left: 8px !important;
++    right: 8px !important;
++    bottom: 100px !important;
++    width: auto !important;
++    height: auto !important;
++    max-height: 224px !important;
++    padding: 8px !important;
++  }
++  .part-dock .part-nav-list { flex-direction: row !important; flex-wrap: wrap !important; }
++  .part-dock .part-strip { padding: 4px !important; margin-top: 4px !important; }
++  .part-dock .part-detail { padding: 10px !important; margin-top: 4px !important; }
++  .foot { right: 0 !important; }
++}
++
++.app:has(#webgl-fallback) .part-dock,
++.app:has(#webgl-fallback) .progress-wrap { display: none !important; }
++.app:has(#webgl-fallback) #webgl-fallback { display: block !important; }
+--- trial-20/main.js
++++ trial-21/main.js
+@@ -59,7 +59,6 @@
+ const errors = [];
+ const meshData = [];
+ let model = null;
+-let modelCenter = new THREE.Vector3();
+ let modelSize = new THREE.Vector3();
+ let scrollProgress = 0;
+ let initializedFromUrl = false;
+@@ -193,7 +192,8 @@
+     while (i < keys.length - 1 && scrollProgress > keys[i + 1].p) i++;
+     const k0 = keys[i];
+     const k1 = keys[i + 1];
+-    const t = (scrollProgress - k0.p) / (k1.p - k0.p);
++    let t = (scrollProgress - k0.p) / (k1.p - k0.p);
++    t = t * t * (3 - 2 * t);
+     yaw = k0.yaw + (k1.yaw - k0.yaw) * t;
+     elev = k0.elev + (k1.elev - k0.elev) * t;
+   }
+--- trial-21/style.css
++++ trial-22/style.css
+@@ -122,9 +122,19 @@
+     max-height: 224px !important;
+     padding: 8px !important;
+   }
++  .part-dock { gap: 6px !important; }
++  .part-dock .part-nav,
++  .part-dock .part-strip,
++  .part-dock .part-detail {
++    position: static !important;
++    transform: none !important;
++    width: auto !important;
++    max-width: none !important;
++    margin: 0 !important;
++  }
+   .part-dock .part-nav-list { flex-direction: row !important; flex-wrap: wrap !important; }
+-  .part-dock .part-strip { padding: 4px !important; margin-top: 4px !important; }
+-  .part-dock .part-detail { padding: 10px !important; margin-top: 4px !important; }
++  .part-dock .part-strip { padding: 4px !important; }
++  .part-dock .part-detail { padding: 10px !important; }
+   .foot { right: 0 !important; }
+ }
+ 
+--- trial-22/index.html
++++ trial-23/index.html
+@@ -80,7 +80,7 @@
+         <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
+         <h2 id="part-detail-title" class="part-detail-title"></h2>
+         <p id="part-detail-body" class="part-detail-body"></p>
+-        <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。</p>
++        <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。<span id="part-detail-id"></span> · <a id="part-detail-source" href="#" target="_blank" rel="noopener">官方装配说明</a></p>
+       </div>
+     </div>
+ 
+--- trial-22/main.js
++++ trial-23/main.js
+@@ -66,12 +66,12 @@
+ let currentSection = 0;
+ 
+ const partInfo = {
+-  "HEB_-_Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+-  "HEB_-_Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配步骤将头梁与滑块、连接件分别组装。" },
+-  "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。耳罩在官方装配中对准并旋入驱动组件。" },
+-  "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。与另一侧耳罩对应，可单独高亮观察。" },
+-  "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" },
+-  "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。驱动组件的结构参考官方说明；网格编号本身不足以确定具体板件或材料。" }
++  "HEB_-_Headband-23": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配说明指出，两个滑块插入头梁时会产生棘轮式咔哒声。" },
++  "HEB_-_Headband-35": { group: "头梁", title: "头梁", body: "头梁支撑左右耳侧组件。官方装配说明指出，两个滑块插入头梁时会产生棘轮式咔哒声。" },
++  "HPH-013-06": { group: "耳罩", title: "模型左侧耳罩区域", body: "该网格在模型负 X 侧。官方装配说明指出，需对准耳罩并旋转以安装到驱动器上。" },
++  "HPH-018-12": { group: "耳罩", title: "模型右侧耳罩区域", body: "该网格在模型正 X 侧。官方装配说明指出，需对准耳罩并旋转以安装到驱动器上。" },
++  "HPH-032-18": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。官方装配说明指出，每侧由镜像柔性电路板、打印内/外环和磁铁组装而成。" },
++  "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。官方装配说明指出，每侧由镜像柔性电路板、打印内/外环和磁铁组装而成。" }
+ };
+ 
+ const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
+@@ -238,8 +238,16 @@
+ const partDetailTitle = document.getElementById("part-detail-title");
+ const partDetailBody = document.getElementById("part-detail-body");
+ const partDetailClose = document.getElementById("part-detail-close");
++const partDetailId = document.getElementById("part-detail-id");
++const partDetailSource = document.getElementById("part-detail-source");
+ let originalMaterial = null;
+ let highlightedMesh = null;
++
++const partWikiUrls = {
++  "头梁": "https://github.com/ploopyco/headphones/wiki/Part-4:-Headband",
++  "耳罩": "https://github.com/ploopyco/headphones/wiki/Part-3:-Ear-Cups",
++  "驱动组件": "https://github.com/ploopyco/headphones/wiki/Part-2:-Drivers"
++};
+ 
+ function selectPart(partId) {
+   if (highlightedMesh && originalMaterial) {
+@@ -261,6 +269,8 @@
+   
+   partDetailTitle.textContent = info.title;
+   partDetailBody.textContent = info.body;
++  if (partDetailId) partDetailId.textContent = partId;
++  if (partDetailSource) partDetailSource.href = partWikiUrls[info.group] || "#";
+   partDetail.hidden = false;
+   window.__site.selectedPart = partId;
+   requestRender();
+--- trial-23/index.html
++++ trial-24/index.html
+@@ -60,10 +60,12 @@
+       <!-- 部件导览目录 -->
+       <nav id="part-nav" class="part-nav" aria-label="部件导览">
+         <ol class="part-nav-list">
+-          <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" aria-current="step">总览</a></li>
+-          <li><a href="#stage-1" class="part-nav-link" data-stage-index="1">头梁</a></li>
+-          <li><a href="#stage-2" class="part-nav-link" data-stage-index="2">耳罩与驱动组件</a></li>
+-          <li><a href="#stage-3" class="part-nav-link" data-stage-index="3">装回</a></li>
++          <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" data-stage-progress="0" aria-current="step">总览</a></li>
++          <li><a href="#stage-1" class="part-nav-link" data-stage-index="1" data-stage-progress="0.16">头梁</a></li>
++          <li><a href="#stage-2" class="part-nav-link" data-stage-index="2" data-stage-progress="0.36">支撑区</a></li>
++          <li><a href="#stage-3" class="part-nav-link" data-stage-index="3" data-stage-progress="0.56">耳罩</a></li>
++          <li><a href="#stage-4" class="part-nav-link" data-stage-index="4" data-stage-progress="0.76">驱动组件</a></li>
++          <li><a href="#stage-5" class="part-nav-link" data-stage-index="5" data-stage-progress="1">展开总览</a></li>
+         </ol>
+       </nav>
+ 
+--- trial-23/main.js
++++ trial-24/main.js
+@@ -74,7 +74,8 @@
+   "HPH-032-37": { group: "驱动组件", title: "耳侧内部结构", body: "该组位于耳罩内部。官方装配说明指出，每侧由镜像柔性电路板、打印内/外环和磁铁组装而成。" }
+ };
+ 
+-const sectionNames = ["总览", "头梁", "耳罩与驱动组件", "装回"];
++const sectionNames = ["总览", "头梁", "支撑区", "耳罩", "驱动组件", "展开总览"];
++const stageProgresses = [0, 0.16, 0.36, 0.56, 0.76, 1];
+ 
+ const loader = new GLTFLoader();
+ loader.load(
+@@ -103,7 +104,24 @@
+         
+         const partEntry = { name: o.name || o.uuid, position: [worldPos.x, worldPos.y, worldPos.z] };
+         parts.push(partEntry);
+-        meshData.push({ mesh: o, startPos: localPos, dir: dir, partEntry: partEntry });
++        
++        let interval = [0.76, 1];
++        const name = o.name || "";
++        if (name.startsWith("HEB_-_Headband")) {
++          const suffixMatch = name.match(/(\d+)$/);
++          const suffix = suffixMatch ? parseInt(suffixMatch[1], 10) : -1;
++          if ([23, 29, 35, 36].includes(suffix)) {
++            interval = [0, 0.16];
++          } else {
++            interval = [0.16, 0.36];
++          }
++        } else if (name.startsWith("HPH-013") || name.startsWith("HPH-018")) {
++          interval = [0.36, 0.56];
++        } else if (name.startsWith("HPH-032")) {
++          interval = [0.56, 0.76];
++        }
++        
++        meshData.push({ mesh: o, startPos: localPos, dir: dir, partEntry: partEntry, interval: interval });
+       }
+     });
+ 
+@@ -152,7 +170,17 @@
+   if (progressLabel) progressLabel.textContent = Math.round(scrollProgress * 100) + "%";
+   
+   meshData.forEach((d) => {
+-    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, scrollProgress * EXPLODE_MAX);
++    const [start, end] = d.interval;
++    let localFrac = 0;
++    if (scrollProgress <= start) {
++      localFrac = 0;
++    } else if (scrollProgress >= end) {
++      localFrac = 1;
++    } else {
++      localFrac = (scrollProgress - start) / (end - start);
++      localFrac = localFrac * localFrac * (3 - 2 * localFrac);
++    }
++    d.mesh.position.copy(d.startPos).addScaledVector(d.dir, localFrac * EXPLODE_MAX);
+   });
+   
+   if (model) {
+@@ -304,7 +332,14 @@
+ function updateSection() {
+   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+   const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+-  const section = Math.min(3, Math.floor(progress * 4));
++  
++  let section = 0;
++  for (let i = stageProgresses.length - 1; i >= 0; i--) {
++    if (progress >= stageProgresses[i] - 0.001) {
++      section = i;
++      break;
++    }
++  }
+   
+   if (section !== window.__site.section) {
+     window.__site.section = section;
+@@ -319,9 +354,10 @@
+   link.addEventListener("click", (e) => {
+     e.preventDefault();
+     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+-    const targetY = (i / 4) * maxScroll;
+-    window.scrollTo({ top: targetY, behavior: "smooth" });
+-    if (i === 3) {
++    const targetY = stageProgresses[i] * maxScroll;
++    const behavior = prefersReducedMotion ? "auto" : "smooth";
++    window.scrollTo({ top: targetY, behavior: behavior });
++    if (i === 5) {
+       status.textContent = "向上滚动以重新装配";
+     }
+   });
+--- trial-24/index.html
++++ trial-25/index.html
+@@ -39,10 +39,7 @@
+     <section class="hero">
+       <p class="eyebrow">工业设计图鉴 · 01</p>
+       <h1 class="title">拆开一副 Ploopy</h1>
+-      <p class="subtitle">
+-        一副开源的平面磁性耳机。头梁在上、耳罩在下，
+-        先看它装配完成时的整体形态。
+-      </p>
++      <p class="subtitle" aria-live="polite">一副开源的平面磁性耳机。头梁在上、耳罩在下，先看它装配完成时的整体形态。</p>
+     </section>
+ 
+     <!-- 结构标记图例 -->
+@@ -62,10 +59,10 @@
+         <ol class="part-nav-list">
+           <li><a href="#stage-0" class="part-nav-link" data-stage-index="0" data-stage-progress="0" aria-current="step">总览</a></li>
+           <li><a href="#stage-1" class="part-nav-link" data-stage-index="1" data-stage-progress="0.16">头梁</a></li>
+-          <li><a href="#stage-2" class="part-nav-link" data-stage-index="2" data-stage-progress="0.36">支撑区</a></li>
++          <li><a href="#stage-2" class="part-nav-link" data-stage-index="2" data-stage-progress="0.36">支撑</a></li>
+           <li><a href="#stage-3" class="part-nav-link" data-stage-index="3" data-stage-progress="0.56">耳罩</a></li>
+-          <li><a href="#stage-4" class="part-nav-link" data-stage-index="4" data-stage-progress="0.76">驱动组件</a></li>
+-          <li><a href="#stage-5" class="part-nav-link" data-stage-index="5" data-stage-progress="1">展开总览</a></li>
++          <li><a href="#stage-4" class="part-nav-link" data-stage-index="4" data-stage-progress="0.76">驱动</a></li>
++          <li><a href="#stage-5" class="part-nav-link" data-stage-index="5" data-stage-progress="1">全览</a></li>
+         </ol>
+       </nav>
+ 
+--- trial-24/main.js
++++ trial-25/main.js
+@@ -76,6 +76,16 @@
+ 
+ const sectionNames = ["总览", "头梁", "支撑区", "耳罩", "驱动组件", "展开总览"];
+ const stageProgresses = [0, 0.16, 0.36, 0.56, 0.76, 1];
++const subtitleCues = [
++  "一副开源的平面磁性耳机。头梁在上、耳罩在下，先看它装配完成时的整体形态。",
++  "头梁分离，两侧滑块沿轨道滑动，展示可调节的附件结构。",
++  "支撑区连接头梁与左右耳侧，是承力与定位的关键区域。",
++  "耳罩对准驱动器并旋转卡入，完成声学组件的装配。",
++  "内部由柔性电路板、打印内外环与磁铁组成，构成平面磁驱动单元。",
++  "全部 41 个渲染节点已展开。向上滚动即可重新装配模型。"
++];
++const subtitleEl = document.querySelector(".hero .subtitle");
++if (subtitleEl) subtitleEl.setAttribute("aria-live", "polite");
+ 
+ const loader = new GLTFLoader();
+ loader.load(
+@@ -147,7 +157,7 @@
+     resize();
+     updateScroll();
+     
+-    status.textContent = "模型已装配 · " + parts.length + " 个零件";
++    status.textContent = "模型已加载 · " + parts.length + " 个网格";
+     loaderEl.style.display = "none";
+     window.__site.ready = true;
+   },
+@@ -347,6 +357,7 @@
+       if (i === section) link.setAttribute("aria-current", "step");
+       else link.removeAttribute("aria-current");
+     });
++    if (subtitleEl) subtitleEl.textContent = subtitleCues[section];
+   }
+ }
+ 
+@@ -365,6 +376,7 @@
+ 
+ window.addEventListener("scroll", updateSection);
+ updateSection();
++if (subtitleEl) subtitleEl.textContent = subtitleCues[window.__site.section];
+ 
+ renderer.domElement.style.touchAction = 'pan-y';
+ 
+--- trial-26/index.html
++++ trial-27/index.html
+@@ -76,10 +76,13 @@
+ 
+       <!-- 部件说明面板 -->
+       <div id="part-detail" class="part-detail" role="dialog" aria-modal="false" aria-labelledby="part-detail-title" hidden>
+-        <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
+-        <h2 id="part-detail-title" class="part-detail-title"></h2>
++        <div class="part-detail-heading">
++          <h2 id="part-detail-title" class="part-detail-title"></h2>
++          <button id="part-isolate" class="part-btn" aria-pressed="false">只看此件</button>
++          <button id="part-detail-close" class="part-detail-close" aria-label="关闭部件说明">×</button>
++        </div>
+         <p id="part-detail-body" class="part-detail-body"></p>
+-        <p class="part-detail-credit">几何由 <a href="https://github.com/ploopyco/headphones" target="_blank" rel="noopener">Ploopy 官方 STEP</a> 三角化而来。<span id="part-detail-id"></span> · <a id="part-detail-source" href="#" target="_blank" rel="noopener">官方装配说明</a></p>
++        <p class="part-detail-credit">网格 <span id="part-detail-id"></span> · <a id="part-detail-source" href="#" target="_blank" rel="noopener">官方装配说明</a></p>
+       </div>
+     </div>
+ 
+--- trial-26/main.js
++++ trial-27/main.js
+@@ -280,6 +280,7 @@
+ const partDetailSource = document.getElementById("part-detail-source");
+ let originalMaterial = null;
+ let highlightedMesh = null;
++let isIsolated = false;
+ 
+ const partWikiUrls = {
+   "头梁": "https://github.com/ploopyco/headphones/wiki/Part-4:-Headband",
+@@ -311,6 +312,11 @@
+   if (partDetailSource) partDetailSource.href = partWikiUrls[info.group] || "#";
+   partDetail.hidden = false;
+   window.__site.selectedPart = partId;
++  
++  if (isIsolated) {
++    meshData.forEach(d => { d.mesh.visible = (d.mesh === highlightedMesh); });
++  }
++  
+   requestRender();
+ }
+ 
+@@ -320,6 +326,12 @@
+     highlightedMesh = null;
+     originalMaterial = null;
+   }
++  if (isIsolated) {
++    meshData.forEach(d => { d.mesh.visible = true; });
++    isIsolated = false;
++    const isolateBtn = document.getElementById("part-isolate");
++    if (isolateBtn) isolateBtn.setAttribute("aria-pressed", "false");
++  }
+   partDetail.hidden = true;
+   window.__site.selectedPart = null;
+   requestRender();
+@@ -335,6 +347,17 @@
+ 
+ if (partDetailClose) partDetailClose.addEventListener("click", closePartDetail);
+ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !partDetail.hidden) closePartDetail(); });
++
++const partIsolateBtn = document.getElementById("part-isolate");
++if (partIsolateBtn) {
++  partIsolateBtn.addEventListener("click", () => {
++    if (!highlightedMesh) return;
++    isIsolated = !isIsolated;
++    partIsolateBtn.setAttribute("aria-pressed", String(isIsolated));
++    meshData.forEach(d => { d.mesh.visible = isIsolated ? (d.mesh === highlightedMesh) : true; });
++    requestRender();
++  });
++}
+ 
+ // Section navigation logic
+ const navLinks = document.querySelectorAll(".part-nav-link");
+@@ -389,6 +412,7 @@
+     renderer.render(scene, camera);
+     window.__site.cameraPosition = [camera.position.x, camera.position.y, camera.position.z];
+     window.__site.cameraTarget = [controls.target.x, controls.target.y, controls.target.z];
++    window.__site.visibleParts = meshData.filter(d => d.mesh.visible).map(d => d.partEntry.name);
+   });
+ }
+ controls.addEventListener('change', requestRender);
+--- trial-27/style.css
++++ trial-28/style.css
+@@ -141,3 +141,24 @@
+ .app:has(#webgl-fallback) .part-dock,
+ .app:has(#webgl-fallback) .progress-wrap { display: none !important; }
+ .app:has(#webgl-fallback) #webgl-fallback { display: block !important; }
++
++/* M10: Keep the stage clear on phones */
++.part-detail-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 0; }
++.part-detail-title { margin: 0; }
++
++@media (max-width: 700px) and (max-height: 740px) {
++  .hero { top: 50px !important; }
++  .title { font-size: 24px !important; margin-bottom: 8px !important; }
++  .subtitle { font-size: 13px !important; }
++  .foot { padding: 8px 16px !important; }
++  .foot-row { margin-bottom: 4px !important; }
++  .stage { inset: 140px 8px 160px 8px !important; }
++  .part-dock { bottom: 48px !important; max-height: 100px !important; }
++}
++
++@media (min-width: 701px) and (max-height: 480px) {
++  .foot { padding: 6px 16px !important; }
++  .foot-row { margin-bottom: 2px !important; }
++  .stage { inset: 50px min(29vw, 340px) 50px min(31vw, 450px) !important; }
++  .part-dock { top: 60px !important; bottom: 40px !important; }
++}
+--- trial-28/style.css
++++ trial-29/style.css
+@@ -152,13 +152,13 @@
+   .subtitle { font-size: 13px !important; }
+   .foot { padding: 8px 16px !important; }
+   .foot-row { margin-bottom: 4px !important; }
+-  .stage { inset: 140px 8px 160px 8px !important; }
+-  .part-dock { bottom: 48px !important; max-height: 100px !important; }
++  .stage { inset: 158px 8px 224px 8px !important; }
++  .part-dock { bottom: 88px !important; max-height: 128px !important; }
+ }
+ 
+ @media (min-width: 701px) and (max-height: 480px) {
+   .foot { padding: 6px 16px !important; }
+   .foot-row { margin-bottom: 2px !important; }
+-  .stage { inset: 50px min(29vw, 340px) 50px min(31vw, 450px) !important; }
+-  .part-dock { top: 60px !important; bottom: 40px !important; }
++  .stage { inset: 50px min(29vw, 340px) 72px min(31vw, 450px) !important; }
++  .part-dock { top: 60px !important; bottom: 78px !important; }
+ }
+--- trial-28/main.js
++++ trial-29/main.js
+@@ -403,6 +403,49 @@
+ 
+ renderer.domElement.style.touchAction = 'pan-y';
+ 
++// M11: 3D Mesh Click Selection
++const raycaster = new THREE.Raycaster();
++const pointer = new THREE.Vector2();
++let pointerDownPos = null;
++let pointerDownTime = 0;
++
++renderer.domElement.addEventListener('pointerdown', (e) => {
++  pointerDownPos = { x: e.clientX, y: e.clientY };
++  pointerDownTime = performance.now();
++});
++
++renderer.domElement.addEventListener('pointerup', (e) => {
++  if (!pointerDownPos) return;
++  const dx = e.clientX - pointerDownPos.x;
++  const dy = e.clientY - pointerDownPos.y;
++  const dist = Math.sqrt(dx * dx + dy * dy);
++  const duration = performance.now() - pointerDownTime;
++  pointerDownPos = null;
++
++  if (dist > 5 || duration > 300) return;
++
++  const rect = renderer.domElement.getBoundingClientRect();
++  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
++  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
++
++  raycaster.setFromCamera(pointer, camera);
++  const visibleMeshes = meshData.filter(d => d.mesh.visible).map(d => d.mesh);
++  const intersects = raycaster.intersectObjects(visibleMeshes, false);
++
++  if (intersects.length > 0) {
++    const hitMesh = intersects[0].object;
++    const meshEntry = meshData.find(d => d.mesh === hitMesh);
++    if (meshEntry) {
++      const partId = meshEntry.partEntry.name;
++      if (partInfo[partId]) {
++        selectPart(partId);
++        window.__site.lastPointerPart = partId;
++        window.__site.pointerPickCount = (window.__site.pointerPickCount || 0) + 1;
++      }
++    }
++  }
++});
++
+ function requestRender() {
+   if (renderQueued) return;
+   renderQueued = true;
+--- trial-30/main.js
++++ trial-31/main.js
+@@ -408,21 +408,43 @@
+ const pointer = new THREE.Vector2();
+ let pointerDownPos = null;
+ let pointerDownTime = 0;
++let pointerMoved = false;
++let activePointerId = null;
+ 
+ renderer.domElement.addEventListener('pointerdown', (e) => {
+   pointerDownPos = { x: e.clientX, y: e.clientY };
+   pointerDownTime = performance.now();
++  pointerMoved = false;
++  activePointerId = e.pointerId;
+ });
+ 
++renderer.domElement.addEventListener('pointermove', (e) => {
++  if (e.pointerId !== activePointerId || !pointerDownPos) return;
++  const dx = e.clientX - pointerDownPos.x;
++  const dy = e.clientY - pointerDownPos.y;
++  if (Math.sqrt(dx * dx + dy * dy) > 5) {
++    pointerMoved = true;
++  }
++});
++
++renderer.domElement.addEventListener('pointercancel', (e) => {
++  if (e.pointerId === activePointerId) {
++    pointerDownPos = null;
++    activePointerId = null;
++    pointerMoved = false;
++  }
++});
++
+ renderer.domElement.addEventListener('pointerup', (e) => {
+-  if (!pointerDownPos) return;
++  if (e.pointerId !== activePointerId || !pointerDownPos) return;
+   const dx = e.clientX - pointerDownPos.x;
+   const dy = e.clientY - pointerDownPos.y;
+   const dist = Math.sqrt(dx * dx + dy * dy);
+   const duration = performance.now() - pointerDownTime;
+   pointerDownPos = null;
+-
+-  if (dist > 5 || duration > 300) return;
++  activePointerId = null;
++
++  if (pointerMoved || dist > 5 || duration > 300) return;
+ 
+   const rect = renderer.domElement.getBoundingClientRect();
+   pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;

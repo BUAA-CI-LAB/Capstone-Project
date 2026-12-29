@@ -1,0 +1,33 @@
+{
+  "round": 20,
+  "module": "M5",
+  "folder": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/",
+  "browser": "runs/2026-12-11-ploopy-m5-trial20/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-c667d37d",
+      "start": "2026-12-11T06:34:14.156304+00:00",
+      "agent": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 20
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+    "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/style.css": "5f9b0277ef9930a9da0106a8a007ab0f766baf8c4abff3198c5e795685090fac",
+    "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/product/main.js": "3e65bd687e45038bfd35472ac7da0c918baa51c723d353f710d814efd5b1653b",
+    "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/serving.jsonl": "66f10c4024f3470ac8c7d2508c7d6ef8386f10ad34b403a46ec1db99541c8c50",
+    "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/agent.jsonl": "13a4be3f4b2bafeba58fc8f407081eb05c88c95136c3daee6efc9983608e94a9",
+    "runs/2026-12-11-ploopy-m5-trial20/browser/report.json": "45360987c0608ed82f215fa77d63d06f69beee4531e8fe64c92cd61717092133"
+  },
+  "spark_files": {
+    "style.css": "5f9b0277ef9930a9da0106a8a007ab0f766baf8c4abff3198c5e795685090fac",
+    "index.html": "5541da4180bb4c18f49ec862aec31c19fcb74672edb9edb3723890ab97c5b12e",
+    "main.js": "3e65bd687e45038bfd35472ac7da0c918baa51c723d353f710d814efd5b1653b"
+  },
+  "spark_folder": "trial-20-m5-review",
+  "archive_only": true
+}

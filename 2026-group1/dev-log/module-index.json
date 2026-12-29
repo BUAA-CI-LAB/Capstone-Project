@@ -1,0 +1,460 @@
+{
+  "M1": [
+    {
+      "path": "runs/2026-12-11-ploopy-m1/traces/M1-run-01/agent.jsonl",
+      "id": [
+        null
+      ],
+      "tokens": 0,
+      "missing": 1,
+      "end": "error",
+      "duration": 0.038380214013159275,
+      "events": [
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+      "id": [
+        "chatcmpl-a3cbbd95",
+        "chatcmpl-38f5efdc",
+        "chatcmpl-e3a2613c",
+        "chatcmpl-2f3be2c3",
+        "chatcmpl-6f1ea195"
+      ],
+      "tokens": 4970,
+      "missing": 1,
+      "end": "error",
+      "duration": 548.5115320039913,
+      "events": [
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+      "id": [
+        "chatcmpl-fe485108",
+        "chatcmpl-68093556",
+        "chatcmpl-4e69293a",
+        "chatcmpl-f085cefb",
+        "chatcmpl-d6ee7a31"
+      ],
+      "tokens": 40704,
+      "missing": 1,
+      "end": "error",
+      "duration": 279.93373369204346,
+      "events": [
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "tool",
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/agent.jsonl",
+      "id": [
+        "chatcmpl-d01c63bf"
+      ],
+      "tokens": 1456,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 28.63061229302548,
+      "events": [
+        "component_dispatch",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/agent.jsonl",
+      "id": [
+        "chatcmpl-f3701a15"
+      ],
+      "tokens": 1453,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 27.279126869048923,
+      "events": [
+        "component_dispatch",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-main/agent.jsonl",
+      "id": [
+        "chatcmpl-5910206a"
+      ],
+      "tokens": 1857,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 202.8771361040417,
+      "events": [
+        "component_dispatch",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1-trial03/trial-03/traces/M1-css-short/agent.jsonl",
+      "id": [
+        "chatcmpl-24c06968"
+      ],
+      "tokens": 2019,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 239.94719968398567,
+      "events": [
+        "component_dispatch",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m1-trial02/trial-02/traces/M1-file-style/agent.jsonl",
+      "id": [
+        "chatcmpl-657db40a"
+      ],
+      "tokens": 1888,
+      "missing": 0,
+      "end": "error",
+      "duration": 221.04053033899982,
+      "events": [
+        "run_error"
+      ]
+    }
+  ],
+  "M2": [
+    {
+      "path": "runs/2026-12-11-ploopy-m2-trial04/trial-04-m2/traces/M2-run-01/agent.jsonl",
+      "id": [
+        "chatcmpl-c4f14624"
+      ],
+      "tokens": 3956,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 205.45273753395304,
+      "events": [
+        "component_dispatch",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m2-trial05/trial-05-m2-repair/traces/M2-run-02/agent.jsonl",
+      "id": [
+        "chatcmpl-04d43617"
+      ],
+      "tokens": 4953,
+      "missing": 0,
+      "end": "error",
+      "duration": 351.27275612205267,
+      "events": [
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m2-trial06/trial-06-m2-motion/traces/M2-run-03/agent.jsonl",
+      "id": [
+        "chatcmpl-35046ff5",
+        "chatcmpl-5952767f"
+      ],
+      "tokens": 4666,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 318.46558535599615,
+      "events": [
+        "edit_rejected",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl",
+      "id": [
+        "chatcmpl-d341482b",
+        "chatcmpl-c2c99e63"
+      ],
+      "tokens": 3870,
+      "missing": 1,
+      "end": "error",
+      "duration": 810.0022873750422,
+      "events": [
+        "edit_rejected",
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m2-trial09/trial-09-m2-integration/traces/M2-run-05/agent.jsonl",
+      "id": [
+        "chatcmpl-c500044b"
+      ],
+      "tokens": 3028,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 144.67214866005816,
+      "events": [
+        "tool"
+      ]
+    }
+  ],
+  "M8": [
+    {
+      "path": "runs/2026-12-11-ploopy-m8-trial25/trial-25-m8-cues/traces/M8-01/agent.jsonl",
+      "id": [
+        "chatcmpl-6ef644f0",
+        "chatcmpl-23a7494e"
+      ],
+      "tokens": 15810,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 443.1601615289692,
+      "events": [
+        "edit_rejected",
+        "tool",
+        "tool"
+      ]
+    }
+  ],
+  "M7": [
+    {
+      "path": "runs/2026-12-11-ploopy-m7-trial24/trial-24-m7-stages/traces/M7-01/agent.jsonl",
+      "id": [
+        "chatcmpl-3d96d809"
+      ],
+      "tokens": 7592,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 385.95544078201056,
+      "events": [
+        "tool",
+        "tool"
+      ]
+    }
+  ],
+  "M6": [
+    {
+      "path": "runs/2026-12-11-ploopy-m6-trial23/trial-23-m6-details/traces/M6-01/agent.jsonl",
+      "id": [
+        "chatcmpl-ce64d467"
+      ],
+      "tokens": 6864,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 282.05453519092407,
+      "events": [
+        "tool",
+        "tool"
+      ]
+    }
+  ],
+  "M9": [
+    {
+      "path": "runs/2026-12-11-ploopy-m9-trial26/trial-26-m9-isolate/traces/M9-01/agent.jsonl",
+      "id": [
+        "chatcmpl-99cc2069",
+        "chatcmpl-85d94ea8"
+      ],
+      "tokens": 11215,
+      "missing": 1,
+      "end": "error",
+      "duration": 550.0024387229932,
+      "events": [
+        "edit_rejected",
+        "run_error"
+      ]
+    }
+  ],
+  "M3": [
+    {
+      "path": "runs/2026-12-11-ploopy-m3-trial10/trial-10-m3-guide/traces/M3-run-01/agent.jsonl",
+      "id": [
+        "chatcmpl-9d8fe2cb"
+      ],
+      "tokens": 7602,
+      "missing": 0,
+      "end": "error",
+      "duration": 588.4286048199283,
+      "events": [
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/agent.jsonl",
+      "id": [
+        "chatcmpl-8eff8684"
+      ],
+      "tokens": 7076,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 413.59805922198575,
+      "events": [
+        "tool",
+        "tool",
+        "tool"
+      ]
+    }
+  ],
+  "M10": [
+    {
+      "path": "runs/2026-12-11-ploopy-m10-trial28/trial-28-m10-compact/traces/M10-01/agent.jsonl",
+      "id": [
+        "chatcmpl-8905fb26"
+      ],
+      "tokens": 3910,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 102.2961166119203,
+      "events": [
+        "tool"
+      ]
+    }
+  ],
+  "M11": [
+    {
+      "path": "runs/2026-12-11-ploopy-m11-trial29/trial-29-m11-picking/traces/M11-01/agent.jsonl",
+      "id": [
+        "chatcmpl-e43f4d37"
+      ],
+      "tokens": 9571,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 187.08093851001468,
+      "events": [
+        "tool",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m11-trial30/trial-30-m11-gesture/traces/M11-02/agent.jsonl",
+      "id": [
+        "chatcmpl-fe500c30",
+        "chatcmpl-337f0d72"
+      ],
+      "tokens": 12932,
+      "missing": 0,
+      "end": "error",
+      "duration": 275.93737663095817,
+      "events": [
+        "edit_rejected",
+        "edit_rejected",
+        "run_error"
+      ]
+    }
+  ],
+  "M4": [
+    {
+      "path": "runs/2026-12-11-ploopy-m4-trial15/trial-15-m4-repair/traces/M4-run-02/agent.jsonl",
+      "id": [
+        "chatcmpl-9cea1bb2"
+      ],
+      "tokens": 7909,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 195.83140178397298,
+      "events": [
+        "tool",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m4-trial18/trial-18-m4-layout/traces/M4-run-03/agent.jsonl",
+      "id": [
+        "chatcmpl-d0274084"
+      ],
+      "tokens": 6672,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 193.72458317806013,
+      "events": [
+        "tool",
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m4-trial14/trial-14-m4-performance/traces/M4-run-01/agent.jsonl",
+      "id": [
+        "chatcmpl-34145833"
+      ],
+      "tokens": 9596,
+      "missing": 0,
+      "end": "error",
+      "duration": 592.2527707950212,
+      "events": [
+        "run_error"
+      ]
+    }
+  ],
+  "M5": [
+    {
+      "path": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-camera-01/agent.jsonl",
+      "id": [
+        "chatcmpl-df9e45af"
+      ],
+      "tokens": 5906,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 443.5713586061029,
+      "events": [
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m5-trial19/trial-19-m5-review/traces/M5-layout-01/agent.jsonl",
+      "id": [
+        "chatcmpl-781f6454"
+      ],
+      "tokens": 5781,
+      "missing": 0,
+      "end": "error",
+      "duration": 459.2841812360566,
+      "events": [
+        "run_error"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m5-trial20/trial-20-m5-review/traces/M5-layout-02/agent.jsonl",
+      "id": [
+        "chatcmpl-c667d37d"
+      ],
+      "tokens": 3636,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 191.69395529304165,
+      "events": [
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m5-trial21/trial-21-m5-review/traces/M5-camera-02/agent.jsonl",
+      "id": [
+        "chatcmpl-4b66a06d"
+      ],
+      "tokens": 4109,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 45.1377929400187,
+      "events": [
+        "tool"
+      ]
+    },
+    {
+      "path": "runs/2026-12-11-ploopy-m5-trial22/trial-22-m5-review/traces/M5-mobile-01/agent.jsonl",
+      "id": [
+        "chatcmpl-470f6f33"
+      ],
+      "tokens": 3561,
+      "missing": 0,
+      "end": "component_written",
+      "duration": 63.35464143496938,
+      "events": [
+        "tool"
+      ]
+    }
+  ]
+}

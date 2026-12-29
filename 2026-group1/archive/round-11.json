@@ -1,0 +1,36 @@
+{
+  "round": 11,
+  "module": "M3",
+  "folder": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/",
+  "browser": "runs/2026-12-11-ploopy-m3-trial11/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-8eff8684",
+      "start": "2026-12-11T03:41:23.950536+00:00",
+      "agent": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 11
+    }
+  ],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/recovered-edits.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/index.html": "f38d9e074a2365cdbc4a36788566aa1c0f7dac05f6ed905875844805a148365c",
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/product/main.js": "03ef7d87fa6acd69e7ab5c6ab5e644417b7550a221e358ec862edcf0c7773047",
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/serving.jsonl": "d38f9ae291b65983657e4b386faa36725724e004abec69bf3d039b44c1a8460c",
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/recovered-edits.json": "6ac1d7749a83e7be0bfe98e9e281f6e761ba680f0f3cc3671e273275174407fa",
+    "runs/2026-12-11-ploopy-m3-trial11/trial-11-m3-repair/traces/M3-run-02/agent.jsonl": "8f862be1ad8d07a6c50621c764b4c99fa3016f50f4544fd708ce212444fbe751",
+    "runs/2026-12-11-ploopy-m3-trial11/browser/report.json": "16cb3aa9ddceec216147db27ebf31825ff52dab2525a1607a6a39c8e8aa92a5c"
+  },
+  "spark_files": {
+    "style.css": "b946f4b752ed0de7fe118083cd0fa232b434691394c201287a1c61cffe6b7ae2",
+    "index.html": "f38d9e074a2365cdbc4a36788566aa1c0f7dac05f6ed905875844805a148365c",
+    "main.js": "03ef7d87fa6acd69e7ab5c6ab5e644417b7550a221e358ec862edcf0c7773047"
+  },
+  "spark_folder": "trial-11-m3-repair",
+  "archive_only": true
+}

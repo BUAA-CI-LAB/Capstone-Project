@@ -1,0 +1,44 @@
+{
+  "round": 31,
+  "module": "M11",
+  "folder": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/",
+  "browser": "runs/2026-12-11-ploopy-m11-trial31/browser/report.json",
+  "passed": true,
+  "requests": [
+    {
+      "id": "chatcmpl-fe500c30",
+      "start": "2026-12-11T08:20:17.030775+00:00",
+      "agent": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 30
+    },
+    {
+      "id": "chatcmpl-337f0d72",
+      "start": "2026-12-11T08:22:32.158212+00:00",
+      "agent": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/serving.jsonl",
+      "step": 2,
+      "first_seen": 30
+    }
+  ],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/replay-provenance.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/product/main.js": "572ee894fe9ff27fef6cf8003b18be0c717482afde284cc24ee4669968c0342a",
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/agent.jsonl": "1735504f087c6275b7b85cd01b0aa65be832692668bd7b297b162aa7b6630e64",
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/traces/M11-02/serving.jsonl": "a24a7008567ea8bac857fbdd3f95f1adb8b67d790b024cff3e656d6802ef7cf5",
+    "runs/2026-12-11-ploopy-m11-trial31/browser/report.json": "7afb1d926ac8ff58e0ad908b11bf9cca23c88b751c28fa7286176bf6ac66f342",
+    "runs/2026-12-11-ploopy-m11-trial31/trial-31-m11-replay/replay-provenance.json": "16a45716c5be7b59ce7bf215b330ba88b0ebb34d6ede9f959fec4c1fba96bcfa"
+  },
+  "spark_files": {
+    "style.css": "b609032ca6e54448660ab69948ac90759967ac4b977075b08cf337de851435b0",
+    "index.html": "9571224c05070cc4b69548836430e5cf92d602d4555b49df6c661de5261d9435",
+    "main.js": "572ee894fe9ff27fef6cf8003b18be0c717482afde284cc24ee4669968c0342a"
+  },
+  "spark_folder": "trial-31-m11-replay",
+  "archive_only": true
+}

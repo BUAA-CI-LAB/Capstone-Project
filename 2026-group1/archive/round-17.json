@@ -1,0 +1,25 @@
+{
+  "round": 17,
+  "module": "M4",
+  "folder": "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/",
+  "browser": "runs/2026-12-11-ploopy-m4-trial17/browser/report.json",
+  "passed": true,
+  "requests": [],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/normalization.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+    "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+    "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/product/main.js": "da2e4256a7f1ce939a603b49784275811849f10d50fc8ca8cdc70e52b12b067d",
+    "runs/2026-12-11-ploopy-m4-trial17/browser/report.json": "8fb5dc1dd139fbd83e9fbe0680492d4cf5074a24fea7cb678cc5fce642b881c5",
+    "runs/2026-12-11-ploopy-m4-trial17/trial-17-m4-guide-input-scope/normalization.json": "1e102b0296872f71613e3376931ab3a3fb9f30fca6438dc49f0e6db37dca3f54"
+  },
+  "spark_files": {
+    "style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+    "index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+    "main.js": "da2e4256a7f1ce939a603b49784275811849f10d50fc8ca8cdc70e52b12b067d"
+  },
+  "spark_folder": "trial-17-m4-guide-input-scope",
+  "archive_only": true
+}

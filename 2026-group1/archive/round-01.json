@@ -1,0 +1,171 @@
+{
+  "round": 1,
+  "module": "M1",
+  "folder": "runs/2026-12-11-ploopy-m1/product/",
+  "browser": "runs/2026-12-11-ploopy-m1/browser-first-trial.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-d01c63bf",
+      "start": "2026-12-10T17:08:56.555885+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/serving.jsonl",
+      "step": 1,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-f3701a15",
+      "start": "2026-12-10T17:09:25.331083+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/serving.jsonl",
+      "step": 1,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-a3cbbd95",
+      "start": "2026-12-10T16:55:04.203526+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-38f5efdc",
+      "start": "2026-12-10T16:55:09.708282+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+      "step": 2,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-e3a2613c",
+      "start": "2026-12-10T16:55:24.972141+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+      "step": 3,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-2f3be2c3",
+      "start": "2026-12-10T16:55:43.282036+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+      "step": 4,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-6f1ea195",
+      "start": "2026-12-10T16:59:11.320049+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl",
+      "step": 5,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-fe485108",
+      "start": "2026-12-10T17:04:16.189193+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+      "step": 1,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-68093556",
+      "start": "2026-12-10T17:04:28.190353+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+      "step": 2,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-4e69293a",
+      "start": "2026-12-10T17:04:50.550445+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+      "step": 3,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-f085cefb",
+      "start": "2026-12-10T17:05:06.936269+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+      "step": 4,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-d6ee7a31",
+      "start": "2026-12-10T17:05:15.206220+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl",
+      "step": 5,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-a3cbbd95",
+      "start": "2026-12-10T16:55:04.203526+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+      "step": 1,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-38f5efdc",
+      "start": "2026-12-10T16:55:09.708282+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+      "step": 2,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-e3a2613c",
+      "start": "2026-12-10T16:55:24.972141+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+      "step": 3,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-2f3be2c3",
+      "start": "2026-12-10T16:55:43.282036+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+      "step": 4,
+      "first_seen": 1
+    },
+    {
+      "id": "chatcmpl-6f1ea195",
+      "start": "2026-12-10T16:59:11.320049+00:00",
+      "agent": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl",
+      "step": 5,
+      "first_seen": 1
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m1/product/index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "runs/2026-12-11-ploopy-m1/product/style.css": "ee9c9ebc0d9ef999eca78a38af1b2cf0a98654e3f283aea0382c8c6ddc55e93e",
+    "runs/2026-12-11-ploopy-m1/product/main.js": "29b6c900dd50c2937fba20e7d6487316eff842842dd323cdca8a24187a0e8043",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/agent.jsonl": "8dc7fee6c2f00880b28472c3348a09e7d722165015d005a50e1230d502218527",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-01/agent.jsonl": "e7539df2511477eebdd991ac0c3624cadbf313b1d837ddae644079354f2ed7ea",
+    "runs/2026-12-11-ploopy-m1/traces/M1-run-02/serving.jsonl": "535fa60071d6bad35d84cfd1356c99637fdef18e53bb571551de8d5258dec7b4",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/serving.jsonl": "535fa60071d6bad35d84cfd1356c99637fdef18e53bb571551de8d5258dec7b4",
+    "runs/2026-12-11-ploopy-m1/browser-first-trial.json": "0022c7fe2598665bc1f9c0719dd6560e5a6a07dfc9f08438e01781d044fc2d0f",
+    "runs/2026-12-11-ploopy-m1/traces/M1-run-02/agent.jsonl": "3bf9816abcd39d3dd53b626675ba394f0e34e4c340654b74b244528321045396",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/serving.jsonl": "2d645b50f7c1bd9ba30e9c5a0f0f6c8ff5c8965271c4c9a32b0d9305578c3ddc",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/serving.jsonl": "6bc1ab45965f73091f40c1c8113ad098803bbf0d7690a745cb60c7a80dd75dbe",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-03/agent.jsonl": "51f06ad09b044fbe4f26752032d9246973064fbf11a20eba17717991f88fe6a8",
+    "runs/2026-12-11-ploopy-m1/traces/M1-run-01/agent.jsonl": "e7539df2511477eebdd991ac0c3624cadbf313b1d837ddae644079354f2ed7ea",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-main/agent.jsonl": "951a6d0f59eb80131b8c1e55d4b0e3dc1c302d3e915113afac404f3af8608916",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-file-style/serving.jsonl": "c0dc3e441ea6f494d9e177ad52b96dd26c81692f3b9b04a9290825b3c38dc486",
+    "runs/2026-12-11-ploopy-m1/spark-trial-01/traces/M1-run-02/agent.jsonl": "3bf9816abcd39d3dd53b626675ba394f0e34e4c340654b74b244528321045396"
+  },
+  "spark_files": {
+    "style.css": "ee9c9ebc0d9ef999eca78a38af1b2cf0a98654e3f283aea0382c8c6ddc55e93e",
+    "index.html": "4eae97a983c25f77ed154f959c243f0d82a50ec96d4e5b0b1a1988056b8ae8d8",
+    "main.js": "29b6c900dd50c2937fba20e7d6487316eff842842dd323cdca8a24187a0e8043"
+  },
+  "spark_folder": "trial-01",
+  "archive_only": true
+}

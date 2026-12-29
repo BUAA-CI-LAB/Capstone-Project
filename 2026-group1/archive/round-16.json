@@ -1,0 +1,25 @@
+{
+  "round": 16,
+  "module": "M4",
+  "folder": "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/",
+  "browser": "runs/2026-12-11-ploopy-m4-trial16/browser/report.json",
+  "passed": false,
+  "requests": [],
+  "additional_records": [
+    "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/normalization.json"
+  ],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+    "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+    "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/product/main.js": "235e74360c9961c801c3aefd53fae2a13ee6adde1edbf14782a4098fd6053f04",
+    "runs/2026-12-11-ploopy-m4-trial16/browser/report.json": "560b30cc0d69fb4bac90f1b5b0edce91cbdd2e7e1490b473af92edc5a078faad",
+    "runs/2026-12-11-ploopy-m4-trial16/trial-16-m4-initialization/normalization.json": "8aa71505fe9aebb363baa6e79dce3e0c73c3ac18e3a6e0d55ae5bc1fd982e054"
+  },
+  "spark_files": {
+    "style.css": "c181e3e8dca2d5d37e7015ad5030dfce26e5c9858b032b4257c50d866c31727f",
+    "index.html": "fc8af7f4a89a986dfeb3c74f3673c6d5f1d9a890a2bfb8880341658dfca7fd72",
+    "main.js": "235e74360c9961c801c3aefd53fae2a13ee6adde1edbf14782a4098fd6053f04"
+  },
+  "spark_folder": "trial-16-m4-initialization",
+  "archive_only": true
+}

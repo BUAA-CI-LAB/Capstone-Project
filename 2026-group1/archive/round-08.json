@@ -1,0 +1,41 @@
+{
+  "round": 8,
+  "module": "M2",
+  "folder": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/",
+  "browser": "runs/2026-12-11-ploopy-m2-trial08/browser/report.json",
+  "passed": false,
+  "requests": [
+    {
+      "id": "chatcmpl-d341482b",
+      "start": "2026-12-11T02:53:10.606617+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/serving.jsonl",
+      "step": 1,
+      "first_seen": 8
+    },
+    {
+      "id": "chatcmpl-c2c99e63",
+      "start": "2026-12-11T03:00:56.287804+00:00",
+      "agent": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl",
+      "serving": "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/serving.jsonl",
+      "step": 2,
+      "first_seen": 8
+    }
+  ],
+  "additional_records": [],
+  "sha256": {
+    "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/product/main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74",
+    "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/agent.jsonl": "d7e5f8cd463523c7dd78d871e0982ba416c78c719e25100b1e5dbc869d9e0733",
+    "runs/2026-12-11-ploopy-m2-trial08/trial-08-m2-verified/traces/M2-run-04/serving.jsonl": "493b8b2de062ecaf304a89c14eb2a78d551044b67a6b05637752f5b700df529b",
+    "runs/2026-12-11-ploopy-m2-trial08/browser/report.json": "34fca2439a7c6dff0eb2db1fc47fd2a51f9880d64a522da8273e1c324fb41178"
+  },
+  "spark_files": {
+    "style.css": "fd20af5e88d0198d7353100257a94f45c87e299086f5f5702a3a7786c677b3f2",
+    "index.html": "80ce3d70cf4827ad5513331552b9ca9e097c587d6b352687d133a7556ad53d71",
+    "main.js": "38121b713ef5c714f7ec87600d37a3c0b1e8d2163d4755722002a3ea0a265c74"
+  },
+  "spark_folder": "trial-08-m2-verified",
+  "archive_only": true
+}
