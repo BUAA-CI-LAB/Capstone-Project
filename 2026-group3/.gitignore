@@ -16,6 +16,25 @@ vendor/odyssey-lite/
 *.zip
 *.tar
 *.tar.gz
-!traces/**/*.zip
 
-# Trace、日志、截图和官方评分不默认忽略；提交前检查凭据与受限测试数据。
+# 运行产物和评测数据仅在本地保留
+/traces/
+/runs/
+/serving/logs/
+/serving/checks/
+/data/
+/experiments/
+/appworld/
+/vendor/
+*.log
+*.sqlite*
+*.db
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.onnx
+*.bin
+*.mp4
+*.7z
+*.tgz

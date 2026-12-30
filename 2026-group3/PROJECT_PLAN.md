@@ -43,8 +43,11 @@ nvidia-smi
 
 ## 第6步：统一评测
 
-官方环境准备可提前与主任务并行进行。OdysseyBench办公环境按课程要求在组员电脑运行，
-通过SSH隧道调用Spark服务；AppWorld按其官方执行与评分接口接入。
+官方环境准备可提前与主任务并行进行。2026-12-18核对课程仓库后确认：OdysseyBench的5题
+使用课程odyssey-lite免Docker包，可直接在DGX Spark运行，不要求组员电脑的Office环境。
+使用prepare.py建立独立任务目录，由Harness处理任务与对话/工作文件，再由独立judge.py判定；
+不向Agent暴露判定配置或标准答案。AppWorld另按其执行与评分接口接入。
+来源：2026-capstone/final-project/odyssey-lite/README.md。
 固定题号：
 
 - OdysseyBench：3-1/neo/0、3-66/neo/8、2-23/neo/9、3-97/neo/3、2-24/neo/4。

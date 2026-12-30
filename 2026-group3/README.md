@@ -2,7 +2,22 @@
 
 小组：group3。
 
-## 当前阶段
+## 提交版快速导航
+
+- 在仓库根目录执行 `cd 2026-group3`。用浏览器直接打开 `product/index.html` 即可试用 StudyOS，无需部署模型。支持多窗口、虚拟文件系统、记事本、文件管理器、终端、计算器、待办、番茄钟、工作区恢复与文件迁移。
+- 独立验收请在 Python 3.12 环境中安装浏览器依赖，输出目录每次使用新路径。此检查覆盖文本文件、待办、专注、恢复与迁移。
+
+```bash
+python -m pip install -r requirements-browser.txt
+python -m playwright install chromium
+python -m harness.check_transfer --product product --output traces/check-transfer-01
+```
+
+- 开发与复现使用 DGX Spark 上的 vLLM 服务。服务配置见 serving/observed_deployment.json，命令行 Agent 见 harness/，开发任务见 tasks/。开发命令可能生成 Git 提交，请在独立工作副本中运行。
+- 统一评测见 docs/ODYSSEY_QUICKSTART.md、docs/ODYSSEY_PLANNER_RECOVERY.md、docs/APPWORLD_QUICKSTART.md 与 docs/APPWORLD_DOCUMENTED.md。固定题最终成绩分别为 5/5 和 4/5。评测需自行准备授权数据及相应环境。
+- 公开版本保留开发顺序，已移除学号和个人邮箱并迁入小组目录。开发记录中的原始提交号对应服务器归档，公开分支提交号会变化。模型权重、虚拟环境、原始 Trace 和评测数据不随代码上传。
+
+## 早期开发记录（以下按阶段保留）
 
 2026-12-14：完成项目目录、模块需求、接口约定和验收清单的初版准备。
 根据组员回传，Spark模型列表和一次普通聊天已通过；观察记录见serving/observed_deployment.json。
