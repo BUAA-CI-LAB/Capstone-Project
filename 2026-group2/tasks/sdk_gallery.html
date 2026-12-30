@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Architecture SDK · visual audit</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0; background:#152430; color:#f4f5f5; font:14px Arial,sans-serif; overflow:hidden}
+  header {height:8vh; padding:0 1.6vw; display:flex; align-items:center; justify-content:space-between}
+  h1 {margin:0; font-size:18px; font-weight:500; letter-spacing: .02em}
+  header span {color:#b2c6ce; font-size:12px; letter-spacing:.15em}
+  canvas {display:block; position:fixed; inset:0; z-index:-1}
+  main {height:92vh; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr);
+        padding:0 1.3vw 1.3vw; gap:1.1vw}
+  section {display:flex; flex-direction:column; min-height:0}
+  figure {flex:1; margin:0; min-height:0}
+  footer {font-size:14px; padding:9px 0 0; letter-spacing:.03em}
+  small {font-size:12px; margin-right:10px; color:#e7bf80; font-variant-numeric:tabular-nums}
+</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.min.js"}}
+</script>
+<header><h1>Architectural studies &nbsp; / &nbsp; 07</h1><span></span></header>
+<main></main>
+<script type="module">
+import * as T from 'three';
+
+// A read-only test fixture. Never load the site's viewer, lights or application code.
+const detail = new URLSearchParams(location.search).get('view') === 'detail';
+const part = new URLSearchParams(location.search).get('mode');
+const components = ['roof','tower','lattice','bridge','glass','membrane','prism'];
+if (part && !components.includes(part)) throw Error('Invalid study');
+if (part) {
+  document.querySelector('main').style.gridTemplate = '1fr / 1fr';
+  document.querySelector('h1').textContent = 'Architectural study   /   '+part;
+}
+const state = {view: detail ? 'detail' : 'gallery', errors: []};
+const check = (ok, reason) => { if (!ok) state.errors.push(reason); };
+const V = T.Vector3;
+const scene = new T.Scene();
+const objects = {};
+Object.assign(window, {__THREE:T, __scene:scene, __landmarks:objects,
+  __app:{getState:()=>state}, __sceneReady:false});
+document.querySelector('header span').textContent = detail ? '02   /   SECONDARY VIEWS' : '01   /   FORM & MATERIAL';
+
+function meshStats(name, root) {
+  let faces=0, meshes=0, bad=0;
+  root.traverse(mesh=>{
+    if (!mesh.isMesh) return;
+    const geo = mesh.geometry, p = geo?.attributes.position;
+    if (!p || !p.count || p.itemSize !== 3) {bad++; return;}
+    for (const a of Object.values(geo.attributes)) {
+      if (!a.array.every(Number.isFinite)) bad++;
+    }
+    if (geo.index && geo.index.array.some(i=>i>=p.count)) bad++;
+    if (mesh.isInstancedMesh && !mesh.instanceMatrix.array.every(Number.isFinite)) bad++;
+    if (!mesh.matrixWorld.elements.every(Number.isFinite)) bad++;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    if (!materials.every(m=>m?.isMaterial)) bad++;
+    if (mesh.visible && materials.some(m=>m?.visible && m.opacity>0)) {
+      faces+=(geo.index?.count ?? p.count)/3 * (mesh.isInstancedMesh ? mesh.count : 1);
+      meshes++;
+    }
+  });
+  check(meshes>0 && faces>=2 && Number.isInteger(faces), name+': no visible triangles');
+  check(!bad, name+': invalid vertices, transforms, indices or materials ('+bad+')');
+  return faces;
+}
+
+// Voronoi edges of a single inflated cushion layer can meet at a shared end,
+// but cannot slice through one another. Count only proper interior crossings.
+function verifySeams(m) {
+  const edges=m.userData?.seams;
+  if(!Array.isArray(edges)||edges.length>1000 ||
+      !edges.every(e=>Array.isArray(e) && e.length===4 && e.every(Number.isFinite))) {
+    check(false,'membrane: provide material.userData.seams as normalized [x1,y1,x2,y2] edge pairs for about 81 cushions.');
+    return;
+  }
+  const coords=[edges.flatMap(e=>[e[0],e[2]]),edges.flatMap(e=>[e[1],e[3]])];
+  const span=coords.map(a=>a.length?Math.max(...a)-Math.min(...a):0);
+  if(edges.length<110 || span.some(n=>n<.91||n>1.5)) {
+    check(false,'membrane: found '+edges.length+' seam edges spanning '+span.map(n=>n.toFixed(3)).join(' by ')+
+      '. Expect 110..1000 normalized edges over the full 1 by 1 panel. Inspect the clipping math, not the material. Start every polygon as the full canvas. The bisector goes through the MIDPOINT of the two sites. Clipping at the site itself collapses the cell.');
+    return;
+  }
+  let crosses=0;
+  for(let i=0;i<edges.length;i++) {
+    const [x,y,X,Y]=edges[i], dx=X-x, dy=Y-y;
+    for(let j=0;j<i;j++) {
+      const [u,v,U,V]=edges[j], du=U-u, dv=V-v;
+      const denom=dx*dv-dy*du;
+      if(Math.abs(denom)<1e-8) continue;
+      const a=((u-x)*dv-(v-y)*du)/denom;
+      const b=((u-x)*dy-(v-y)*dx)/denom;
+      if(a>.005 && a<.995 && b>.005 && b<.995) crosses++;
+    }
+  }
+  state.cushions={edges:edges.length,crosses};
+  check(crosses===0,'membrane: found '+crosses+' crossing seams. Adjacent Voronoi cells must share exactly one edge. '+
+    'For one full panel, clip against all other sites using their actual pixel coordinates with no offsets.');
+  check(m.bumpMap?.isTexture || m.normalMap?.isTexture,
+    'membrane: supply a raised-center pillow height texture as bumpMap or normalMap for changing directional highlights.');
+  check(m.displacementMap?.isTexture && m.displacementScale>=.065 && m.displacementScale<=.28,
+    'membrane: use a grayscale displacementMap and about .17 displacementScale to inflate the subdivided swatch.');
+}
+
+function verifyMaterial(name,m) {
+  check(m?.isMeshStandardMaterial, name+': expected MeshStandardMaterial');
+  check(m?.map?.colorSpace===T.SRGBColorSpace, name+': diffuse map must be sRGB');
+  check(m?.emissiveMap?.isTexture && m.emissiveIntensity>0 && m.emissive?.getHex()!==0,
+        name+': missing or disabled emissive texture');
+  if (name==='glass') {
+    check(m.map!==m.emissiveMap && m.map?.image!==m.emissiveMap?.image,
+          'glass: use a separate window light mask');
+    check(m.roughness>=.1 && m.roughness<=.5, 'glass: expected polished architectural glass');
+  }
+  if(name==='membrane') verifySeams(m);
+  for (const slot of ['map','emissiveMap']) {
+    const canvas=m[slot]?.image;
+    if (!canvas?.getContext) { check(false, name+': need generated canvas for '+slot); continue; }
+    const w=canvas.width,h=canvas.height;
+    check(w>=256 && h>=256 && (name!=='glass' || slot!=='map' || Math.max(w,h)>=1024),
+          name+': insufficient texture resolution '+w+'x'+h);
+    const bytes=canvas.getContext('2d').getImageData(0,0,w,h).data;
+    let lo=255,hi=0,total=0,blue=0,bright=0;
+    for(let i=0; i<bytes.length; i+=4*31) {
+      const r=bytes[i],g=bytes[i+1],b=bytes[i+2],v=Math.max(r,g,b);
+      lo=Math.min(v,lo); hi=Math.max(v,hi);
+      if(b>r+12 && g>r) blue++;
+      if(v>85) bright++;
+      total++;
+    }
+    check(hi-lo>=5, name+': '+slot+' looks constant');
+    if (name==='membrane' && slot==='map') check(blue/total>.45,'membrane: expected blue-aqua cells');
+    if (name==='glass' && slot==='emissiveMap') {
+      state.litPixelRatio=+(bright/total).toFixed(3);
+      check(bright/total<.25,'glass: too many bright windows, use a sparse light mask');
+      check(bright/total>.004,'glass: no visible office lights on the emissive mask');
+    }
+  }
+}
+
+const down=new V(0,-1,0), up=new V(0,1,0), alongX=new V(1,0,0);
+function shoot(o,x,y,z,dir=down) {
+  const ray = new T.Raycaster(new V(x,y,z),dir);
+  return ray.intersectObject(o,true).find(h=>{
+    const m=surface(h);
+    return h.object.visible && m?.visible && m.opacity>0;
+  });
+}
+function surface(hit) {
+  const m=hit?.object.material;
+  return Array.isArray(m) ? m[hit.face.materialIndex] : m;
+}
+function verifyRoof(o) {
+  const size=new T.Box3().setFromObject(o).getSize(new V());
+  check(Math.abs(size.z-21)<1.4,
+        'roof: depth must be 21, got '+size.z.toFixed(1)+
+        '. Check rotations first. A right sheet already in X=half width needs 0 and 180 degrees for its two copies, never 90 degrees. Match the fascia rotations.');
+  let hits=0, upward=0, tiled=0;
+  // Offset samples away from shared seams so edge ties do not skew the counts.
+  const nx=21,nz=14;
+  for (let i=0;i<nx;i++) for (let j=0;j<nz;j++) {
+    const hit=shoot(o,34*((i+.43)/nx-.5),20,20*((j+.57)/nz-.5));
+    if (!hit) continue;
+    hits++;
+    const n=hit.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(hit.object.matrixWorld));
+    if (n.y>0) upward++;
+    if (hit.uv && surface(hit).map?.isTexture) tiled++;
+  }
+  const ratio=n=>+(n/(nx*nz)).toFixed(3);
+  state.roof={coverage:ratio(hits),upward:ratio(upward),textured:ratio(tiled)};
+  check(ratio(hits)>=.99, 'roof: holes or reversed faces, coverage '+ratio(hits));
+  check(ratio(upward)>=.88, 'roof: upward normals on '+ratio(upward)+
+        ' of surface. A triangle ABC has normal AB cross AC in that order. AC cross AB gives the opposite sign.'+
+        ' Orient all tiles by positive Y, then recompute normals. A radial vector does not work on lifted eaves.');
+  check(ratio(tiled)>=.72, 'roof: tiles require UVs and a map, mapped coverage '+ratio(tiled));
+  const y=(x,z)=>shoot(o,x,20,z)?.point.y ?? -100;
+  const peak=y(.37,.23), near=y(.37,8.9), middle=y(.37,5.1);
+  check(peak>4.5 && peak<7.5 && near>=-.6 && near<2.7 && middle>near && middle<peak-.7,
+        'roof: expected a sloping profile rising from the eaves to a 6-unit ridge');
+  check(y(5,.24)>4.4 && y(14,.24)<4.6,
+        'roof: the horizontal ridge must end at X = ±7.875. Its total length is 15.75. Finials should sit at those ends.');
+  check(y(16,8.9)>near+.12,'roof: corners must lift above the central eave');
+  // Ridge ornaments should lie on the tiled skin. A detached straight beam
+  // above a concave roof passes the old footprint and normal tests.
+  let worst=0, location, hips=0;
+  for (const sx of [-1,1]) for (const sz of [-1,1]) {
+    for (let i=2;i<19;i++) {
+      const t=i/20;
+      const x=sx*(7.875+9.625*t), z=sz*10.5*t;
+      const ray = new T.Raycaster(new V(x,20,z),down);
+      const hits=ray.intersectObject(o,true);
+      const tile=hits.find(h=>surface(h).map?.isTexture);
+      if (!tile) continue;
+      const gap=hits[0].point.y-tile.point.y;
+      if (gap>worst){ worst=gap; location=[x,z].map(a=>a.toFixed(2)); }
+      if (i>=5 && i<=15 && tile.point.y>0.08) hips++;
+    }
+  }
+  state.roof.maxHipOffset=+worst.toFixed(2);
+  check(worst<.70,'roof: detached hip trim, height above tile '+worst.toFixed(2)+' at x,z '+location+
+    '. For each hip sweep a CatmullRomCurve3 through all eleven corners at the listed End Y heights. A straight chord floats in midair.');
+  check(hips>=32,'roof: diagonal slopes collapse to the eave instead of joining four pitched faces');
+  for (const s of [-1,1]){
+    const sideHeight=y(s*12.6,.4);
+    check(sideHeight>.56 && sideHeight<4.2,'roof: triangular end slope should rise from the short eave');
+  }
+  // The target sections are independent measurements from the construction
+  // brief. Sample just inside the hips to avoid running along the shared edge.
+  const sections=[
+    [17.50,10.50,0,.88],[15.575,8.40,.68,.99],[13.65,6.30,1.64,1.74],
+    [11.725,4.20,2.84,2.88],[9.80,2.10,4.30,4.31]
+  ];
+  const tileAt=(x,z)=>new T.Raycaster(new V(x,20,z),down).intersectObject(o,true)
+      .find(h=>surface(h).map?.isTexture)?.point.y;
+  let worstFit=0, sample='';
+  for(const [x,z,m,k] of sections) for(const a of [-1,1]) for(const b of [-1,1]){
+    for(const [xx,zz,ey] of [[.2,z-.10,m],[x-.10,.2,m],[x-.14,z-.11,k]]) {
+      const actual=tileAt(a*xx,b*zz);
+      const deviation=actual==null ? 100 : Math.abs(actual-ey);
+      if(deviation>worstFit){
+        worstFit=deviation;
+        sample=' at x,z '+[a*xx,b*zz].map(n=>n.toFixed(2))+
+          ', expected y near '+ey+', got '+(actual?.toFixed(2)??'no tiles');
+      }
+    }
+  }
+  state.roof.sectionError=+worstFit.toFixed(2);
+  check(worstFit<.58,'roof: check the four shrinking horizontal cross sections'+sample+
+        '. Corner heights are final, including the lift. All points on the ridge are at y=6.');
+
+  // At the corner both the tiles and their edge trim must rise. Rays cast
+  // inward horizontally under the two long eaves should meet the fascia.
+  let attached=0;
+  for(const side of [1,-1]) for(let j=0;j<29;j++) {
+    const x=33.8*(j/28-.5), sy=tileAt(x,10.37*side);
+    if(sy==null) continue;
+    const hit=shoot(o,x,sy-.13,side*13,new V(0,0,-side));
+    if(hit && Math.abs(hit.point.z-10.5*side)<.55) attached++;
+  }
+  state.roof.fasciaContacts=attached;
+  check(attached>=49,'roof: visible cracks or missing fascia. Copy the entire curved eave row for the trim including its Y heights, extend down at least .18. Connected samples '+attached+'/58.');
+}
+
+function verifyScaling(sdk,name){
+  const inputs={roof:[13.2,9.6,2.5],bridge:[3.7,10,1.25],
+    tower:[14.2,14.2,96,54/78,69/78,0,0,2],lattice:[19.5,22,10.5]};
+  const args=inputs[name];
+  if(!args) return;
+  const o=sdk[name](...args);
+  o.updateMatrixWorld(true);
+  const box=new T.Box3().setFromObject(o);
+  const size=box.getSize(new V());
+  check([size.x,size.y,size.z,box.min.y].every(Number.isFinite),
+        name+': invalid geometry on second size '+args.join(','));
+  const [x,z,h]=args;
+  const factor=name==='lattice'?2:1;
+  check(Math.abs(size.x/(x*factor)-1)<.18 && Math.abs(size.z/(z*factor)-1)<.18,
+        name+': parameters must resize all parts. With '+args.join(',')+' got '+size.toArray().map(v=>v.toFixed(2)));
+  check(Math.abs(box.min.y)<.8 && size.y>=h*.85 && size.y<=h*(name==='bridge'?2.8:1.7),
+        name+': vertical dimensions inconsistent for '+args.join(','));
+  if (name==='lattice') verifySaddle(o,x,z,h);
+  if (name==='roof') {
+    // The lower, much flatter roof of a double-eaved hall is the most
+    // important non-uniform use. Scaling solely by rise shrinks its plan.
+    const apron=sdk.roof(44,26,2.8);
+    apron.updateMatrixWorld(true);
+    const box=new T.Box3().setFromObject(apron);
+    const span=box.getSize(new V());
+    let hits=0;
+    for(const sx of [-1,1]) for(const sz of [-1,1]){
+      for(const [x,z] of [[21.3,12.3],[21.3,1],[.3,12.5]]) {
+        const hit=shoot(apron,x*sx,12,z*sz);
+        if(hit && hit.point.y<1.2) hits++;
+      }
+    }
+    check(hits===12 && Math.abs(span.x-44)<1.5 && Math.abs(span.z-26)<1 &&
+          Math.abs(box.max.y-3)<.75,
+          'roof: low apron 44 x 26 rise 2.8 must cover its entire plan, got '+hits+
+          '/12 edge samples and span '+span.toArray().map(n=>n.toFixed(1))+
+          '. Build all parts at the reference size once, then use independent X, Y and Z scales on the parent.');
+  }
+  if (name==='tower') {
+    for(const [y,expected] of [[1,14.2],[53,9.84],[95,12.56]]) {
+      const hit=shoot(o,80,y,0,new V(-1,0,0));
+      check(hit && Math.abs(2*hit.point.x-expected)<.85,
+            'tower: vessel section width at y='+y+' must be close to '+expected);
+    }
+  }
+}
+
+// Measure the steel itself on four sides. An axis-aligned bounding box
+// cannot distinguish a saddle roof from a level drum or a crown reversed by 90°.
+function checkConnections(root) {
+  // Measure the axes of the actual steel boxes after instance transforms.
+  // A correctly shaped bound alone also fits a cloud of floating bars.
+  const beams=[], matrix=new T.Matrix4(), local=new T.Matrix4();
+  root.traverse(m=>{
+    if(!m.isInstancedMesh || !m.visible || !m.geometry.isBoxGeometry && m.geometry.type!=='BoxGeometry') return;
+    m.geometry.computeBoundingBox();
+    const half=m.geometry.boundingBox.getSize(new V()).multiplyScalar(.5);
+    const center=m.geometry.boundingBox.getCenter(new V());
+    for(let i=0;i<m.count;i++) {
+      m.getMatrixAt(i,local);
+      matrix.multiplyMatrices(m.matrixWorld,local);
+      const dims=half.toArray().map((scale,j)=>new V().setFromMatrixColumn(matrix,j).multiplyScalar(scale));
+      dims.sort((a,b)=>b.lengthSq()-a.lengthSq());
+      const c=center.clone().applyMatrix4(matrix);
+      const a=c.clone().sub(dims[0]), b=c.clone().add(dims[0]);
+      beams.push({a,b,line:new T.Line3(a,b),r:dims[1].length(),length:2*dims[0].length()});
+    }
+  });
+  if(beams.length<24) return;
+  const unit=beams.filter(b=>Math.abs(b.length-1)<1e-4).length;
+  const key=p=>p.toArray().map(v=>v.toFixed(3)).join(',');
+  const unique=new Set(beams.map(b=>[key(b.a),key(b.b)].sort().join('|')));
+  const duplicate=beams.length-unique.size;
+  const sectors=Array(8).fill(0);
+  for(const {a,b} of beams) {
+    if(Math.min(a.y,b.y)>.45 || Math.max(a.y,b.y)<1.2) continue;
+    const foot=a.y<b.y?a:b;
+    const azimuth=Math.atan2(foot.z/22,foot.x/18);
+    sectors[Math.floor(azimuth*4/Math.PI+8)%8]++;
+  }
+  const pos=new V();
+  let n=0,free=0,isolated=0;
+  const step=Math.max(1,Math.ceil(beams.length/640));
+  for(let i=0;i<beams.length;i+=step) {
+    const beam=beams[i];
+    let ends=0;
+    for(const point of [beam.a,beam.b]) {
+      if (point.y<.4) continue;
+      const connected=beams.some(other=>{
+        if (beam===other) return false;
+        const eps=beam.r+other.r+.13;
+        if (point.x<Math.min(other.a.x,other.b.x)-eps || point.x>Math.max(other.a.x,other.b.x)+eps) return false;
+        other.line.closestPointToPoint(point,true,pos);
+        return pos.distanceToSquared(point)<eps*eps;
+      });
+      if (!connected) ends++;
+    }
+    free+=ends;
+    if(ends===2) isolated++;
+    n++;
+  }
+  state.steel={count:beams.length,unit,duplicate,sectors,sampled:n,freeEnds:free,isolated};
+  check(duplicate<=beams.length*.015,'lattice: '+duplicate+' duplicate segments. A queue must store separate points. '+
+    'Remove redundant diagonal blocks that save reused mutable endpoints.');
+  check(sectors.every(n=>n>=12) && sectors.reduce((s,n)=>s+n,0)>=135,
+    'lattice: sparse wall, number of feet per sector '+sectors+'. Distribute each family across the entire perimeter. '+
+    'Use 24 strong bands plus count medium plus count fine from ground to opening.');
+  check(unit<beams.length*.22,'lattice: '+unit+'/'+beams.length+' steel members are exactly one unit long. '+
+    'Vector3.normalize() changes its source vector. Save each segment length BEFORE normalization, or normalize a clone.');
+  check(isolated<=n*.02 && free<=n*.19,'lattice: '+isolated+' detached bars and '+free+
+    ' loose ends in '+n+' sampled steel members. Join consecutive stations of each continuous curve with the same endpoints.');
+}
+
+function verifySaddle(root,rx,rz,h) {
+  const high=[-Infinity,-Infinity,-Infinity,-Infinity];
+  const inner=[Infinity,Infinity,Infinity,Infinity];
+  const p=new V(), m=new T.Matrix4(), local=new T.Matrix4();
+  root.traverse(mesh=>{
+    if (!mesh.isMesh || !mesh.visible) return;
+    const vertices=mesh.geometry.attributes.position;
+    for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++) {
+      m.copy(mesh.matrixWorld);
+      if(mesh.isInstancedMesh) { mesh.getMatrixAt(i,local); m.multiply(local); }
+      for(let j=0;j<vertices.count;j++) {
+        p.fromBufferAttribute(vertices,j).applyMatrix4(m);
+        const x=p.x/rx, z=p.z/rz, y=p.y/h;
+        const quadrant=Math.abs(x)>Math.abs(z) ? (x>0?0:2) : (z>0?1:3);
+        if (Math.min(Math.abs(x),Math.abs(z))<.2)
+          high[quadrant]=Math.max(high[quadrant],y);
+        if (y>.45) inner[quadrant]=Math.min(inner[quadrant],Math.hypot(x,z));
+      }
+    }
+  });
+  const ratios=a=>a.map(x=>+x.toFixed(2));
+  state['saddle'+h]={peak:ratios(high),opening:ratios(inner)};
+  check(high.every((y,i)=>i%2 ? y>.51 && y<.83 : y>.86 && y<1.18),
+        'lattice: at h='+h+', crown height ratios on +X,+Z,-X,-Z should be 1,.65,1,.65. Found '+ratios(high));
+  check(inner.every(r=>r>.38 && r<.66) && !shoot(root,0,h*2,0),
+        'lattice: steel roof should reach radius .53 on all sides, open at center. Inner radii '+ratios(inner));
+}
+
+function verifyTower(o) {
+  // Actual side intersections, not the AABB of a leaning tower.
+  function slice(t) {
+    const hits=[1,-1].map(s=>shoot(o,s*80,t*48,-3*t,new V(-s,0,0)));
+    if (hits.some(h=>!h)) {check(false, 'tower: gap in facade at fraction '+t); return NaN;}
+    const [l,r]=hits.map(h=>h.point.x);
+    check(Math.abs((l+r)/2-6*t)<1, 'tower: incorrect horizontal offset at fraction '+t);
+    return l-r;
+  }
+  const widths=[.025,.55,.975].map(slice);
+  check(Math.abs(widths[0]-16)<1.3 && Math.abs(widths[1]-10.4)<1.4 && Math.abs(widths[2]-14.4)<1.5,
+        'tower: expected base/waist/crown widths 16/10.4/14.4, got '+widths.map(w=>w.toFixed(1)));
+  const quarter=[.275,.775].map(slice);
+  check(Math.abs(quarter[0]-11.8)<.7 && Math.abs(quarter[1]-11.4)<.55,
+        'tower: expected rounded concave profile, sample widths at .275 and .775 are '+
+        quarter.map(v=>v.toFixed(2))+'. Target 11.8 and 11.4. Square the distance fraction from the waist to the base or crown before interpolating.');
+  const box=new T.Box3().setFromObject(o);
+  check(box.min.y>-.3 && box.max.y<48.3,'tower: all corner trim must span Y=0..48 like the main loft. '+
+    'Current min/max Y are '+[box.min.y,box.max.y].map(v=>v.toFixed(2))+'. No extra vertical offset.');
+  const top=shoot(o,6,60,-3), bottom=shoot(o,0,-8,0,up);
+  check(top && bottom && !surface(top).map && !surface(bottom).map,
+        'tower: seal both ends with untextured caps');
+  const facade=shoot(o,3,24,55,new V(0,0,-1));
+  check(facade?.uv && surface(facade)?.map?.isTexture, 'tower: facade needs a mapped glass surface');
+  for (const t of [.185,.675,.94]) {
+    const hit=shoot(o,6*t+1,48*t,55,new V(0,0,-1));
+    const map=surface(hit)?.map;
+    if(map?.matrixAutoUpdate) map.updateMatrix();
+    const uv=map && hit?.uv?.clone().applyMatrix3(map.matrix);
+    check(uv && uv.x>=0 && uv.x<=1 && Math.abs(uv.y-t)<.02,
+          'tower: glass map includes the whole window grid. Keep original side UVs 0..1. At height fraction '+
+          t+' got UV '+(uv?.toArray().map(v=>v.toFixed(2))??'missing')+'. Do not scale UVs or repeats by window counts.');
+  }
+}
+
+function glazedHit(root,x,y,z,dir) {
+  // A surface decal or a narrow brace can lie just in front of a window.
+  // Three raycasting sees the invisible texels of transparent decals too.
+  const hits=new T.Raycaster(new V(x,y,z),dir).intersectObject(root,true);
+  return hits.find(h=>h.distance-hits[0].distance<.4 && h.object.visible &&
+    surface(h)?.visible && surface(h).map && surface(h).emissiveMap);
+}
+
+function checkGlazing(root,x,y,z,dir) {
+  const hit=glazedHit(root,x,y,z,dir);
+  const mat=surface(hit);
+  if(!hit?.uv || !mat?.map?.isTexture || !mat.emissiveMap) return false;
+  for(const texture of [mat.map,mat.emissiveMap]) {
+    if (texture.matrixAutoUpdate) texture.updateMatrix();
+    const {x,y}=hit.uv.clone().applyMatrix3(texture.matrix);
+    if((texture.wrapS===T.ClampToEdgeWrapping && (x<-.001 || x>1.001)) ||
+       (texture.wrapT===T.ClampToEdgeWrapping && (y<-.001 || y>1.001))) {
+      check(false,'prism: UV outside the glass map with clamped edges will smear windows. Use RepeatWrapping on both glass maps for any repeating axis.');
+    }
+  }
+  return true;
+}
+
+function verifyPrism(sdk,o) {
+  // The two legs use equal pitches and seeds. Test the cache on a second,
+  // differently placed volume, as a single detached study cannot reveal it.
+  const wall=glazedHit(o,0,9,25,new V(0,0,-1));
+  try {
+    const sibling=sdk.prism([5,16,-14,-4,0],[2,13,-11,-1,32],5,2);
+    const second=glazedHit(sibling,10,9,25,new V(0,0,-1));
+    check(wall && second && surface(second)===surface(wall),
+          'prism: use the same glazed material for the same seed and pitch on both legs.');
+  } catch(err) {check(false,'prism: second leg cache hit failed. '+err.message);}
+  const glassMap=wall && surface(wall).map?.image;
+  if(glassMap?.getContext){
+    // Compare each diagonal to parallel samples eight pixels to either side.
+    // Vertical and horizontal window mullions average out over the full width.
+    const {width:w,height:h}=glassMap,rgba=glassMap.getContext('2d').getImageData(0,0,w,h).data;
+    const peaks=[];
+    for(const sign of [-1,1]){
+      let peak=0;
+      for(let top=10;top<h-w-10;top+=2){
+        let sum=0,n=0;
+        for(let x=10;x<w-10;x+=7){
+          const y=top+(sign>0?x:w-1-x),i=(w*y+x)*4+1;
+          sum+=(rgba[i-32]+rgba[i+32])/2-rgba[i]; n++;
+        }
+        peak=Math.max(peak,sum/n);
+      }
+      peaks.push(+peak.toFixed(2));
+    }
+    state.diagrid=peaks;
+    check(peaks.every(v=>v>12),'prism: weak or missing diagonal family. Contrast scores '+peaks+
+      '. Draw each line across the full canvas from X=0 to X=width. The canvas clips automatically. Never discard descending segments.');
+  }
+  const corners=[[-1.97,-6.97],[11.97,-6.97],[11.97,2.97],[-1.97,2.97]];
+  const heights=corners.map(([x,z])=>shoot(o,x,55,z)?.point.y??NaN);
+  state.prismTop=heights.map(y=>Number.isFinite(y)?+y.toFixed(2):'gap');
+  check(heights.every((v,i)=>Math.abs(v-[35,32,32,35][i])<.09),
+        'prism: measured NW, NE, SE, SW top heights '+state.prismTop.join(', ')+
+        '. Expected 35, 32, 32, 35. Use original X and Z signs to select the height from the array. The final coordinate is equal to the chosen bound, never less than the minimum.');
+  // A single collapsed U coordinate can pass a simple "has texture" test
+  // while stretching one column of pixels across the entire facade.
+  const fromSouth=new V(0,0,-1),fromEast=new V(-1,0,0);
+  const pairs=[
+    [glazedHit(o,-4,8,25,fromSouth),glazedHit(o,3,8,25,fromSouth),'south'],
+    [glazedHit(o,40,8,-3.4,fromEast),glazedHit(o,40,8,2.8,fromEast),'east']
+  ];
+  for(const [a,b,side] of pairs) {
+    check(a?.uv && b?.uv && Math.abs(a.uv.x-b.uv.x)>.17 && Math.abs(a.uv.y-b.uv.y)<.012,
+          'prism: '+side+' face needs varying horizontal U and level V. Read the original BoxGeometry UVs before moving corners. The horizontal axis of an X-normal face is Z and vice versa.');
+  }
+  if(pairs.every(([a,b])=>a?.uv && b?.uv)){
+    const [s,e]=pairs.map(([a,b])=>Math.abs(a.uv.x-b.uv.x));
+    check(Math.abs((s/7)/(e/6.2)-1)<.15,
+        'prism: unequal horizontal texture scale along X and Z. Use original normal.x to tell the sides apart. Vertex X magnitude is always 0.5.');
+  }
+  for(const x of [-6.5,0,6.5]){
+    const top=shoot(o,x+5,55,-2),bottom=shoot(o,x,-1,0,up);
+    check(top && bottom && Math.abs(bottom.point.y)<.1,
+          'prism: gap or fold at x='+x+'. Read the original position attribute for all 24 box vertices. Hardcoded corner tables give the wrong triangle order.');
+    if(top) check(Math.abs(top.point.y-(35-3*(x+7)/14))<.12,
+        'prism: roof height at x='+(x+5)+' is '+top.point.y.toFixed(2)+' but must be '+(35-3*(x+7)/14).toFixed(2));
+  }
+  const under=shoot(o,0,-10,0,up);
+  check(under && Math.abs(under.point.y)<.1 && !surface(under).map,
+        'prism: seal underside at ground with metal');
+  for (const x of [0,5,10]) {
+    const top=shoot(o,x,50,-2);
+    const expected=35-3*(x+2)/14;
+    check(top && Math.abs(top.point.y-expected)<.12 && !surface(top).map,
+          'prism: roof at x='+x+' should be plain metal at y='+expected.toFixed(2));
+  }
+  let glazed=0;
+  for (const y of [2.1,8.2,15.7,25.4,31.3]) {
+    const left=shoot(o,-40,y,-.9,alongX),right=shoot(o,40,y,-.9,new V(-1,0,0));
+    check(left && right && Math.abs(left.point.x+7-5*y/35)<.32 && Math.abs(right.point.x-7-5*y/32)<.32,
+          'prism: vertical sections do not follow the specified shear at y='+y);
+    if(checkGlazing(o,-40,y,-.9,alongX)) glazed++;
+    if(checkGlazing(o,40,y,-.9,new V(-1,0,0))) glazed++;
+  }
+  check(glazed>=6,'prism: missing glazed facade UVs behind the diagrid');
+  const overhang=sdk.prism([-8,15,-7,6,24],[-7,14,-8,5,[38,34,34,38]],3,11);
+  overhang.updateMatrixWorld(true);
+  const bottom=shoot(overhang,1,0,0,up),lid=shoot(overhang,1,60,0);
+  check(bottom && Math.abs(bottom.point.y-24)<.1 && lid && Math.abs(lid.point.y-36.48)<.12,
+        'prism: elevated specimen needs a soffit at y=24 and an inclined roof, no recentering');
+  let front=0;
+  for(const x of [-6.2,-4.4,1.1,6.4,9.7,12.3,13.7]) {
+    if(checkGlazing(overhang,x,29,25,new V(0,0,-1))) front++;
+  }
+  check(front>=4,'prism: missing mapped glass on the wide face of the raised overhang');
+}
+
+function audit(sdk) {
+  const names=part ? [part] : components;
+  check(Object.keys(sdk).sort().join() === [...names].sort().join(),
+        'public exports must be '+names.join(', '));
+  const make={
+    roof:()=>sdk.roof(35,21,6), tower:()=>sdk.tower(16,13,48,.65,.9,6,-3,7),
+    lattice:()=>sdk.lattice(18,22,16.5), bridge:()=>sdk.bridge(5,15,2.3),
+    glass:()=>sdk.glass(32,72,7), membrane:()=>sdk.membrane(),
+    prism:()=>sdk.prism([-7,7,-5,5,0],[-2,12,-7,3,[35,32,32,35]],5,2)
+  };
+  for (const name of names) {
+    try {
+      const item=make[name]();
+      const sample=name==='glass'||name==='membrane';
+      if (sample) verifyMaterial(name,item);
+      let o=item;
+      if (sample) {
+        // Preserve texel proportions. The second angle shows a full-size crop
+        // of the middle floors, where the light mask is easier to judge.
+        const glass=name==='glass', zoom=glass && detail;
+        const height=zoom?10:glass?32:24;
+        // Both the gallery and the venue use a subdivided membrane panel so
+        // the material's own displacement map can raise the pillows.
+        const segments=glass?1:144;
+        const plane=new T.PlaneGeometry(glass?16:24,height,segments,segments).translate(0,height/2,0);
+        if(zoom) {
+          const uv=plane.attributes.uv;
+          for(let i=0;i<uv.count;i++) uv.setY(i,.5+(uv.getY(i)-.5)*10/32);
+        }
+        o=new T.Mesh(plane,item);
+      }
+      if (!o?.isObject3D) throw Error('expected Object3D');
+      objects[name]=o;
+      scene.add(o);
+      o.updateMatrixWorld(true);
+      const tris=meshStats(name,o);
+      verifyScaling(sdk,name);
+      if (name==='roof') verifyRoof(o);
+      if (name==='tower') verifyTower(o);
+      if (name==='prism') verifyPrism(sdk,o);
+      if (name==='lattice') {
+        check(tris>=300 && tris<100000,'lattice: check steel band density and budget, got '+tris+' triangles');
+        verifySaddle(o,18,22,16.5);
+        checkConnections(o);
+      }
+      if (name==='bridge') {
+        const crown=shoot(o,.15,15,0), soffit=shoot(o,.15,-10,0,up);
+        check(crown && Math.abs(crown.point.y-2.3)<.15 &&
+              soffit && Math.abs(soffit.point.y-1.71)<.25 && !shoot(o,-20,.6,0,alongX),
+              'bridge: expected central deck top Y=2.30 and underside Y=1.71, open beneath. Actual top and underside '+
+              [crown,soffit].map(h=>h?.point.y.toFixed(2) ?? 'missing'));
+        let rails=0;
+        for(const side of [-1,1]) for(const z of [-5.25,-1.5,0,1.5,5.25]) {
+          const deck=shoot(o,.15,15,z), rail=shoot(o,side*2.30,15,z);
+          const height=rail && deck ? rail.point.y-deck.point.y : 0;
+          if(height>.65 && height<1.65) rails++;
+        }
+        check(rails>=8,'bridge: only '+rails+'/10 exposed handrail samples. Rails at X=±2.30 must rise .86 above the walking surface.');
+        let posts=0;
+        for (const x of [-2.3,2.3]) for(let z=-6.75;z<7;z+=1.5) {
+          const post=shoot(o,x,15,z), deck=shoot(o,.15,15,z);
+          if(post && deck && post.point.y-deck.point.y>=.985) posts++;
+        }
+        check(posts===20,'bridge: found '+posts+'/20 posts. Ten stations per side, from -6.75 to 6.75 every 1.50. Allocate all twenty posts and caps.');
+        let uneven=0,prev;
+        for(let i=-29;i<=29;i++) {
+          const z=i*.25, edge=shoot(o,1.38,10,z), center=shoot(o,.12,10,z);
+          if(!edge || !center || Math.abs(edge.point.y-center.point.y)>.15) uneven++;
+          if(center && prev && Math.abs(center.point.y-prev.point.y)>.35) uneven++;
+          prev=center;
+        }
+        check(!uneven,'bridge: '+uneven+' samples show a step or gap. A flat central strip will hover above the arch. '+
+              'Use surface shading for the path or follow the same curve all the way to ground at both ends.');
+        const bounds=new T.Box3().setFromObject(o);
+        const ends=[-1,1].map(s=>shoot(o,.12,10,s*7.45)?.point.y);
+        check(ends.every(h=>Number.isFinite(h) && Math.abs(h)<.2) &&
+              Math.max(Math.abs(bounds.min.z),Math.abs(bounds.max.z))<=7.9,
+              'bridge: landings at z=±7.45 must be close to ground, measured y='+
+              ends.map(h=>h?.toFixed(2) ?? 'missing')+'. Put footings below the deck and inside the total length of 15.');
+      }
+    } catch(e) {
+      const frames=String(e.stack || '').split('\n').filter(line=>line.includes('/vendor/arch/'))
+        .slice(0,3).map(line=>line.trim().replace(/https?:\/\/[^/]+\//g,'product/'));
+      state.errors.push([name+': '+e.message,...frames].join('\n'));
+    }
+  }
+}
+
+function renderGallery() {
+  const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+  r.setSize(innerWidth,innerHeight);
+  document.body.append(r.domElement);
+  r.toneMapping=T.ACESFilmicToneMapping;
+  r.toneMappingExposure=1.05;
+  r.setClearColor(0x152430,0);
+  r.clear();
+  r.setScissorTest(true);
+  scene.background=new T.Color(0xdce4e9);
+  const key=new T.DirectionalLight(0xfff1d4,2.2);
+  key.position.set(8,14,9);
+  const rim=new T.DirectionalLight(0xe4f3ff,1.35);
+  rim.position.set(-7,10,-8);
+  const fill=new T.HemisphereLight(0xe3f0ff,0xcbc1ad,1.7);
+  scene.add(key,rim,fill);
+  const angles={
+    roof:[[.45,.55,1],[-.27,.22,1]],
+    tower:[[.65,.32,1],[-.75,.86,1]],
+    lattice:[[.85,.6,1],[-.25,1.8,1]],
+    bridge:[[1,.44,.58],[1,.1,-.17]],
+    glass:[[0,0,1],[.6,.25,1]], membrane:[[0,0,1],[-.55,.3,1]],
+    prism:[[.4,.24,1],[-.8,.95,1]]};
+  const titles=['Glazed hip roof','Tapered tower','Stadium lattice','Marble bridge','Curtain wall','ETFE membrane','Diagrid prism'];
+  for (const [index,name] of Object.keys(angles).entries()) {
+    if (part && name!==part) continue;
+    const tile=document.createElement('section');
+    if (!part && name==='roof') tile.style.gridColumn='span 2';
+    tile.innerHTML='<figure></figure><footer><small>0'+(index+1)+'</small>'+titles[index]+'</footer>';
+    document.querySelector('main').append(tile);
+    const o=objects[name];
+    if (!o) continue;
+    const dusk=detail && (name==='glass'||name==='membrane');
+    key.intensity=dusk ? .38 : 2.2;
+    rim.intensity=dusk ? .52 : 1.35;
+    fill.intensity=dusk ? .64 : 1.7;
+    scene.background.setHex(dusk?0x36475c:0xdce4e9);
+    for (const obj of Object.values(objects)) obj.visible=(obj===o);
+    const {left,bottom,width,height}=tile.firstChild.getBoundingClientRect();
+    const rect=[left,innerHeight-bottom,width,height].map(Math.round);
+    r.setScissor(...rect);
+    r.setViewport(...rect);
+    const camera = new T.OrthographicCamera(-1,1,1,-1,.01,600);
+    const center=new T.Box3().setFromObject(o).getCenter(new V());
+    camera.position.copy(center).addScaledVector(new V(...angles[name][+detail]).normalize(),150);
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    // Fit the projected vertices. A world-aligned box overestimates a diagonal arch or saddle.
+    const projected=new T.Box3();
+    const v=new V(), m=new T.Matrix4(), local=new T.Matrix4();
+    o.traverse(mesh=>{
+      if(!mesh.isMesh) return;
+      const p=mesh.geometry.attributes.position;
+      for(let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++){
+        m.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld);
+        if (mesh.isInstancedMesh) {mesh.getMatrixAt(i,local); m.multiply(local);}
+        for(let j=0;j<p.count;j++) projected.expandByPoint(v.fromBufferAttribute(p,j).applyMatrix4(m));
+      }
+    });
+    const mid=projected.getCenter(new V()), size=projected.getSize(new V());
+    const hh=.55*Math.max(size.y,size.x*height/width), hw=hh*width/height;
+    Object.assign(camera,{left:mid.x-hw,right:mid.x+hw,top:mid.y+hh,bottom:mid.y-hh});
+    camera.updateProjectionMatrix();
+    window.__camera=camera;
+    r.render(scene,camera);
+  }
+  for (const o of Object.values(objects)) o.visible=true;
+  check(!r.getContext().isContextLost() && !r.getContext().getError(), 'WebGL rendering error');
+}
+
+try {
+  audit(await import(part ? './vendor/arch/'+part+'.js' : './vendor/arch_sdk.js'));
+  renderGallery();
+} catch (e) {
+  state.errors.push(e.message);
+  console.error(e.stack);
+} finally {
+  window.__sceneReady=true;
+}
+</script>
+</html>

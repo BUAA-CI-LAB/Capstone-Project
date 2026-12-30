@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>京华漫游</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a2233'/%3E%3Cpath d='M6 22 L16 8 L26 22 Z' fill='%23c9a86a'/%3E%3Crect x='14' y='18' width='4' height='6' fill='%23f2e6cf'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/",
+    "arch_sdk": "./vendor/arch_sdk.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"><canvas id="stage"></canvas></div>
+<div id="scroll-track" aria-hidden="true"></div>
+<div id="progress"><div id="progress-fill"></div></div>
+<div id="ui-root"></div>
+<div id="veil" aria-hidden="true">
+  <svg class="veil-mark" viewBox="-11 -1 22 12" aria-hidden="true"><path id="veil-path" fill="none" stroke="#c9a86a" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" d="M -10 9 L -7 9 L -4 5.8 L -1.5 3.5 L 0 5.8 L 1.5 3.5 L 4 5.8 L 7 9 L 10 9"/></svg>
+  <div class="veil-word">京华漫游</div>
+</div>
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>
