@@ -1,0 +1,102 @@
+{
+  "repository": "BUAA-CI-LAB/Capstone-Project",
+  "revision": "6937df668d08914e15364cb5beb08444130f3055",
+  "prefix": "2026-capstone/final-project/odyssey-lite",
+  "files": [
+    {
+      "path": "LICENSE-OdysseyBench",
+      "sha": "9e841e7a26e4eb057b24511e7b92d42b257a80e5",
+      "size": 1141
+    },
+    {
+      "path": "LICENSE-OfficeBench",
+      "sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "size": 11357
+    },
+    {
+      "path": "README.md",
+      "sha": "2c2c5fe81a14c0427aac0f769b5c11da880d646a",
+      "size": 3574
+    },
+    {
+      "path": "data/2-23_neo_9/chat_history.json",
+      "sha": "32b32c1cbc7b5b7f651f19e814a48a1615cbb836",
+      "size": 65547
+    },
+    {
+      "path": "data/2-23_neo_9/testbed/data/Invoice.pdf",
+      "sha": "19721936bcfec00a2ac1466c340b029b5c5c2f8a",
+      "size": 57911
+    },
+    {
+      "path": "data/2-23_neo_9/testbed/data/Invoice_2.pdf",
+      "sha": "87228187d8b4441df852d140b645eda0fc5d3702",
+      "size": 140712
+    },
+    {
+      "path": "data/2-24_neo_4/chat_history.json",
+      "sha": "841be6152fec51e48d7c5cd8d9942756bbe973be",
+      "size": 74050
+    },
+    {
+      "path": "data/2-24_neo_4/testbed/data/score.xlsx",
+      "sha": "1fb750331397328d851fa09bdfe45a8f197e2292",
+      "size": 6389
+    },
+    {
+      "path": "data/3-1_neo_0/chat_history.json",
+      "sha": "cf6142d075e00d2807ac80bea625bfc6af966db7",
+      "size": 59808
+    },
+    {
+      "path": "data/3-1_neo_0/testbed/data/task.xlsx",
+      "sha": "276508704760600574fab0ad14096cb5d184534b",
+      "size": 11577
+    },
+    {
+      "path": "data/3-66_neo_8/chat_history.json",
+      "sha": "b5ea4c77b571c0ffe904c3c82d6538f712cf6590",
+      "size": 76277
+    },
+    {
+      "path": "data/3-66_neo_8/testbed/data/car_trading.xlsx",
+      "sha": "1bbe9ee2a3b990f2c8b528baf41cf93084d0e0f1",
+      "size": 5903
+    },
+    {
+      "path": "data/3-97_neo_3/chat_history.json",
+      "sha": "e6c489b043c5f648d3613735bdb2bea6e17f6632",
+      "size": 75206
+    },
+    {
+      "path": "data/3-97_neo_3/testbed/calendar/Bob.ics",
+      "sha": "bee09079aa7ba1dc34cf6ef826f4ad706d20d3da",
+      "size": 760
+    },
+    {
+      "path": "data/3-97_neo_3/testbed/calendar/Tom.ics",
+      "sha": "b9729ac4fc48159428bf23182cfbdf214dac70fc",
+      "size": 782
+    },
+    {
+      "path": "data/judge.json",
+      "sha": "7b5e3926299c45b4c31896bc50421016835b2922",
+      "size": 3180
+    },
+    {
+      "path": "data/tasks.json",
+      "sha": "12951f668ab65c3b3f8b711b1a87b725ecff5ff1",
+      "size": 1305
+    },
+    {
+      "path": "judge.py",
+      "sha": "a462eb39ffa741ad3ed5473c9276ae4194d3f435",
+      "size": 5369
+    },
+    {
+      "path": "prepare.py",
+      "sha": "eb6aab10bbb6232c54c3e9cf17083753867bc0a7",
+      "size": 1897
+    }
+  ]
+}
